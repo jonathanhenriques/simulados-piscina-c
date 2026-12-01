@@ -1,6 +1,15 @@
 # Guia para a primeira sessão
 
-1. Rode `make` e entre com usuário `exam` e senha `exam`.
+## No navegador
+
+1. Clique em **Começar guia** e entre com usuário `exam` e senha `exemm`.
+2. Leia o enunciado e escreva seu código C no editor. Use **Importar** se já tiver um arquivo. Alterne o enunciado entre **PT** e **EN**.
+3. Clique em **Corrigir**. Leia o **Trace**, ajuste seu código e tente novamente. Uma entrega aprovada libera o próximo nível.
+4. Baixe o ZIP para guardar o código e os traces. Clique em **Encerrar** quando terminar.
+
+## No Linux
+
+1. Rode `make` e entre com usuário `exam` e senha `exemm`. A opção **Minha primeira entrega** abre a prova guiada de dez minutos.
 2. Para começar com um programa curto, escolha **Treinar para os exames semanais**, **Exam 00**, **Praticar um nível sem tempo**, **Nível 3** e `linha_de_onda`.
 3. Leia o enunciado. Abra outro terminal, execute o comando `cd` exibido pelo simulador e salve a solução como `linha_de_onda.c`.
 4. No terminal do exercício, você pode compilar e rodar por conta própria com `gcc -Wall -Wextra -Werror linha_de_onda.c -o linha_de_onda` e depois `./linha_de_onda`.

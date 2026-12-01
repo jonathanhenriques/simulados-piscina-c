@@ -1,13 +1,22 @@
 # Publicação
 
-O projeto está preparado para o endereço `https://github.com/jonathanhenriques/simulado-piscina-c`. Depois de criar o repositório vazio com esse nome na conta, rode `git push -u origin main` na raiz. O GitHub Actions executará `make test` em Linux nos pushes e pull requests.
+O fluxo **Publicar no GitHub Pages** testa e monta o site estático após cada push para `main`. Nas configurações do repositório, a fonte do Pages deve estar em **GitHub Actions**. Acompanhe o resultado pela aba **Actions**. O endereço público é disponibilizado após o primeiro deploy bem-sucedido. [Configuração da publicação pelo GitHub Actions](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
 
-## Piloto no GitHub Pages
+## Prévia local
 
-O primeiro piloto deve testar um exercício de programa, um de função e um caso de timeout. O compilador C e a correção rodam no navegador. O site entrega os arquivos estáticos. Cada pessoa usa o processamento e o armazenamento do próprio dispositivo.
+Com Node.js 24, npm e Python 3.10 ou mais recente, rode na raiz do repositório.
 
-Salve temporariamente apenas o estado da prova em armazenamento local do navegador. Ao abrir, compare o prazo salvo com a hora atual. Apague esse estado ao concluir, encerrar ou reconhecer a expiração. Mantenha a opção de baixar o código antes de encerrar a prova.
+```sh
+npm ci
+npm test
+npm run build
+python3 -m http.server 8761 --bind 127.0.0.1 --directory dist
+```
 
-O GitHub Pages está disponível no GitHub Free para repositórios públicos. O site publicado pode ter até 1 GB e a banda mensal tem um limite flexível de 100 GB. Meça os bytes transferidos na primeira visita e nas visitas com cache. Meça também a duração da compilação em um computador mais lento. [Disponibilidade do GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) · [Limites do GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)
+Abra `http://127.0.0.1:8761/`. O build gera enunciados, casos de teste e perfis de prova do mesmo catálogo usado pelo Linux. Para testar o terminal, rode `make test`.
 
-Se a distribuição do compilador consumir muita banda, teste Cloudflare Pages. O plano gratuito oferece requisições estáticas ilimitadas e limita cada arquivo a 25 MiB. Um compilador maior exige divisão em arquivos menores ou hospedagem separada do binário. [Preço das requisições estáticas](https://developers.cloudflare.com/pages/functions/pricing/#static-asset-requests) · [Limites do Cloudflare Pages](https://developers.cloudflare.com/pages/platform/limits/)
+## Hospedagem
+
+No plano gratuito, o GitHub Pages hospeda sites de repositórios públicos. O site pode ter até 1 GB e há um limite flexível de 100 GB de banda mensal. A primeira correção baixa cerca de 26 MiB de compilador compactado. A compilação, os testes e o armazenamento da sessão rodam no dispositivo de cada aluno. Assim, sessões simultâneas compartilham a banda da hospedagem, e cada dispositivo executa seu próprio código. [Disponibilidade do Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) · [Limites do Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)
+
+Se a distribuição do compilador atingir os limites do Pages, o mesmo build pode ser hospedado no Cloudflare Pages. O limite de 25 MiB é por arquivo. A maior peça do compilador compactado tem cerca de 22 MiB. [Limites do Cloudflare Pages](https://developers.cloudflare.com/pages/platform/limits/)

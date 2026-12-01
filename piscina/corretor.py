@@ -1,4 +1,3 @@
-# Adaptado para a edição com três modos de treino.
 """Compilação local e resultados de correção para os exercícios de C."""
 import json
 import os
@@ -12,6 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .banco import FORMATOS_DE_TESTE
+from .idioma import tr
 
 LIMITE_BYTES = 1024 * 1024
 LIMITE_EXECUCAO = 3
@@ -108,35 +108,35 @@ def diferenca(esperado, recebido):
     antes = esperado[indice:indice + 1]
     depois = recebido[indice:indice + 1]
     if antes == b"\n" and not depois:
-        explicacao = "A saída terminou antes da quebra de linha esperada."
+        explicacao = tr("A saída terminou antes da quebra de linha esperada.", "Output ended before the expected newline.")
     elif not antes and depois == b"\n":
-        explicacao = "Há uma quebra de linha a mais no fim."
+        explicacao = tr("Há uma quebra de linha a mais no fim.", "There is an extra newline at the end.")
     else:
-        valor_esperado = esperado_visivel(antes) if antes else "fim da saída"
-        valor_recebido = esperado_visivel(depois) if depois else "fim da saída"
-        explicacao = f"Nesse ponto, esperava {valor_esperado} e recebeu {valor_recebido}."
-    return f"Primeira diferença na saída, linha {linha}, byte {coluna}. {explicacao}"
+        valor_esperado = esperado_visivel(antes) if antes else tr("fim da saída", "end of output")
+        valor_recebido = esperado_visivel(depois) if depois else tr("fim da saída", "end of output")
+        explicacao = tr(f"Nesse ponto, esperava {valor_esperado} e recebeu {valor_recebido}.", f"Expected {valor_esperado} here, but received {valor_recebido}.")
+    return tr(f"Primeira diferença na saída, linha {linha}, byte {coluna}. {explicacao}", f"First difference in output, line {linha}, byte {coluna}. {explicacao}")
 
 
 def dica_compilacao(mensagem):
     if "undeclared" in mensagem or "implicit declaration" in mensagem:
-        return "Confira a grafia e se o nome foi declarado antes de ser usado."
+        return tr("Confira a grafia e se o nome foi declarado antes de ser usado.", "Check the spelling and make sure the name is declared before use.")
     if "conflicting types" in mensagem:
-        return "Confira o tipo de retorno e os parâmetros no protótipo do enunciado."
+        return tr("Confira o tipo de retorno e os parâmetros no protótipo do enunciado.", "Check the return type and parameters against the prototype in the prompt.")
     if "unused" in mensagem or "not used" in mensagem:
-        return "Confira se a variável ou o parâmetro precisa ser usado ou removido."
+        return tr("Confira se a variável ou o parâmetro precisa ser usado ou removido.", "Check whether the variable or parameter should be used or removed.")
     if "limited range" in mensagem:
-        return "Confira os limites do tipo. Um valor unsigned, por exemplo, nunca é negativo."
+        return tr("Confira os limites do tipo. Um valor unsigned, por exemplo, nunca é negativo.", "Check the range of the type. An unsigned value cannot be negative.")
     if "expected" in mensagem:
-        return "Confira os símbolos na linha indicada e no fim da linha anterior."
+        return tr("Confira os símbolos na linha indicada e no fim da linha anterior.", "Check the indicated line and the end of the previous line for missing symbols.")
     if "No such file or directory" in mensagem:
-        return "Confira o nome e a localização do arquivo mencionado no diagnóstico."
-    return "Abra o arquivo no ponto indicado e leia o primeiro diagnóstico do compilador."
+        return tr("Confira o nome e a localização do arquivo mencionado no diagnóstico.", "Check the name and path of the file mentioned in the diagnostic.")
+    return tr("Abra o arquivo no ponto indicado e leia o primeiro diagnóstico do compilador.", "Open the file at the indicated location and read the first compiler diagnostic.")
 
 
 def erro_compilacao(processo, entrega, arquivo):
     if processo.expirou:
-        return Resultado(False, "A compilação excedeu o tempo limite.", f"Confira o conteúdo de {entrega / arquivo}.")
+        return Resultado(False, tr("A compilação excedeu o tempo limite.", "Compilation timed out."), tr(f"Confira o conteúdo de {entrega / arquivo}.", f"Check the contents of {entrega / arquivo}."))
     texto = processo.erros.decode("utf-8", errors="replace")
     try:
         diagnosticos = json.loads(texto)
@@ -150,63 +150,78 @@ def erro_compilacao(processo, entrega, arquivo):
         nome = Path(ponto.get("file", arquivo)).name
         posicao = str(entrega / nome)
         if "line" in ponto:
-            posicao += f", linha {ponto['line']}"
+            posicao += tr(f", linha {ponto['line']}", f", line {ponto['line']}")
         if "column" in ponto:
-            posicao += f", coluna {ponto['column']}"
-        detalhe = f"{posicao}\n{dica_compilacao(mensagem)}\n\nDiagnóstico do GCC\n{mensagem}"
+            posicao += tr(f", coluna {ponto['column']}", f", column {ponto['column']}")
+        rotulo = tr("Diagnóstico do GCC", "GCC diagnostic")
+        detalhe = f"{posicao}\n{dica_compilacao(mensagem)}\n\n{rotulo}\n{mensagem}"
         for nota in diagnostico.get("children", []):
             detalhe += f"\n{nota['message']}"
-        return Resultado(False, "Erro de compilação.", detalhe)
-    return Resultado(False, "Erro de compilação.", f"Arquivo {entrega / arquivo}\n\n{texto[:4000]}")
+        return Resultado(False, tr("Erro de compilação.", "Compilation error."), detalhe)
+    return Resultado(False, tr("Erro de compilação.", "Compilation error."), tr(f"Arquivo {entrega / arquivo}\n\n{texto[:4000]}", f"File {entrega / arquivo}\n\n{texto[:4000]}"))
 
 
 def falha_teste(exercicio, caso, numero, executado):
     if exercicio.prototipo:
         argumentos = ", ".join(esperado_visivel(a.encode("utf-8")) for a in caso.entrada)
         if caso.entrada:
-            reproducao = f"Valores usados na chamada de {exercicio.nome}  {argumentos}"
+            reproducao = tr(f"Valores usados na chamada de {exercicio.nome}  {argumentos}", f"Values passed to {exercicio.nome}  {argumentos}")
         else:
-            reproducao = f"Chamada de {exercicio.nome} sem valores de entrada."
+            reproducao = tr(f"Chamada de {exercicio.nome} sem valores de entrada.", f"{exercicio.nome} was called without input values.")
     else:
-        reproducao = "Comando do teste\n" + shlex.join((f"./{exercicio.nome}", *caso.entrada))
-    base = f"Teste {numero} de {len(exercicio.casos)}\n{reproducao}"
+        reproducao = tr("Comando do teste\n", "Test command\n") + shlex.join((f"./{exercicio.nome}", *caso.entrada))
+    base = tr(f"Teste {numero} de {len(exercicio.casos)}\n{reproducao}", f"Test {numero} of {len(exercicio.casos)}\n{reproducao}")
     if caso.stdin is not None:
-        base += f"\nEntrada padrão  {esperado_visivel(caso.stdin)}"
+        base += tr(f"\nEntrada padrão  {esperado_visivel(caso.stdin)}", f"\nStandard input  {esperado_visivel(caso.stdin)}")
     if executado.expirou:
         return Resultado(
-            False, "Tempo de execução excedido.",
-            f"{base}\nO programa ainda estava rodando após {LIMITE_EXECUCAO} segundos. "
-            "Confira as condições e o avanço dos seus laços para essa entrada.",
+            False, tr("Tempo de execução excedido.", "Execution timed out."),
+            tr(
+                f"{base}\nO programa ainda estava rodando após {LIMITE_EXECUCAO} segundos. "
+                "Confira as condições e o avanço dos seus laços para essa entrada.",
+                f"{base}\nThe program was still running after {LIMITE_EXECUCAO} seconds. "
+                "Check loop exit conditions and control variables for this input.",
+            ),
         )
     if executado.codigo != 0:
         if executado.codigo < 0:
             sinal = signal.Signals(-executado.codigo)
             indicacao = sinal.name
             if sinal == signal.SIGSEGV:
-                indicacao += ". Confira os ponteiros e os limites dos vetores"
+                indicacao += tr(". Confira os ponteiros e os limites dos vetores", ". Check pointers and array bounds")
             elif sinal == signal.SIGXFSZ:
-                indicacao += ". Confira se a escrita produz dados demais"
+                indicacao += tr(". Confira se a escrita produz dados demais", ". Check if your program produces too much output")
         else:
-            indicacao = f"código de saída {executado.codigo}"
-        detalhe = f"{base}\nA execução terminou com {indicacao}."
+            indicacao = tr(f"código de saída {executado.codigo}", f"exit code {executado.codigo}")
+        detalhe = tr(f"{base}\nA execução terminou com {indicacao}.", f"{base}\nThe program exited with {indicacao}.")
         if executado.erros:
-            detalhe += f"\nSaída de erro  {esperado_visivel(executado.erros)}"
-        return Resultado(False, "Erro durante a execução.", detalhe)
-    tipo = "Saída medida pelo teste" if exercicio.prototipo else "Saída padrão"
+            detalhe += tr(f"\nSaída de erro  {esperado_visivel(executado.erros)}", f"\nStandard error  {esperado_visivel(executado.erros)}")
+        return Resultado(False, tr("Erro durante a execução.", "Runtime error."), detalhe)
+    tipo = tr("Saída medida pelo teste", "Output measured by the test") if exercicio.prototipo else tr("Saída padrão", "Standard output")
     detalhe = (
         f"{base}\n{tipo}\n"
-        f"Esperado  {esperado_visivel(caso.saida)}\n"
-        f"Recebido  {esperado_visivel(executado.saida)}\n"
+        + tr(f"Esperado  {esperado_visivel(caso.saida)}\n", f"Expected  {esperado_visivel(caso.saida)}\n")
+        + tr(f"Recebido  {esperado_visivel(executado.saida)}\n", f"Received  {esperado_visivel(executado.saida)}\n")
     )
     if executado.saida != caso.saida:
         detalhe += diferenca(caso.saida, executado.saida)
         formato = FORMATOS_DE_TESTE.get(exercicio.nome)
         if formato:
-            detalhe += f"\n{formato[0]}"
-        return Resultado(False, "Resultado diferente do esperado.", detalhe)
+            detalhe += "\n" + tr(*formato)
+        return Resultado(False, tr("Resultado diferente do esperado.", "Unexpected result."), detalhe)
     return Resultado(
-        False, "O programa escreveu na saída de erro.",
-        detalhe + f"Saída de erro recebida  {esperado_visivel(executado.erros)}",
+        False, tr("O programa escreveu na saída de erro.", "The program wrote to standard error."),
+        detalhe + tr(f"Saída de erro recebida  {esperado_visivel(executado.erros)}", f"Received on standard error  {esperado_visivel(executado.erros)}"),
+    )
+
+
+def montar_driver(exercicio):
+    return (
+        "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n"
+        '#include "assinatura.h"\n'
+        f"{exercicio.preludio}\n"
+        "int main(int argc, char **argv) {\n(void)argc;\n(void)argv;\n"
+        f"{exercicio.corpo_teste}\nreturn 0;\n}}\n"
     )
 
 
@@ -223,8 +238,8 @@ def corrigir(exercicio, entrega):
     ]
     if ausentes:
         return Resultado(
-            False, "Arquivo de entrega não encontrado.",
-            f"Salve {', '.join(ausentes)} em {entrega}. Confira o nome e a extensão dos arquivos.",
+            False, tr("Arquivo de entrega não encontrado.", "Submission file missing."),
+            tr(f"Salve {', '.join(ausentes)} em {entrega}. Confira o nome e a extensão dos arquivos.", f"Save {', '.join(ausentes)} in {entrega}. Check each file name and extension."),
             conta_como_erro=False,
         )
     fontes = [
@@ -232,10 +247,10 @@ def corrigir(exercicio, entrega):
         if f.suffix == ".c" and f.is_file() and not f.is_symlink()
     ]
     if not fontes:
-        esperado = exercicio.arquivo or "pelo menos um arquivo .c"
+        esperado = exercicio.arquivo or tr("pelo menos um arquivo .c", "at least one .c file")
         return Resultado(
-            False, "Arquivo de entrega não encontrado.",
-            f"Salve {esperado} em {entrega}. Confira o nome, a extensão e a pasta antes de tentar novamente.",
+            False, tr("Arquivo de entrega não encontrado.", "Submission file missing."),
+            tr(f"Salve {esperado} em {entrega}. Confira o nome, a extensão e a pasta antes de tentar novamente.", f"Save {esperado} in {entrega}. Check the name, extension and directory before retrying."),
             conta_como_erro=False,
         )
 
@@ -246,7 +261,7 @@ def corrigir(exercicio, entrega):
             if not arquivo.is_file() or arquivo.is_symlink():
                 continue
             if arquivo.stat().st_size > LIMITE_BYTES:
-                return Resultado(False, "Arquivo de entrega muito grande.", f"{arquivo} excede 1 MiB.")
+                return Resultado(False, tr("Arquivo de entrega muito grande.", "Submission file is too large."), tr(f"{arquivo} excede 1 MiB.", f"{arquivo} exceeds 1 MiB."))
             shutil.copyfile(arquivo, pasta / "entrega" / arquivo.name)
 
         assinatura = []
@@ -273,7 +288,7 @@ def corrigir(exercicio, entrega):
         for objeto in objetos:
             simbolos = executar(["nm", "-g", "-P", objeto], pasta, 5)
             if simbolos.codigo != 0 or simbolos.expirou:
-                return Resultado(False, "Falha ao verificar as funções permitidas.", "O corretor não conseguiu ler os símbolos compilados.", conta_como_erro=False)
+                return Resultado(False, tr("Falha ao verificar as funções permitidas.", "Could not check allowed functions."), tr("O corretor não conseguiu ler os símbolos compilados.", "The grader could not read the compiled symbols."), conta_como_erro=False)
             for linha in simbolos.saida.decode("utf-8", errors="replace").splitlines():
                 nome, tipo, *_ = linha.split()
                 if tipo in {"U", "w", "v"}:
@@ -282,34 +297,27 @@ def corrigir(exercicio, entrega):
                     definidas.add(nome)
         proibidas = sorted(chamadas - definidas - set(exercicio.permitidas) - {"_GLOBAL_OFFSET_TABLE_"})
         if proibidas:
-            permitidas = ", ".join(exercicio.permitidas) or "nenhuma"
+            permitidas = ", ".join(exercicio.permitidas) or tr("nenhuma", "none")
             return Resultado(
-                False, "Função externa fora da lista permitida.",
-                f"Chamadas encontradas  {', '.join(proibidas)}\n"
-                f"Funções permitidas  {permitidas}\n"
-                "Procure essas chamadas nos arquivos entregues e reveja a solução.",
+                False, tr("Função externa fora da lista permitida.", "External function is not allowed."),
+                tr(f"Chamadas encontradas  {', '.join(proibidas)}\n", f"Calls found  {', '.join(proibidas)}\n")
+                + tr(f"Funções permitidas  {permitidas}\n", f"Allowed functions  {permitidas}\n")
+                + tr("Procure essas chamadas nos arquivos entregues e reveja a solução.", "Find these calls in the files you submitted and review your solution."),
             )
 
         if exercicio.prototipo:
-            driver = (
-                "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n"
-                '#include "assinatura.h"\n'
-                f"{exercicio.preludio}\n"
-                "int main(int argc, char **argv) {\n(void)argc;\n(void)argv;\n"
-                f"{exercicio.corpo_teste}\nreturn 0;\n}}\n"
-            )
-            (pasta / "teste.c").write_text(driver, encoding="utf-8")
+            (pasta / "teste.c").write_text(montar_driver(exercicio), encoding="utf-8")
             objetos.append("teste.c")
         ligacao = executar(["gcc", *OPCOES_C, *objetos, "-o", "programa"], pasta, 15)
         if ligacao.codigo != 0 or ligacao.expirou:
             alvo = exercicio.prototipo or "int main(...)"
             detalhe = ligacao.erros.decode("utf-8", errors="replace")[:4000]
             return Resultado(
-                False, "Não foi possível montar o executável.",
-                f"Confira se os arquivos entregues definem {alvo} exatamente uma vez.\n\n{detalhe}",
+                False, tr("Não foi possível montar o executável.", "Could not link the executable."),
+                tr(f"Confira se os arquivos entregues definem {alvo} exatamente uma vez.\n\n{detalhe}", f"Check that the submitted files define {alvo} exactly once.\n\n{detalhe}"),
             )
         for numero, caso in enumerate(exercicio.casos, 1):
             executado = executar([str(pasta / "programa"), *caso.entrada], pasta, LIMITE_EXECUCAO, stdin=caso.stdin)
             if executado.expirou or executado.codigo != 0 or executado.saida != caso.saida or executado.erros:
                 return falha_teste(exercicio, caso, numero, executado)
-    return Resultado(True, "Entrega aprovada.", f"Passou em {len(exercicio.casos)} caso(s) de teste.")
+    return Resultado(True, tr("Entrega aprovada.", "Submission passed."), tr(f"Passou em {len(exercicio.casos)} caso(s) de teste.", f"Passed {len(exercicio.casos)} test case(s)."))

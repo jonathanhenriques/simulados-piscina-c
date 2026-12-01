@@ -42,7 +42,7 @@ funcao("mascarar_digitos",
     "Replace each ASCII digit with # in the supplied string and return the number of replacements. The grader displays the count followed by the resulting text.",
     "int mascarar_digitos(char *s)",
     'int n=mascarar_digitos(argv[1]); printf("%d|%s",n,argv[1]);',
-    [(("Rua 42",), "2|Rua ##"), (("0-9",), "2|#-#"), (("#",), "0|#"), (("",), "0|")])
+    [(("Rua 17",), "2|Rua ##"), (("0-9",), "2|#-#"), (("#",), "0|#"), (("",), "0|")])
 
 funcao("prefixo_comum",
     "Devolva quantos caracteres iguais as duas cadeias têm consecutivamente a partir do início.",

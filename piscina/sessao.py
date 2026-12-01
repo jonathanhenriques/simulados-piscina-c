@@ -9,12 +9,13 @@ from uuid import uuid4
 from .banco import FORMATOS_DE_TESTE
 from .catalogo import BANCO, grupos_do_perfil
 from .corretor import esperado_visivel
+from .idioma import tr
 
 
 ENCERRAMENTOS = {
-    "completa": "Concluída",
-    "manual": "Encerrada",
-    "prazo": "Tempo esgotado",
+    "completa": ("Concluída", "Completed"),
+    "manual": ("Encerrada", "Finished"),
+    "prazo": ("Tempo esgotado", "Time is up"),
 }
 
 
@@ -30,6 +31,7 @@ class Sessao:
     encerramento: str = ""
     alternativas: list[str] = field(default_factory=list)
     erros_seguidos: int = 0
+    proxima_tentativa: float = 0
 
     @property
     def treino(self):
@@ -45,8 +47,8 @@ class Sessao:
 
     def estado(self):
         if self.encerramento:
-            return ENCERRAMENTOS[self.encerramento]
-        return ENCERRAMENTOS["prazo"] if self.expirou else "Em andamento"
+            return tr(*ENCERRAMENTOS[self.encerramento])
+        return tr(*ENCERRAMENTOS["prazo"]) if self.expirou else tr("Em andamento", "In progress")
 
 
 def sortear(perfil):
@@ -103,6 +105,7 @@ def ler(arquivo):
         or not isinstance(sessao.alternativas, list)
         or any(not isinstance(nome, str) or nome not in BANCO for nome in sessao.alternativas)
         or not isinstance(sessao.erros_seguidos, int) or sessao.erros_seguidos < 0
+        or not isinstance(sessao.proxima_tentativa, (int, float)) or not math.isfinite(sessao.proxima_tentativa)
         or sessao.idioma not in ("pt", "en")
         or not isinstance(sessao.resolvidos, int)
         or not 0 <= sessao.resolvidos <= len(sessao.exercicios)
@@ -119,13 +122,15 @@ def listar(raiz):
         try:
             sessao = ler(arquivo)
         except (OSError, TypeError, ValueError):
-            print(f"Não foi possível abrir {arquivo}. Os arquivos da sessão foram preservados.")
+            print(tr(f"Não foi possível abrir {arquivo}. Os arquivos da sessão foram preservados.",
+                     f"Could not read {arquivo}. Session files were preserved."))
             continue
         if sessao.encerramento:
             continue
         if sessao.expirou:
             arquivo.unlink(missing_ok=True)
-            print(f"{sessao.nome} terminou pelo prazo. Entregas e traces em {arquivo.parent}.")
+            print(tr(f"{sessao.nome} terminou pelo prazo. Entregas e traces em {arquivo.parent}.",
+                     f"{sessao.nome} reached its deadline. Files and traces are in {arquivo.parent}."))
             continue
         sessoes.append((arquivo.parent, sessao))
     return sorted(sessoes, key=lambda item: item[1].inicio, reverse=True)

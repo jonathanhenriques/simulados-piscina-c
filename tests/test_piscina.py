@@ -8,6 +8,7 @@ from pathlib import Path
 
 from piscina.catalogo import BANCO, ESTUDO, EXAMES, MODULOS, PERFIS, grupos_do_perfil
 from piscina.corretor import corrigir
+from piscina.idioma import idioma
 from piscina.sessao import criar, ler, preparar, salvar, sortear
 
 
@@ -41,6 +42,14 @@ class CorrecaoTest(unittest.TestCase):
         self.assertIn(r'Esperado  "~.~.~\n"', resultado.detalhe)
         self.assertIn('Recebido  "~.~.~"', resultado.detalhe)
         self.assertIn("quebra de linha esperada", resultado.detalhe)
+
+    def test_trace_em_ingles_preserva_diagnostico_e_local(self):
+        contexto = idioma.set("en")
+        self.addCleanup(idioma.reset, contexto)
+        resultado = self.corrigir_codigo("int main(void) {\n    return nome_invalido;\n}\n")
+        self.assertEqual(resultado.titulo, "Compilation error.")
+        self.assertIn(f"{self.arquivo}, line 2, column 12", resultado.detalhe)
+        self.assertIn("nome_invalido", resultado.detalhe)
 
     def test_funcao_nao_permitida_fica_visivel(self):
         resultado = self.corrigir_codigo('#include <stdio.h>\nint main(void) { puts("~.~.~"); }')
@@ -115,14 +124,14 @@ class SessaoTest(unittest.TestCase):
             self.assertGreaterEqual(niveis * pontos, 100)
 
     def test_login_enunciado_bilingue_e_entrega_direta_no_terminal(self):
-        output = self.terminal("exame\nexame\nexam\nexam\n2\n1\n1\n3\n1\nsubject en\nexit\n0\n")
+        output = self.terminal("exame\nexame\nexam\nexemm\n2\n1\n1\n3\n1\nsubject en\nexit\n0\n")
         self.assertIn("Usuário ou senha incorretos", output)
         self.assertIn("Print three tildes separated by periods", output)
         sessao = next((self.pasta / "sessoes").iterdir())
         self.assertTrue((sessao / "subjects/linha_de_onda/subject.pt.txt").is_file())
         arquivo = sessao / "rendu/linha_de_onda/linha_de_onda.c"
         arquivo.write_text('#include <unistd.h>\nint main(void) { write(1, "~.~.~\\n", 6); }')
-        output = self.terminal("exam\nexam\n4\n1\ngrademe\n0\n")
+        output = self.terminal("exam\nexemm\n4\n1\ngrademe\n0\n")
         self.assertIn("Entrega aprovada", output)
         self.assertFalse((sessao / "sessao.json").exists())
         self.assertTrue(arquivo.exists())
@@ -137,7 +146,7 @@ class SessaoTest(unittest.TestCase):
         trace.write_text("Tentativa anterior")
         sessao.prazo = time.time() - 1
         salvar(pasta, sessao)
-        output = self.terminal("exam\nexam\n4\n0\n")
+        output = self.terminal("exam\nexemm\n4\n0\n")
         self.assertIn("terminou pelo prazo", output)
         self.assertFalse((pasta / "sessao.json").exists())
         self.assertTrue(codigo.is_file())
@@ -146,13 +155,13 @@ class SessaoTest(unittest.TestCase):
 
 
     def test_modulo_troca_apos_tres_erros_e_preserva_a_entrega(self):
-        self.terminal("exam\nexam\n1\n1\n1\ngrademe\ngrademe\ngrademe\nexit\n0\n")
+        self.terminal("exam\nexemm\n1\n1\n1\ngrademe\ngrademe\ngrademe\nexit\n0\n")
         pasta = next((self.pasta / "sessoes").iterdir())
         sessao = ler(pasta / "sessao.json")
         self.assertEqual(sessao.erros_seguidos, 0)
         entrega = pasta / "rendu/barras_em_tres_linhas/barras_em_tres_linhas.c"
         entrega.write_text("int main(void) { return 0; }")
-        output = self.terminal("exam\nexam\n4\n1\ngrademe\ngrademe\ngrademe\ns\nexit\n0\n")
+        output = self.terminal("exam\nexemm\n4\n1\ngrademe\ngrademe\ngrademe\ns\nexit\n0\n")
         self.assertEqual(output.count("Três erros seguidos"), 1)
         self.assertIn("Exercício atual  desenhar_degraus", output)
         self.assertTrue(entrega.is_file())
@@ -162,7 +171,7 @@ class SessaoTest(unittest.TestCase):
         pasta, sessao = criar(self.pasta, "Exame final", ["linha_de_onda"], pontos=6, minutos=480)
         _, entrega = preparar(pasta, BANCO["linha_de_onda"])
         (entrega / "linha_de_onda.c").write_text("int main(void) { return 0; }")
-        output = self.terminal("exam\nexam\n4\n1\ngrademe\ngrademe\ngrademe\nfinish\ns\n4\n0\n")
+        output = self.terminal("exam\nexemm\n4\n1\ngrademe\ngrademe\ngrademe\nfinish\ns\n4\n0\n")
         self.assertNotIn("Três erros seguidos", output)
         self.assertIn("Exame final | Encerrada", output)
         self.assertIn("Não há sessões ativas para retomar", output)
@@ -170,7 +179,7 @@ class SessaoTest(unittest.TestCase):
         self.assertTrue((entrega / "linha_de_onda.c").exists())
 
     def test_menu_abre_a_final_cronometrada(self):
-        output = self.terminal("exam\nexam\n3\n2\ns\nstatus\nexit\n0\n")
+        output = self.terminal("exam\nexemm\n3\n2\ns\nstatus\nexit\n0\n")
         self.assertIn("Exame final", output)
         self.assertIn("Concluídos  0/17", output)
         pasta = next((self.pasta / "sessoes").iterdir())

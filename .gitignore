@@ -7,3 +7,5 @@ sessoes/
 rendu/
 subjects/
 traces/
+node_modules/
+dist/
