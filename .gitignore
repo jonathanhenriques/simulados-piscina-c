@@ -15,3 +15,7 @@ examshell/subjects/
 examshell/success/
 examshell/traces/
 examshell/traceback
+
+# Arquivos gerados pela versão Python do simulado.
+__pycache__/
+*.py[cod]

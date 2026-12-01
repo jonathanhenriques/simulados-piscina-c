@@ -1,107 +1,32 @@
-<div align="center">
+# Simulado da Piscina em C
 
-# 42-examshell
+Simulado independente para praticar as provas em C da Piscina em um terminal Linux. Inclui quatro perfis de prova, 45 exercícios, enunciados em português e inglês, treino sem tempo e traces em português.
 
-An interactive terminal exam simulator for practising 42 Piscine and Exam Rank
-exercises with local subjects, randomized progression, grading, retries, timeouts,
-tracebacks, and score tracking.
+## Rodar no Linux
 
-## Credits
+Você precisa de Python 3.10 ou mais recente, GCC, binutils e Make. No Ubuntu ou Debian, instale as dependências com `sudo apt install python3 gcc binutils make`.
 
-**Maintained, expanded, and improved by
-[@wkratos](https://github.com/wkratos).**
-
-The current expansion by @wkratos includes Week 03, Week 04 Final, broader
-multi-exercise support, non-repeating selections, scoring improvements, real tester
-coverage, reliability fixes, and terminal-interface improvements. See the complete
-[authorship and maintenance record](examshell/AUTHORS.md).
-</div>
-
-## Current Piscine coverage
-
-- Week 01: 10 points per successful exercise
-- Week 02: 10 points per successful exercise
-- Week 03: 10 points per successful exercise
-- Week 04 Final: 6 points per successful exercise, capped cleanly at 100
-
-Each difficulty can contain multiple exercises. The engine selects a complete exercise
-with a subject and tester, and avoids repeating exercises during the same session.
-
-## Run locally
+Abra um terminal na pasta do projeto e rode o comando abaixo.
 
 ```sh
-cd examshell
 make
 ```
 
-Read [examshell/README.md](examshell/README.md) for detailed usage and project history.
+Use `exame` como usuário e senha. Para começar com orientação, escolha **Minha primeira entrega** e depois abra o exercício **hello** no menu **Treinar um exercício**.
 
-## Educational use
+No simulado, leia o enunciado em `subjects/`, salve o código em `rendu/` e digite `grademe` no terminal do simulado. A correção usa o arquivo que está salvo no momento. Todos os resultados ficam em `traces/` dentro da sessão.
 
-This is an independent practice project. It is not made by 42 School and does not
-represent or reproduce an official examination environment.
+O programa funciona offline. A conta é fictícia e vale apenas para este simulado. Os nomes, tempos e pontuações são configurações de prática baseadas no simulador original.
 
----
+[Guia do aluno e exemplos de correção](examshell/README.md)
 
- **⚠️ ALERT TO ALL POOLERS**  
-> You're about to uncover the ultimate secret to pass the Piscine... or so you thought 🤭
+## Próximas etapas
 
----
+- [ ] Testar um piloto no GitHub Pages depois da versão Linux, com um pequeno conjunto de exercícios de C e correção no navegador por WebAssembly.
+- [ ] Avaliar a demanda por um pacote Windows portátil após o piloto.
 
-## 🏊 Welcome, desperate pooler...
+## Créditos e licença
 
-Let me guess. You're tired.  
-Your brain is mush.  
-You typed `git clone` faster than your heart is beating.  
-You thought: “This is it. The repo with **all the answers** to the Piscine exam.”  
+A versão parte do [42-examshell de wkratos](https://github.com/wkratos/42-examshell), que expande o projeto de [jcluzet](https://github.com/JCluzet). Esta branch adapta a ferramenta para a Piscina em C, com interface em português, enunciados e casos de teste escritos para esta versão e um novo corretor. O histórico preserva os arquivos e créditos do projeto original.
 
-LOL.
-
-### 🫠 Reality check:
-
-> **The Piscine is designed to make you suffer.**  
-> There's no copy-paste salvation.  
-> There's no cheat code.  
-> There's only you... and your broken `malloc`.
-
----
-
-## 🤡 What You’ll Find Here
-
-- `main.c`: *prints “bro you really thought huh”*
-- `exam_answers/`: *empty... like your hopes*
-- `README.md`: *this masterpiece of disappointment*
-- `.gitignore`: *ignores your cheating soul*
-
----
-
-## 📚 Piscine Tips That Actually Work
-
-Instead of wasting your time here:
-- Rewrite `write` for the 100th time.
-- Read the subject. Then read it again.
-- Break your code. Fix it. Break it again.
-- Sleep 4 hours. Survive on coffee and stress.
-
----
-
-## 👀 For the Bold Ones
-
-```c
-int main(void)
-{
-    write(1, "Piscine secret unlocked: just code. That’s it.", 47);
-    return (1337);
-}
-```
-
-No magic. Just pain.  
-Welcome to 1337 💀.
-
----
-
-## 🪦 RIP
-
-To every pooler who thought this was the shortcut:  
-You’ve just been **Piscine-trolled**.  
-Bonne chance, baby shark 🦈  
+[Atribuição](examshell/AUTHORS.md) · [Apache 2.0](examshell/LICENSE) · [Como contribuir](examshell/CONTRIBUTING.md)

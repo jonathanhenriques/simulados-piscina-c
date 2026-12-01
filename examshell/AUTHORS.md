@@ -1,26 +1,13 @@
-# Authors and maintenance
+# Autoria e manutenção
 
-## Original project
+## Projeto original
 
-42_EXAM was originally created by [jcluzet].
-The original author credit and relevant source-file headers are intentionally preserved.
+[Joey, @jcluzet](https://github.com/JCluzet), criou o 42_EXAM. Os créditos e cabeçalhos das fontes históricas foram preservados.
 
-## Current maintainer and expansion
+## Expansão do 42-examshell
 
-The project is maintained, expanded, and improved by
-[@wkratos](https://github.com/wkratos).
+[@wkratos](https://github.com/wkratos) manteve e expandiu o projeto com a terceira semana, a final de seis pontos por exercício, vários candidatos por nível, sorteio sem repetição na sessão, ampliação do catálogo, melhorias nos testes, filtragem de exercícios incompletos e correções de confiabilidade e interface.
 
-Major work by @wkratos includes:
+## Versão em português
 
-- ongoing project maintenance;
-- Week 03 support;
-- Week 04 Final support and its six-point scoring model;
-- support for multiple exercises at every difficulty level;
-- session-level exercise deduplication;
-- exercise and tester expansion;
-- tester reliability improvements;
-- safer exercise discovery and incomplete-exercise filtering;
-- terminal-interface and attribution improvements;
-- bug fixes and general reliability work.
-
-Additional historical contributors are listed in [README.md](README.md).
+A branch `codex/piscine-pt-br` adiciona a interface Linux em português, enunciados bilíngues e novos casos de teste, mantendo a progressão do catálogo de simulação da base. O histórico do Git registra as contribuições e adaptações.
