@@ -32,6 +32,7 @@ class Sessao:
     alternativas: list[str] = field(default_factory=list)
     erros_seguidos: int = 0
     proxima_tentativa: float = 0
+    tentativas: list[dict] = field(default_factory=list)
 
     @property
     def treino(self):
@@ -106,6 +107,7 @@ def ler(arquivo):
         or any(not isinstance(nome, str) or nome not in BANCO for nome in sessao.alternativas)
         or not isinstance(sessao.erros_seguidos, int) or sessao.erros_seguidos < 0
         or not isinstance(sessao.proxima_tentativa, (int, float)) or not math.isfinite(sessao.proxima_tentativa)
+        or not isinstance(sessao.tentativas, list)
         or sessao.idioma not in ("pt", "en")
         or not isinstance(sessao.resolvidos, int)
         or not 0 <= sessao.resolvidos <= len(sessao.exercicios)

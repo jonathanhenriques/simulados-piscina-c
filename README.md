@@ -4,7 +4,7 @@ Simulado de provas de C com enunciados bilíngues, correção comentada e uma pr
 
 ## Navegador
 
-Depois da publicação, abra o [simulador no GitHub Pages](https://jonathanhenriques.github.io/simulados-piscina-c/). Use `exam` como usuário e `exemm` como senha de demonstração. A opção **Primeira entrega** apresenta o enunciado, o editor e o trace em uma sessão de três níveis.
+Depois da publicação, abra o [simulador no GitHub Pages](https://jonathanhenriques.github.io/simulados-piscina-c/). Use `exam` como usuário e `exam` como senha de demonstração. A opção **Primeira entrega** apresenta o enunciado, o editor e o trace em uma sessão de três níveis.
 
 O editor salva o código da sessão neste navegador. Você também pode importar seus arquivos C. Ao encerrar, baixe o ZIP com `subjects/`, `rendu/` e `traces/` para manter uma cópia. As configurações permitem escolher o idioma da interface, o tema, o tamanho do texto e as regras de tentativa.
 

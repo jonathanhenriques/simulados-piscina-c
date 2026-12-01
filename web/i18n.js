@@ -1,4 +1,14 @@
 const messages = {
+  examTerminal: ["Terminal da prova", "Exam terminal"],
+  mode: ["Modo", "Mode"], timedMode: ["Simulação cronometrada", "Timed simulation"],
+  practiceMode: ["Treino livre", "Free practice"],
+  availablePoints: ["Pontos em jogo", "Points available"], currentExercise: ["Exercício atual", "Current exercise"],
+  endsAt: ["Encerramento", "Ends at"], timeLeft: ["Tempo restante", "Time left"],
+  attempts: ["Tentativas da sessão", "Session attempts"], current: ["Atual", "Current"],
+  success: ["Sucesso", "Success"], failure: ["Falha", "Failure"], folders: ["Pastas da prova", "Exam folders"],
+  externalEditor: ["Prefere o VS Code? Edite lá e importe o arquivo salvo aqui antes de rodar grademe.", "Prefer VS Code? Edit there and import the saved file here before running grademe."],
+  progressiveCooldown: ["Aumentar o intervalo a partir do terceiro erro seguido", "Increase the delay from the third consecutive failure"],
+
   home: ["Início", "Home"], settings: ["Configurações", "Settings"], install: ["Instalar", "Install"],
   installHelp: ["Abra o menu do navegador e escolha instalar o aplicativo ou adicionar à tela inicial.", "Open the browser menu and choose to install the app or add it to your home screen."],
   title: ["Pratique para a prova de C.", "Practice for your C exam."],

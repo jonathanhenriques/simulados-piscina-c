@@ -5,7 +5,7 @@ import sys
 from .banco import FORMATOS_DE_TESTE
 from .catalogo import BANCO, MODULOS, PERFIS, grupos_do_perfil
 from .corretor import LIMITE_BYTES, LIMITE_EXECUCAO, montar_driver
-from .preferencias import GUIA, GUIA_MINUTOS, PADRAO, PAUSAS, SENHA, USUARIO
+from .preferencias import GUIA, GUIA_MINUTOS, PADRAO, PAUSA_MAXIMA, PAUSAS, SENHA, SENHA_ANTERIOR, USUARIO
 from .sessao import enunciado
 
 
@@ -52,9 +52,10 @@ def exportar():
             for i, perfil in enumerate(PERFIS) for nome, minutos, pontos, _ in (perfil,)
         ],
         "guide": {"exercises": GUIA, "minutes": GUIA_MINUTOS},
-        "account": {"user": USUARIO, "password": SENHA},
+        "account": {"user": USUARIO, "password": SENHA, "previousPassword": SENHA_ANTERIOR},
         "preferences": PADRAO,
         "cooldowns": PAUSAS,
+        "maximumCooldown": PAUSA_MAXIMA,
         "limits": {"bytes": LIMITE_BYTES, "seconds": LIMITE_EXECUCAO},
     }
 

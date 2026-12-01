@@ -29,7 +29,7 @@ async function checkCases(exercise, sources) {
 }
 
 test("the exported catalog shares modes, credentials and guide rules", () => {
-  assert.deepEqual(catalog.account, { user: "exam", password: "exemm" });
+  assert.deepEqual(catalog.account, { user: "exam", password: "exam", previousPassword: "exemm" });
   assert.equal(guide.minutes, 10);
   assert.equal(guide.exercises.length, 3);
   assert.equal(catalog.modules.length, 14);
@@ -67,6 +67,8 @@ test("a timed exam enforces its deadline and only advances on a pass", () => {
   for (let i = 0; i < 3; i++) assert.equal(applyGrade(session, "run", options, 1000), "retry");
   assert.equal(session.index, 0);
   assert.equal(session.nextAttempt, 16000);
+  assert.equal(applyGrade(session, "run", { ...options, progressiveCooldown: true }, 16000), "retry");
+  assert.equal(session.nextAttempt, 61000);
   assert.equal(remaining(session.deadline, 1000), 600);
   assert.equal(applyGrade(session, "pass", options, 2000), "advance");
   assert.equal(session.index, 1);

@@ -24,6 +24,7 @@ let session;
 let completed;
 let screen = { kind: "home" };
 let selectedFile;
+let workspace = "subjects";
 let status = "";
 let feedback;
 let pendingLogin;
@@ -140,19 +141,56 @@ function sessionPage() {
   const script = attachment ?? session.sources[exercise.name]?.[selectedFile] ?? "";
   const number = session.index + 1;
   const scored = session.points > 0;
-  const info = `${t("level")} ${number}/${session.queue.length}${scored ? ` · ${t("score")} ${Math.min(session.index * session.points, 100)}/100` : ""}`;
+  const score = Math.min(session.index * session.points, 100);
   const latest = feedback || null;
-  return `<header class="session-head">
-      <div><p class="subtle">${escape(titleOf(session))} · ${escape(info)}</p><h1>${escape(exercise.name)}</h1></div>
-      <span class="time" id="clock">${formatClock(session.deadline)}</span>
-    </header>
-    ${session.guide ? `<p class="notice">${t("guideTip")}</p>` : ""}
-    <div class="session-grid">
-      <section class="panel"><div class="panel-head"><h2>${t("subject")}</h2>
-        <div>${button("subject", "PT", "pt", "btn-quiet")}${button("subject", "EN", "en", "btn-quiet")}</div>
-      </div><pre class="subject">${escape(exercise.subject[session.subjectLanguage])}</pre></section>
-      <section class="panel">
-        <div class="panel-head"><h2>${t("editor")}</h2><div>
+  const deadline = session.deadline && new Intl.DateTimeFormat(root.lang, {
+    dateStyle: "short", timeStyle: "medium",
+  }).format(session.deadline);
+  const history = session.traces.filter((trace) => trace.name &&
+    !["missing", "internal"].includes(trace.kind));
+  return `<div class="exam-workspace">
+      <section class="terminal" aria-labelledby="terminal-title">
+        <header><h1 id="terminal-title">${t("examTerminal")}</h1><span>${escape(titleOf(session))}</span></header>
+        <dl class="terminal-status">
+          <dt>${t("mode")}</dt><dd>${t(session.deadline ? "timedMode" : "practiceMode")}</dd>
+          <dt>${t("level")}</dt><dd>${number}/${session.queue.length}</dd>
+          ${scored ? `<dt>${t("score")}</dt><dd>${score}/100</dd>
+            <dt>${t("availablePoints")}</dt><dd>${Math.min(session.points, 100 - score)}</dd>` : ""}
+          <dt>${t("currentExercise")}</dt><dd class="current">${escape(exercise.name)}</dd>
+          <dt>${t("subject")}</dt><dd>~/subjects/${escape(exercise.name)}/subject.${session.subjectLanguage}.txt</dd>
+          <dt>${t("editor")}</dt><dd>~/rendu/${escape(exercise.name)}/</dd>
+          <dt>${t("trace")}</dt><dd>~/traces/</dd>
+          ${deadline ? `<dt>${t("endsAt")}</dt><dd>${escape(deadline)}</dd>` : ""}
+          <dt>${t("timeLeft")}</dt><dd id="clock" class="current">${formatClock(session.deadline)}</dd>
+        </dl>
+        <details class="terminal-history" id="attempts" ${history.length <= 4 ? "open" : ""}>
+          <summary>${t("attempts")} (${history.length})</summary>
+          <ul>${history.map((trace) => `<li>${t("level")} ${trace.level} · ${escape(trace.name)} ·
+            <strong class="${trace.pass ? "good" : "bad"}">${t(trace.pass ? "success" : "failure")}</strong></li>`).join("")}
+            <li class="current">${t("level")} ${number} · ${escape(exercise.name)} · ${t("current")}</li></ul>
+        </details>
+        ${session.guide ? `<p class="terminal-tip">${t("guideTip")}</p>` : ""}
+        <div id="feedback" class="result" role="status" aria-live="polite"${latest ? "" : " hidden"}>
+          ${latest ? `<strong class="${latest.pass ? "good" : "bad"}">${escape(latest.title)}</strong><pre>${escape(latest.message)}</pre>` : ""}
+        </div>
+        <form id="command" class="command">
+          <label for="exam-command">exam &gt;</label>
+          <input id="exam-command" name="command" aria-label="${t("command")}" placeholder="help" autocomplete="off" spellcheck="false">
+          <button type="submit">${t("run")}</button>
+        </form>
+        <div class="actions terminal-actions">
+          ${button("status", "status", "", "btn-quiet")}
+          ${button("grade", busy ? t(status || "gradeWaiting") : "grademe", "", "btn-quiet", busy)}
+          ${button("finish", "finish", "", "btn-quiet", busy)}
+        </div>
+      </section>
+      <section class="panel workspace">
+        <nav aria-label="${t("folders")}" class="folder-nav">${["subjects", "rendu", "traces"].map((folder) =>
+          `<button type="button" data-action="folder" data-value="${folder}" aria-pressed="${folder === workspace}">${folder}/</button>`).join("")}</nav>
+        ${workspace === "subjects" ? `<div class="panel-head"><h2>${t("subject")}</h2>
+          <div>${button("subject", "PT", "pt", "btn-quiet")}${button("subject", "EN", "en", "btn-quiet")}</div>
+          </div><pre class="subject">${escape(exercise.subject[session.subjectLanguage])}</pre>` : ""}
+        ${workspace === "rendu" ? `<div class="panel-head"><h2>${t("editor")}</h2><div>
           ${button("upload", t("upload"), "", "btn-line", busy)}
           ${exercise.multiple ? button("new", t("newFile"), "", "btn-line", busy) : ""}
         </div></div>
@@ -161,19 +199,12 @@ function sessionPage() {
           `<button data-action="file" data-value="${escape(file)}" type="button" aria-pressed="${file === selectedFile}">${escape(file)}</button>`
         ).join("")}</div>
         <textarea id="code" class="editor" aria-label="${escape(selectedFile)}" spellcheck="false" placeholder="${t("codeHint")}" ${attachment !== null || busy ? "readonly" : ""}>${escape(script)}</textarea>
-        <div class="actions">
-          ${button("grade", busy ? t(status || "gradeWaiting") : t("grade"), "", "", busy)}
-          ${button("trace", t("trace"), "", "btn-line", busy)}
-          ${button("download", t("download"), "", "btn-quiet")}
-          ${button("finish", t("finish"), "", "btn-caution", busy)}
-        </div>
-        <div id="feedback" class="result" role="status" aria-live="polite"${latest ? "" : " hidden"}>
-          ${latest ? `<strong class="${latest.pass ? "good" : "bad"}">${escape(latest.title)}</strong><pre>${escape(latest.message)}</pre>` : ""}
-        </div>
-        <form id="command" class="command">
-          <input name="command" aria-label="${t("command")}" placeholder="exam>" autocomplete="off" spellcheck="false">
-          <button type="submit" class="btn-line">${t("run")}</button>
-        </form>
+        <p class="workspace-note">${t("externalEditor")}</p>` : ""}
+        ${workspace === "traces" ? `<div class="panel-head"><h2>${t("trace")}</h2></div>
+          ${session.traces.length ? [...session.traces].reverse().map((trace, index) =>
+            `<details class="trace-file" ${index === 0 ? "open" : ""}><summary>${escape(trace.title)} · ${escape(trace.name || trace.file)}</summary>
+              <pre class="subject">${escape(trace.message)}</pre></details>`).join("") : `<p class="workspace-note">${t("noTrace")}</p>`}` : ""}
+        <div class="actions">${button("download", t("download"), "", "btn-quiet")}</div>
       </section>
     </div>`;
 }
@@ -229,6 +260,7 @@ function settings() {
     ${options("theme", "theme", [["system", t("system")], ["light", t("light")], ["dark", t("dark")]])}
     ${options("textSize", "textSize", [["normal", t("normal")], ["large", t("largeText")]])}
     ${options("cooldown", "cooldown", catalog.cooldowns.map((seconds) => [seconds, seconds ? `${seconds}s` : t("noWait")]))}
+    <label class="check"><input type="checkbox" name="progressiveCooldown"${prefs.progressiveCooldown ? " checked" : ""}>${t("progressiveCooldown")}</label>
     <label class="check"><input type="checkbox" name="offerSwitch"${prefs.offerSwitch ? " checked" : ""}>${t("swapSetting")}</label>
     ${controls(cancel(), `<button type="submit">${t("save")}</button>`)}
   </form>`);
@@ -243,6 +275,7 @@ function openSelection(selection) {
   }
   if (!signedIn) return login(() => openSelection(selection));
   session = createSession(selection, prefs);
+  workspace = "subjects";
   selectedFile = undefined;
   feedback = undefined;
   completed = undefined;
@@ -307,6 +340,7 @@ async function correct() {
   busy = true;
   grading = new AbortController();
   status = "gradeWaiting";
+  feedback = { pass: true, title: t("gradeWaiting"), message: "" };
   const exercise = activeExercise();
   const current = session;
   const name = selectedFile;
@@ -317,17 +351,19 @@ async function correct() {
       status = progress;
       const action = app.querySelector('[data-action="grade"]');
       if (action) action.textContent = t(progress);
+      showFeedback({ pass: true, title: t(progress), message: "" });
     }, grading.signal);
     if (session !== current) return;
     if (remaining(current.deadline) === 0) return finish("time");
     const text = describe(result, exercise, t, prefs.language);
-    const trace = { ...text, file: `traces/${start}-${exercise.name}.txt` };
+    const trace = { ...text, name: exercise.name, level: current.index + 1, kind: result.kind,
+      file: `traces/${start}-${exercise.name}.txt` };
     current.traces.push(trace);
-    feedback = trace;
-    const outcome = applyGrade(current, result.kind, prefs, Date.now());
+    feedback = { ...trace, message: text.pass ? text.message : `~/${trace.file}` };
+    const outcome = applyGrade(current, result.kind, prefs, Date.now(), catalog.maximumCooldown);
     if (outcome === "complete") finish("complete");
     else {
-      if (outcome === "advance") selectedFile = undefined;
+      if (outcome === "advance") { selectedFile = undefined; workspace = "subjects"; }
       else selectedFile = name;
       persist(SESSION, current);
       offerAfterGrade = outcome === "offer";
@@ -407,6 +443,7 @@ function finishPrompt() {
 function selectSubject(value) {
   if (!["pt", "en"].includes(value)) return;
   session.subjectLanguage = value;
+  workspace = "subjects";
   persist(SESSION, session);
   render();
 }
@@ -435,8 +472,14 @@ const actions = {
   guide: () => openSelection({ title: {}, queue: [...catalog.guide.exercises], minutes: catalog.guide.minutes, guide: true }),
   resume,
   grade: correct,
+  folder: (folder) => { workspace = folder; render(); },
+  status: () => {
+    const history = document.querySelector("#attempts");
+    if (history) history.open = true;
+    statusLine(`${titleOf(session)} · ${t("level")} ${session.index + 1} · ${formatClock(session.deadline)}`);
+  },
   subject: selectSubject,
-  trace: () => session.traces.length ? showFeedback(session.traces.at(-1)) : statusLine(t("noTrace")),
+  trace: () => { workspace = "traces"; render(); },
   finish: finishPrompt,
   confirmFinish: () => finish("manual"),
   download,
@@ -505,7 +548,8 @@ document.addEventListener("submit", (event) => {
   const form = event.target;
   const values = new FormData(form);
   if (form.id === "login") {
-    if (values.get("user") !== catalog.account.user || values.get("password") !== catalog.account.password) {
+    if (values.get("user") !== catalog.account.user
+        || ![catalog.account.password, catalog.account.previousPassword].includes(values.get("password"))) {
       document.querySelector("#login-error").textContent = t("authentication");
       return;
     }
@@ -522,6 +566,7 @@ document.addEventListener("submit", (event) => {
     prefs = {
       language, theme: values.get("theme"), textSize: values.get("textSize"),
       offerSwitch: values.has("offerSwitch"), cooldown: Number(values.get("cooldown")),
+      progressiveCooldown: values.has("progressiveCooldown"),
     };
     persist(PREFERENCES, prefs);
     modal.close();
@@ -547,7 +592,7 @@ document.addEventListener("submit", (event) => {
     else if (name === "finish") finishPrompt();
     else if (name === "exit") leave();
     else if (name === "help") statusLine(t("cliHelp"));
-    else if (name === "status") statusLine(`${titleOf(session)} · ${formatClock(session.deadline)} · ${session.index}/${session.queue.length}`);
+    else if (name === "status") actions.status();
     else if (name) statusLine(t("unknown"));
   }
 });
@@ -572,6 +617,7 @@ try {
   const settingsOptions = {
     language: ["pt", "en"], theme: ["system", "light", "dark"],
     textSize: ["normal", "large"], offerSwitch: [true, false], cooldown: catalog.cooldowns,
+    progressiveCooldown: [true, false],
   };
   prefs = Object.fromEntries(Object.entries(settingsOptions).map(([key, values]) => [
     key, values.includes(previous[key]) ? previous[key] : catalog.preferences[key],

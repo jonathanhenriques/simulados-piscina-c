@@ -15,7 +15,7 @@ from .catalogo import BANCO, MODULOS, PERFIS, grupos_do_perfil
 from .corretor import corrigir
 from .exportar_web import TEMAS_EN
 from .idioma import idioma, tr
-from .preferencias import GUIA, GUIA_MINUTOS, PADRAO, PAUSAS, SENHA, USUARIO, carregar
+from .preferencias import GUIA, GUIA_MINUTOS, PADRAO, PAUSA_MAXIMA, PAUSAS, SENHA, SENHA_ANTERIOR, USUARIO, carregar
 from .preferencias import salvar as salvar_preferencias
 from .sessao import criar, guardar_trace, listar, preparar, salvar, sortear
 
@@ -108,7 +108,7 @@ def login():
         if not usuario:
             return False
         senha = getpass.getpass(tr("Senha ",  "Password ")) if sys.stdin.isatty() else input(tr("Senha ",  "Password "))
-        if (usuario, senha) == (USUARIO, SENHA):
+        if usuario == USUARIO and senha in (SENHA, SENHA_ANTERIOR):
             return True
         print(tr("Usuário ou senha incorretos.", "Incorrect username or password."))
 
@@ -132,8 +132,21 @@ def mostrar_status(pasta, sessao, exercicio=None):
         if sessao.pontos:
             print(tr(f"Nota  {sessao.nota}/100", f"Score  {sessao.nota}/100"))
         if not sessao.encerramento:
+            fim = time.strftime("%d/%m/%Y %H:%M:%S", time.localtime(sessao.prazo))
+            print(f"{tr('Encerramento', 'Ends at')}  {fim}")
             print(tr(f"Tempo restante  {horas:02d}h {minutos:02d}min {segundos:02d}s", f"Time left  {horas:02d}h {minutos:02d}min {segundos:02d}s"))
+    if sessao.tentativas:
+        print(tr("Tentativas da sessão", "Session attempts"))
+        for tentativa in sessao.tentativas:
+            passou = tentativa["passou"]
+            estado = tr("Sucesso", "Success") if passou else tr("Falha", "Failure")
+            if sys.stdout.isatty() and "NO_COLOR" not in os.environ:
+                estado = f"\x1b[{32 if passou else 31}m{estado}\x1b[0m"
+            print(f"  {tr('Nível', 'Level')} {tentativa['nivel']} · {tentativa['nome']} · {estado}")
     if exercicio:
+        print(f"{tr('Nível atual', 'Current level')}  {sessao.resolvidos + 1}")
+        if sessao.pontos:
+            print(f"{tr('Pontos em jogo', 'Points available')}  {min(sessao.pontos, 100 - sessao.nota)}")
         print(tr(f"Exercício atual  {exercicio.nome}", f"Current exercise  {exercicio.nome}"))
     subpasta = exercicio.nome if exercicio else ""
     print(tr(f"Enunciados  {pasta / 'subjects' / subpasta}", f"Prompts  {pasta / 'subjects' / subpasta}"))
@@ -202,6 +215,9 @@ def jogar(pasta, sessao):
                     if sessao.expirou:
                         raise TempoEsgotado
                     caminho = guardar_trace(pasta, exercicio, resultado)
+                    if resultado.passou or resultado.conta_como_erro:
+                        sessao.tentativas.append({"nivel": sessao.resolvidos + 1,
+                                                   "nome": exercicio.nome, "passou": resultado.passou})
                     if resultado.passou:
                         sessao.resolvidos += 1
                         sessao.erros_seguidos = 0
@@ -210,7 +226,9 @@ def jogar(pasta, sessao):
                             salvar(pasta, sessao)
                     elif resultado.conta_como_erro:
                         if not sessao.treino:
-                            sessao.proxima_tentativa = time.time() + opcoes["cooldown"]
+                            sessao.erros_seguidos += 1
+                            fator = max(1, sessao.erros_seguidos - 1) if opcoes["progressiveCooldown"] else 1
+                            sessao.proxima_tentativa = time.time() + min(PAUSA_MAXIMA, opcoes["cooldown"] * fator)
                         elif opcoes["offerSwitch"] and sessao.alternativas:
                             sessao.erros_seguidos += 1
                         salvar(pasta, sessao)
@@ -354,6 +372,7 @@ def configurar(raiz):
             tr(f"Idioma · {lingua}", f"Language · {lingua}"),
             tr(f"Troca após três erros · {troca}", f"Switch after three errors · {troca}"),
             tr(f"Intervalo entre tentativas · {pausa}s", f"Delay between attempts · {pausa}s"),
+            tr("Alternar intervalo progressivo", "Toggle progressive delay") + (" ✓" if opcoes["progressiveCooldown"] else ""),
         ])
         if escolha is None:
             return
@@ -364,10 +383,12 @@ def configurar(raiz):
                 idioma.set(opcoes["language"])
         elif escolha == 1:
             opcoes["offerSwitch"] = not opcoes["offerSwitch"]
-        else:
+        elif escolha == 2:
             indice = escolher([f"{s}s" for s in PAUSAS])
             if indice is not None:
                 opcoes["cooldown"] = PAUSAS[indice]
+        else:
+            opcoes["progressiveCooldown"] = not opcoes["progressiveCooldown"]
         salvar_preferencias(raiz, opcoes)
 
 

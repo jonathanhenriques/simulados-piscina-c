@@ -3,15 +3,18 @@ import json
 
 
 USUARIO = "exam"
-SENHA = "exemm"
+SENHA = "exam"
+SENHA_ANTERIOR = "exemm"
 PADRAO = {
     "language": "pt",
     "theme": "system",
     "textSize": "normal",
     "offerSwitch": True,
     "cooldown": 0,
+    "progressiveCooldown": False,
 }
-PAUSAS = (0, 15, 30, 60)
+PAUSAS = (0, 15, 30, 60, 120)
+PAUSA_MAXIMA = 300
 GUIA = ("linha_de_onda", "duas_bordas", "trocar_extremos")
 GUIA_MINUTOS = 10
 
@@ -30,6 +33,7 @@ def carregar(raiz):
         "textSize": ("normal", "large"),
         "offerSwitch": (True, False),
         "cooldown": PAUSAS,
+        "progressiveCooldown": (True, False),
     }.items():
         valor = salvo.get(chave)
         if type(valor) is type(PADRAO[chave]) and valor in valores:

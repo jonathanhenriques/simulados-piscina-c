@@ -44,7 +44,7 @@ export function restoreSession(data, catalog) {
   return { ...data, visited };
 }
 
-export function applyGrade(session, kind, options, now) {
+export function applyGrade(session, kind, options, now, maximumCooldown = 300) {
   if (kind === "pass") {
     session.index++;
     session.errors = 0;
@@ -53,7 +53,11 @@ export function applyGrade(session, kind, options, now) {
     return session.index === session.queue.length ? "complete" : "advance";
   }
   if (!["missing", "internal"].includes(kind)) {
-    if (session.deadline) session.nextAttempt = now + options.cooldown * 1000;
+    if (session.deadline) {
+      session.errors++;
+      const multiplier = options.progressiveCooldown ? Math.max(1, session.errors - 1) : 1;
+      session.nextAttempt = now + Math.min(maximumCooldown, options.cooldown * multiplier) * 1000;
+    }
     else if (options.offerSwitch && session.alternatives.length) {
       session.errors++;
       if (session.errors >= 3) return "offer";
