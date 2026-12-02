@@ -13,9 +13,11 @@ export function createExam(exercises, config, scopeId, { now = Date.now(), rando
   const scope = config.scopes.find(({ id }) => id === scopeId);
   if (!scope) throw new Error("Unknown exam scope");
   const extra = draw(scope.extras, config.extraCount, random);
-  const fromLists = draw(scope.lists, config.count - config.extraCount, random);
+  const easy = draw(scope.lists.filter((name) => exercises[name].difficulty === "easy"), 2, random);
+  const remainingLists = scope.lists.filter((name) => !easy.includes(name));
+  const fromLists = draw(remainingLists, config.count - config.extraCount - easy.length, random);
   const rank = { easy: 0, medium: 1, hard: 2 };
-  const queue = draw([...fromLists, ...extra], config.count, random)
+  const queue = draw([...easy, ...fromLists, ...extra], config.count, random)
     .sort((a, b) => rank[exercises[a].difficulty] - rank[exercises[b].difficulty]);
   if (queue.length !== config.count) throw new Error("Exam scope requires ten distinct exercises");
   return { scope: scopeId, queue, current: queue[0], deadline: now + config.minutes * 60_000, approved: [], drafts: {} };

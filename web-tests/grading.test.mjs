@@ -62,6 +62,7 @@ test("each scope draws seven eligible list exercises and three extra challenges"
       assert.equal(new Set(queue).size, 10);
       assert.equal(queue.filter((name) => base.includes(name)).length, 7);
       assert.equal(queue.filter((name) => scope.extras.includes(name)).length, 3);
+      assert.ok(queue.slice(0, 2).every((name) => exercises[name].difficulty === "easy"));
       const ranks = queue.map((name) => rank[exercises[name].difficulty]);
       assert.deepEqual(ranks, ranks.toSorted((a, b) => a - b));
     }
