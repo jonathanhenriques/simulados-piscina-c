@@ -127,8 +127,36 @@ programa("faixas_de_sinal",
     [(("7", "-9", "0"), "PNZ\n"), (("-0", "+1"), "ZP\n"), ((), "\n")],
     permitidas=("atoi", "write"))
 programa("intercalar_textos",
-    "Com dois argumentos ASCII, escreva alternadamente um byte de cada um, começando pelo primeiro. Quando um acabar, escreva o restante do outro. Termine com uma quebra de linha. Com outra quantidade de argumentos, escreva só a quebra.",
-    "Given two ASCII arguments, interleave one byte from each, starting with the first. When one runs out, append the remainder of the other. End with a newline. Otherwise print only the newline.",
+    """Escreva um programa que receba dois textos pela linha de comando.
+O nome do programa não é um dos textos. Cada texto pode estar vazio e
+contém apenas caracteres ASCII (um byte por caractere).
+
+1. Escreva o primeiro caractere do primeiro texto, depois o primeiro
+   caractere do segundo texto. Continue alternando nessa ordem.
+2. Ao chegar ao fim de um texto, escreva os caracteres que ainda
+   restam no outro, na ordem original.
+3. Depois de copiar os textos, acrescente uma quebra de linha.
+   Preserve os espaços dos textos e não insira separadores.
+
+Por exemplo, com "abc" e "12", escreva a, 1, b, 2 e c, nessa ordem.
+A saída fica "a1b2c" seguida de uma quebra de linha.
+Com "" e "rio", a saída é "rio" seguida de uma quebra de linha.
+Com uma quantidade diferente de dois textos, escreva apenas a quebra de linha.""",
+    """Write a program that takes two strings from the command line.
+The program name does not count as a string. Each string may be empty
+and contains only ASCII characters (one byte per character).
+
+1. Write the first character of the first string, then the first
+   character of the second string. Continue alternating in that order.
+2. When one string ends, write the remaining characters from the
+   other string in their original order.
+3. After copying the strings, append one newline. Preserve spaces
+   already present in the strings and do not insert separators.
+
+For example, with "abc" and "12", write a, 1, b, 2, and c in that order.
+The output is "a1b2c" followed by a newline.
+With "" and "rio", the output is "rio" followed by a newline.
+If there are fewer or more than two strings, write only a newline.""",
     [(("abc", "12"), "a1b2c\n"), (("A", "123"), "A123\n"), (("", "rio"), "rio\n"), ((), "\n")])
 programa("contar_sinais_iguais",
     "Cada argumento contém um inteiro decimal válido. Conte quantos pares de vizinhos pertencem à mesma classe de sinal. Zero é uma classe distinta. Mostre o total e uma quebra de linha.",

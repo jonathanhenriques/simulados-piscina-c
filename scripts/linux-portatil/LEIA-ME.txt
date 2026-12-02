@@ -1,0 +1,34 @@
+MERGULHO C — LINUX PORTÁTIL (x86-64)
+========================================================
+
+1. Extraia o arquivo .tar.gz inteiro.
+2. Abra um terminal na pasta extraída e rode ./exameshell.
+   Se o arquivo chegar sem permissão de execução, reextraia o .tar.gz
+   com um programa que preserve as permissões e os links do pacote.
+
+Python, GCC, binutils, Git, Bash e as bibliotecas do pacote já estão
+incluídos. O simulador roda sem apt, sudo ou conexão com a internet.
+O pacote requer Linux x86-64 com /bin/sh e um local onde sua conta
+possa criar arquivos e executar programas.
+
+No prompt exam>, digite trabalhar. O simulador abre uma nova janela
+direto na pasta rendu da sessão, com o compilador e o Git incluídos.
+Repita o comando para abrir outras janelas.
+
+Se o simulador pedir para abrir a janela manualmente, abra um terminal
+na pasta extraída e execute o comando abaixo.
+
+    ./exameshell --terminal
+
+Nesse terminal, rode o comando cd exibido pelo simulador. Compile
+seu exercício com o comando do enunciado, faça o commit dos fontes e
+rode git push. O remoto de entrega da sessão fica na própria máquina.
+Volte ao primeiro terminal e digite grademe. Para ver o código da
+solução no próprio terminal, digite solucao.
+
+O compilador do pacote gera executáveis C ligados estaticamente por
+padrão. Use git status e git ls-files para conferir os arquivos que
+serão enviados. Adicione ao Git só os fontes pedidos no enunciado.
+
+O guia completo continua em docs/GUIA.md. O catálogo está em
+docs/EXERCICIOS-LINUX.md e as licenças dos binários em licencas/.

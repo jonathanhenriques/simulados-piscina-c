@@ -29,8 +29,10 @@ export function describe(result, exercise, t, language) {
       raw();
       break;
     }
+    case "prepareError":
+    case "prepareTimeout":
     case "compileTimeout":
-      title = t("compileTimeout");
+      title = t(result.kind);
       break;
     case "link":
       title = t("badLink");

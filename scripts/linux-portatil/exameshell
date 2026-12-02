@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+
+case "$0" in
+    */*) diretorio="${0%/*}" ;;
+    *) diretorio=. ;;
+esac
+pasta=$(CDPATH= cd -P -- "$diretorio" && pwd -P)
+export PATH="$pasta/runtime/bin:${PATH:-/usr/bin:/bin}"
+
+if [ "${1-}" = "--terminal" ]; then
+    shift
+    exec "$pasta/runtime/bin/bash" --noprofile --norc "$@"
+fi
+
+cd -- "$pasta"
+exec "$pasta/runtime/bin/python3" -B -m piscina "$@"

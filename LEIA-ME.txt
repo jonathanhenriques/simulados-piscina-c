@@ -1,0 +1,67 @@
+MERGULHO C — GUIA RÁPIDO PARA LINUX
+========================================================
+
+1. Instale as dependências
+
+No Linux Mint, Ubuntu ou Debian, rode no terminal:
+
+    sudo apt update
+    sudo apt install python3 gcc binutils git
+
+Confira com python3 --version se a versão é 3.10 ou mais recente.
+O simulador roda direto da pasta, sem uma etapa de instalação própria.
+
+2. Abra o simulador
+
+Extraia ou copie a pasta completa do projeto. Abra um terminal nessa
+pasta e execute:
+
+    ./exameshell
+
+Se vier sem permissão de execução, abra com sh ./exameshell.
+
+1. Exame. São dez exercícios em cinco horas, com nota.
+2. Treino. Pratique sem limite de tempo. No treino tradicional, são
+   dez exercícios variados. Para treinar por tema, separe os números
+   por vírgula. Um tema rende quatro exercícios. Com dois a cinco
+   temas, são dois exercícios por tema.
+
+O exame sorteia três exercícios fáceis, quatro médios e três
+avançados, nessa ordem. O treino tradicional sorteia cinco fáceis,
+quatro médios e um avançado.
+
+3. Resolva e envie
+
+Abra o enunciado no caminho indicado em subjects/. Em rendu/, crie
+a subpasta pedida e salve os arquivos com os nomes do enunciado.
+Programas incluem main. Exercícios de função são entregues sem main.
+Use o comando de compilação exibido no enunciado para testar.
+
+No simulado, digite trabalhar para abrir um terminal em rendu/.
+Exemplo para enviar
+o exercício ft_linha_de_onda, se esse for o exercício atual:
+
+    git add ft_linha_de_onda/ft_linha_de_onda.c
+    git commit -m "Entrega do exercício"
+    git status
+    git ls-files
+    git push
+
+Volte ao terminal do simulador. Use grademe para pedir a correção
+e confirme com s. O resultado de cada tentativa fica em traces/.
+Use status para ver o progresso e o tempo. Use solucao para ver o
+código no próprio terminal e finish para encerrar e ver o resumo.
+
+4. Atalho opcional
+
+Para digitar só exameshell de qualquer pasta, rode os comandos
+abaixo na raiz do projeto:
+
+    mkdir -p ~/.local/bin
+    ln -s "$PWD/exameshell" ~/.local/bin/exameshell
+    export PATH="$HOME/.local/bin:$PATH"
+
+O export vale para o terminal atual. Se ~/.local/bin já estiver
+no PATH, basta criar o atalho. Se mover o projeto, atualize o atalho.
+
+Mais informações em docs/GUIA.md e docs/EXERCICIOS-LINUX.md.

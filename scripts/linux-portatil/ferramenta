@@ -1,0 +1,41 @@
+#!/bin/sh
+set -eu
+
+ferramenta="${0##*/}"
+diretorio="${0%/*}"
+runtime=$(CDPATH= cd -P -- "$diretorio/.." && pwd -P)
+export PATH="$runtime/bin:${PATH:-/usr/bin:/bin}"
+argv0=
+
+case "$ferramenta" in
+    python3)
+        unset PYTHONPATH PYTHONSTARTUP
+        export PYTHONHOME="$runtime/python" PYTHONNOUSERSITE=1 PYTHONUTF8=1
+        argv0="$runtime/bin/python3"
+        ;;
+    bash)
+        export LOCPATH="$runtime/locale" LC_ALL=C.UTF-8
+        ;;
+    cc|gcc)
+        ferramenta=gcc
+        sysroot="$runtime/sysroot"
+        bibliotecas="$sysroot/usr/lib/x86_64-linux-gnu"
+        includes="$sysroot/usr/include"
+        unset GCC_EXEC_PREFIX COMPILER_PATH LIBRARY_PATH CPATH C_INCLUDE_PATH
+        set -- "--sysroot=$sysroot" "-B$runtime/bin/" "-B$runtime/gcc/" \
+            "-B$bibliotecas/" -nostdinc -isystem "$runtime/gcc/include" \
+            -isystem "$includes/x86_64-linux-gnu" -isystem "$includes" \
+            -static -fno-use-linker-plugin "$@"
+        ;;
+    git*)
+        if [ "$ferramenta" != git ]; then
+            set -- "${ferramenta#git-}" "$@"
+            ferramenta=git
+        fi
+        export GIT_EXEC_PATH="$runtime/bin" GIT_TEMPLATE_DIR="$runtime/git-templates"
+        ;;
+esac
+
+unset LD_LIBRARY_PATH LD_PRELOAD
+exec "$runtime/lib/ld-linux-x86-64.so.2" --inhibit-cache --library-path "$runtime/lib" \
+    --argv0 "${argv0:-$runtime/elf/$ferramenta}" "$runtime/elf/$ferramenta" "$@"

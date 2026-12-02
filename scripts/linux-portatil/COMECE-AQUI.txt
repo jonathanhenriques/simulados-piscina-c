@@ -1,0 +1,26 @@
+TL;DR — MERGULHO C — COMO UTILIZAR
+
+0. Abra a pasta extraída mergulho-c-linux-x86_64.
+1. Clique com o botão direito no espaço vazio e escolha “Abrir no terminal”.
+2. Digite exatamente ./exameshell (com o ponto). Escolha Exame ou Treino.
+   Deixe esse terminal aberto.
+3. Quando aparecer exam>, digite este comando no mesmo terminal.
+
+       trabalhar
+
+4. A segunda janela abre em rendu/, com cc e git prontos para usar.
+5. Para abrir mais janelas, repita trabalhar no prompt exam>.
+
+SE A JANELA NÃO ABRIR
+
+Abra outro terminal na pasta mergulho-c-linux-x86_64 e rode
+
+    ./exameshell --terminal
+
+Para programar e entregar, rode no novo terminal o comando cd que termina
+em /rendu, exibido pelo simulado. O caminho muda a cada sessão.
+O simulado também mostra os comandos para abrir subjects/ e traces/.
+
+subjects/ — Enunciados dos exercícios.
+traces/   — Resultados das correções, com acertos e erros.
+rendu/    — Pasta para criar, testar e entregar o código com Git.

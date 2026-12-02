@@ -3,7 +3,9 @@ import argparse
 from collections import defaultdict
 from pathlib import Path
 
-from .catalogo import BANCO, ESTUDO, EXAMES, MODULOS, PERFIS, grupos_do_perfil
+from .catalogo import BANCO, ESTUDO, EXAMES, MODULOS, PERFIS, PROVA_LOCAL, TREINO_LIVRE, grupos_do_perfil
+from .exercicios_linux import BANCO_LINUX, DIFICULDADES_LINUX, MODULO_DO_EXERCICIO
+from .unificado import MODULOS_UNIFICADOS
 
 
 def documento():
@@ -38,17 +40,59 @@ def documento():
     return "\n".join(linhas) + "\n"
 
 
+def documento_linux():
+    posicoes_exame = defaultdict(list)
+    for posicao, nomes in enumerate(grupos_do_perfil(PROVA_LOCAL), 1):
+        for nome in nomes:
+            posicoes_exame[nome].append(posicao)
+    niveis_exame = {
+        nome: f"{posicoes[0]}–{posicoes[-1]}" for nome, posicoes in posicoes_exame.items()
+    }
+    niveis_treino = {
+        nome: nivel for nivel, nomes in enumerate(grupos_do_perfil(TREINO_LIVRE)) for nome in nomes
+    }
+    linhas = [
+        "# Controle dos exercícios no Linux",
+        "",
+        f"**{len(BANCO_LINUX)} exercícios**, todos com solução e alinhados ao catálogo Web (`C00`–`C13`).",
+        "",
+        "Para abrir um exercício ou módulo diretamente, use `exameshell --treino` seguido do nome ou módulo "
+        "(ex.: `exameshell --treino ft_putchar`, `exameshell --treino C02 --dificuldade facil`).",
+        "",
+        "O exame sorteia três exercícios fáceis, quatro médios e três avançados. "
+        "O treino tradicional sorteia cinco fáceis, quatro médios e um avançado. "
+        "Os módulos seguem a ordem dos PDFs de referência.",
+        "",
+        "| Exercício | Tipo | Módulo | Dificuldade | Nível no treino livre | Posições no exame |",
+        "| --- | --- | --- | --- | ---: | ---: |",
+    ]
+    for codigo, _, _, grupo in MODULOS_UNIFICADOS:
+        for nome in grupo:
+            exercicio = BANCO_LINUX[nome]
+            arquivos = (exercicio.arquivo,) if exercicio.arquivo else exercicio.obrigatorios
+            somente_h = exercicio.varios_arquivos and not exercicio.prototipo and all(a.endswith(".h") for a in arquivos)
+            tipo = "Função" if exercicio.prototipo else ("Cabeçalho" if somente_h else "Programa")
+            dificuldade = DIFICULDADES_LINUX[nome]
+            linhas.append(
+                f"| `{exercicio.nome}` | {tipo} | {MODULO_DO_EXERCICIO.get(nome, codigo)} | "
+                f"{dificuldade} | {niveis_treino.get(nome, '—')} | {niveis_exame.get(nome, '—')} |"
+            )
+    return "\n".join(linhas) + "\n"
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    arquivo = Path(__file__).resolve().parents[1] / "EXERCICIOS.md"
-    texto = documento()
-    if args.check:
-        if not arquivo.is_file() or arquivo.read_text(encoding="utf-8") != texto:
-            parser.exit(1, "EXERCICIOS.md desatualizado. Rode make catalogo.\n")
-    else:
-        arquivo.write_text(texto, encoding="utf-8")
+    raiz = Path(__file__).resolve().parents[1]
+    for caminho, gerar in (("EXERCICIOS.md", documento), ("docs/EXERCICIOS-LINUX.md", documento_linux)):
+        arquivo = raiz / caminho
+        texto = gerar()
+        if args.check:
+            if not arquivo.is_file() or arquivo.read_text(encoding="utf-8") != texto:
+                parser.exit(1, f"{caminho} desatualizado. Rode make catalogo.\n")
+        else:
+            arquivo.write_text(texto, encoding="utf-8")
 
 
 if __name__ == "__main__":

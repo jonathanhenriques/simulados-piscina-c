@@ -1,5 +1,11 @@
 let compiler;
 
+function workerUrl(path) {
+  const url = new URL(path, import.meta.url);
+  url.search = new URL(import.meta.url).search;
+  return url;
+}
+
 export function validFilename(name) {
   return /^[a-z0-9_-][a-z0-9_.-]{0,70}\.[ch]$/i.test(name);
 }
@@ -8,7 +14,9 @@ export function submission(exercise, files, limit) {
   const sources = Object.fromEntries(Object.entries(files).filter(([filename]) =>
     validFilename(filename) && (exercise.multiple || exercise.files.includes(filename))));
   const missing = exercise.files.filter((filename) => !Object.hasOwn(sources, filename));
-  if (missing.length || !Object.keys(sources).some((name) => name.endsWith(".c"))) {
+  const hasSource = Object.keys(sources).some((name) => name.endsWith(".c"));
+  const headerExercise = exercise.driver && exercise.files.length > 0 && exercise.files.every((name) => name.endsWith(".h"));
+  if (missing.length || (!hasSource && !headerExercise)) {
     return { kind: "missing", missing };
   }
   const encoder = new TextEncoder();
@@ -16,10 +24,10 @@ export function submission(exercise, files, limit) {
   return large ? { kind: "large", file: large[0] } : { sources };
 }
 
-function compile(exercise, sources, progress, signal) {
+function compile(exercise, sources, progress, signal, onlyFile) {
   return new Promise((resolve) => {
     try {
-      compiler ??= new Worker(new URL("./compile.worker.js", import.meta.url), { type: "module" });
+      compiler ??= new Worker(workerUrl("./compile.worker.js"), { type: "module" });
     } catch (error) {
       resolve({ kind: "internal", raw: error.message });
       return;
@@ -39,27 +47,28 @@ function compile(exercise, sources, progress, signal) {
     const abort = () => done({ kind: "cancelled" }, true);
     if (signal?.aborted) return abort();
     signal?.addEventListener("abort", abort, { once: true });
-    const watch = (seconds) => {
+    const watch = (seconds, kind) => {
       clearTimeout(timer);
-      timer = setTimeout(() => done({ kind: "compileTimeout" }, true), seconds * 1000);
+      timer = setTimeout(() => done({ kind }, true), seconds * 1000);
     };
-    watch(150);
+    progress("gradeWaiting");
+    watch(600, "prepareTimeout");
     compiler.onmessage = ({ data }) => {
       if (data.kind === "ready") {
         progress("compiling");
-        watch(45);
+        watch(45, "compileTimeout");
       } else {
-        done(data, data.kind === "internal");
+        done(data, data.kind === "internal" || data.kind === "prepareError");
       }
     };
     compiler.onerror = (error) => done({ kind: "internal", raw: error.message }, true);
-    compiler.postMessage({ exercise, sources });
+    compiler.postMessage({ exercise, sources, onlyFile });
   });
 }
 
 function execute(wasm, exercise, limits, signal) {
   return new Promise((resolve) => {
-    const runner = new Worker(new URL("./run.worker.js", import.meta.url), { type: "module" });
+    const runner = new Worker(workerUrl("./run.worker.js"), { type: "module" });
     let timer;
     const done = (result) => {
       clearTimeout(timer);
@@ -91,4 +100,11 @@ export async function grade(exercise, files, limits, progress = () => {}, signal
   if (compiled.kind !== "built") return compiled;
   progress("running");
   return execute(compiled.wasm, exercise, limits, signal);
+}
+
+export async function checkCompilation(exercise, files, file, limits, progress = () => {}, signal) {
+  const ready = submission(exercise, files, limits.bytes);
+  if (!ready.sources) return ready;
+  if (!Object.hasOwn(ready.sources, file)) return { kind: "missing", missing: [file] };
+  return compile(exercise, ready.sources, progress, signal, file);
 }

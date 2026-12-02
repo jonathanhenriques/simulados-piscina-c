@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+arquivo=$(readlink -f -- "$0")
+cd -- "$(dirname -- "$arquivo")"
+exec python3 -B -m piscina "$@"

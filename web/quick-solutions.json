@@ -1,0 +1,99 @@
+{
+  "linha_de_onda": {
+    "linha_de_onda.c": "#include <unistd.h>\n\nint main(void)\n{\n    write(1, \"~.~.~\\n\", 6);\n    return 0;\n}\n"
+  },
+  "duas_bordas": {
+    "duas_bordas.c": "#include <unistd.h>\n\nint main(int argc, char **argv)\n{\n    if (argc == 2 && *argv[1]) {\n        const char *fim = argv[1];\n        while (fim[1])\n            fim++;\n        write(1, argv[1], 1);\n        write(1, \":\", 1);\n        write(1, fim, 1);\n    }\n    write(1, \"\\n\", 1);\n    return 0;\n}\n"
+  },
+  "trocar_extremos": {
+    "trocar_extremos.c": "void trocar_extremos(char *s)\n{\n    if (!*s)\n        return;\n    char *fim = s;\n    while (fim[1])\n        fim++;\n    char tmp = *s;\n    *s = *fim;\n    *fim = tmp;\n}\n"
+  },
+  "barras_em_tres_linhas": {
+    "barras_em_tres_linhas.c": "#include <unistd.h>\n\nint main(void)\n{\n    write(1, \"##\\n####\\n######\\n\", 15);\n    return 0;\n}\n"
+  },
+  "desenhar_degraus": {
+    "desenhar_degraus.c": "#include <unistd.h>\n\nvoid desenhar_degraus(unsigned int n)\n{\n    for (unsigned linha = 0; linha < n; linha++) {\n        for (unsigned i = 0; i <= linha; i++)\n            write(1, \"*\", 1);\n        write(1, \"\\n\", 1);\n    }\n}\n"
+  },
+  "limitar_valor": {
+    "limitar_valor.c": "void limitar_valor(int *valor, int menor, int maior)\n{\n    if (*valor < menor)\n        *valor = menor;\n    else if (*valor > maior)\n        *valor = maior;\n}\n"
+  },
+  "deslocar_tres": {
+    "deslocar_tres.c": "void deslocar_tres(int *a, int *b, int *c)\n{\n    int primeiro = *a;\n    *a = *b;\n    *b = *c;\n    *c = primeiro;\n}\n"
+  },
+  "apagar_tracos": {
+    "apagar_tracos.c": "int apagar_tracos(char *s)\n{\n    int removidos = 0;\n    char *destino = s;\n    for (; *s; s++) {\n        if (*s == '-')\n            removidos++;\n        else\n            *destino++ = *s;\n    }\n    *destino = 0;\n    return removidos;\n}\n"
+  },
+  "mascarar_digitos": {
+    "mascarar_digitos.c": "int mascarar_digitos(char *s)\n{\n    int total = 0;\n    for (; *s; s++)\n        if (*s >= '0' && *s <= '9') {\n            *s = '#';\n            total++;\n        }\n    return total;\n}\n"
+  },
+  "prefixo_comum": {
+    "prefixo_comum.c": "unsigned int prefixo_comum(const char *a, const char *b)\n{\n    unsigned n = 0;\n    while (a[n] && a[n] == b[n])\n        n++;\n    return n;\n}\n"
+  },
+  "juntar_limitado": {
+    "juntar_limitado.c": "unsigned int juntar_limitado(char *dest, const char *src, unsigned int capacidade)\n{\n    unsigned atual = 0, copiados = 0;\n    while (dest[atual])\n        atual++;\n    while (src[copiados] && atual + 1 < capacidade) {\n        dest[atual++] = src[copiados++];\n    }\n    dest[atual] = 0;\n    return copiados;\n}\n"
+  },
+  "digito_final": {
+    "digito_final.c": "int digito_final(const char *s)\n{\n    int ultimo = -1;\n    for (; *s; s++)\n        if (*s >= '0' && *s <= '9')\n            ultimo = *s - '0';\n    return ultimo;\n}\n"
+  },
+  "somar_digitos": {
+    "somar_digitos.c": "unsigned int somar_digitos(unsigned int n)\n{\n    unsigned total = 0;\n    for (; n; n /= 10)\n        total += n % 10;\n    return total;\n}\n"
+  },
+  "somar_ate_limite": {
+    "somar_ate_limite.c": "unsigned int somar_ate_limite(unsigned int passo, unsigned int limite)\n{\n    unsigned total = 0;\n    for (unsigned i = 1; i <= limite / passo; i++)\n        total += i * passo;\n    return total;\n}\n"
+  },
+  "caminhos_degraus": {
+    "caminhos_degraus.c": "unsigned int caminhos_degraus(unsigned int n)\n{\n    return n < 2 ? 1 : caminhos_degraus(n - 1) + caminhos_degraus(n - 2);\n}\n"
+  },
+  "iniciais_dos_argumentos": {
+    "iniciais_dos_argumentos.c": "#include <unistd.h>\n\nint main(int argc, char **argv)\n{\n    for (int i = 1; i < argc; i++)\n        if (*argv[i])\n            write(1, argv[i], 1);\n    write(1, \"\\n\", 1);\n    return 0;\n}\n"
+  },
+  "separadores_de_argumentos": {
+    "separadores_de_argumentos.c": "#include <unistd.h>\n\nint main(int argc, char **argv)\n{\n    for (int i = 1; i < argc; i++) {\n        if (i > 1)\n            write(1, \"|\", 1);\n        for (const char *p = argv[i]; *p; p++)\n            write(1, p, 1);\n    }\n    write(1, \"\\n\", 1);\n    return 0;\n}\n"
+  },
+  "duplicar_invertido": {
+    "duplicar_invertido.c": "#include <stdlib.h>\n\nchar *duplicar_invertido(const char *s)\n{\n    size_t n = 0;\n    while (s[n])\n        n++;\n    char *r = malloc(n + 1);\n    if (!r)\n        return NULL;\n    for (size_t i = 0; i < n; i++)\n        r[i] = s[n - i - 1];\n    r[n] = 0;\n    return r;\n}\n"
+  },
+  "faixa_par": {
+    "faixa_par.c": "#include <limits.h>\n#include <stdlib.h>\n\nint *faixa_par(int a, int b, int *tamanho)\n{\n    *tamanho = 0;\n    long primeiro = a;\n    if (primeiro % 2)\n        primeiro++;\n    if (primeiro > b)\n        return NULL;\n    long n = ((long)b - primeiro) / 2 + 1;\n    if (n > INT_MAX)\n        return NULL;\n    int *v = malloc(sizeof(*v) * (size_t)n);\n    if (!v)\n        return NULL;\n    for (long i = 0; i < n; i++)\n        v[i] = (int)(primeiro + i * 2);\n    *tamanho = (int)n;\n    return v;\n}\n"
+  },
+  "quadrante_ponto": {
+    "quadrante_ponto.c": "#include \"ponto.h\"\n\nint quadrante_ponto(struct s_ponto p)\n{\n    if (!p.x || !p.y)\n        return 0;\n    if (p.y > 0)\n        return p.x > 0 ? 1 : 2;\n    return p.x > 0 ? 4 : 3;\n}\n"
+  },
+  "mover_ponto": {
+    "mover_ponto.c": "#include \"ponto.h\"\n\nvoid mover_ponto(struct s_ponto *p, int dx, int dy)\n{\n    p->x += dx;\n    p->y += dy;\n}\n"
+  },
+  "relatorio_de_pares": {
+    "main.c": "#include \"par.h\"\n#include <stdlib.h>\n#include <unistd.h>\n\nstatic void escrever_decimal(unsigned valor)\n{\n    char digito;\n    if (valor >= 10)\n        escrever_decimal(valor / 10);\n    digito = '0' + valor % 10;\n    write(1, &digito, 1);\n}\n\nint main(int argc, char **argv)\n{\n    unsigned total = 0;\n    for (int i = 1; i < argc; i++)\n        total += eh_par(atoi(argv[i]));\n    escrever_decimal(total);\n    write(1, \"\\n\", 1);\n    return 0;\n}\n",
+    "par.c": "#include \"par.h\"\nint eh_par(int n) { return n % 2 == 0; }\n",
+    "par.h": "#ifndef FT_PAR_H\n#define FT_PAR_H\nint eh_par(int n);\n#endif\n"
+  },
+  "painel_de_sinais": {
+    "main.c": "#include \"sinal.h\"\n#include <stdlib.h>\n#include <unistd.h>\n\nint main(int argc, char **argv)\n{\n    for (int i = 1; i < argc; i++) {\n        char c = sinal(atoi(argv[i]));\n        write(1, &c, 1);\n    }\n    write(1, \"\\n\", 1);\n    return 0;\n}\n",
+    "sinal.c": "#include \"sinal.h\"\nchar sinal(int n) { return n < 0 ? '-' : n > 0 ? '+' : '0'; }\n",
+    "sinal.h": "#ifndef FT_SINAL_H\n#define FT_SINAL_H\nchar sinal(int n);\n#endif\n"
+  },
+  "contar_linhas_stdin": {
+    "contar_linhas_stdin.c": "#include <unistd.h>\n\nstatic void escrever_decimal(unsigned valor)\n{\n    char digito;\n    if (valor >= 10)\n        escrever_decimal(valor / 10);\n    digito = '0' + valor % 10;\n    write(1, &digito, 1);\n}\n\nint main(void)\n{\n    char buf[256];\n    ssize_t tamanho;\n    unsigned total = 0;\n    while ((tamanho = read(0, buf, sizeof buf)) > 0) {\n        for (ssize_t i = 0; i < tamanho; i++)\n            total += buf[i] == '\\n';\n    }\n    escrever_decimal(total);\n    write(1, \"\\n\", 1);\n    return 0;\n}\n"
+  },
+  "normalizar_tabs_stdin": {
+    "normalizar_tabs_stdin.c": "#include <unistd.h>\n\nint main(void)\n{\n    char buf[256];\n    ssize_t tamanho;\n    while ((tamanho = read(0, buf, sizeof buf)) > 0)\n        for (ssize_t i = 0; i < tamanho; i++) {\n            if (buf[i] == '\\t')\n                write(1, \"  \", 2);\n            else\n                write(1, buf + i, 1);\n        }\n    return 0;\n}\n"
+  },
+  "contar_com_filtro": {
+    "contar_com_filtro.c": "unsigned int contar_com_filtro(const int *v, unsigned int n, int (*aceita)(int))\n{\n    unsigned total = 0;\n    for (unsigned i = 0; i < n; i++)\n        if (aceita(v[i]))\n            total++;\n    return total;\n}\n"
+  },
+  "combinar_valores": {
+    "combinar_valores.c": "int combinar_valores(const int *v, unsigned int n, int inicial, int (*operar)(int, int))\n{\n    for (unsigned i = 0; i < n; i++)\n        inicial = operar(inicial, v[i]);\n    return inicial;\n}\n"
+  },
+  "contar_pares_lista": {
+    "contar_pares_lista.c": "#include \"item.h\"\n\nunsigned int contar_pares_lista(const struct s_item *inicio)\n{\n    unsigned total = 0;\n    for (; inicio; inicio = inicio->proximo)\n        if (inicio->valor % 2 == 0)\n            total++;\n    return total;\n}\n"
+  },
+  "ultima_ocorrencia_lista": {
+    "ultima_ocorrencia_lista.c": "#include \"item.h\"\n\nint ultima_ocorrencia_lista(const struct s_item *inicio, int valor)\n{\n    int i = 0, ultimo = -1;\n    for (; inicio; inicio = inicio->proximo, i++)\n        if (inicio->valor == valor)\n            ultimo = i;\n    return ultimo;\n}\n"
+  },
+  "contar_folhas": {
+    "contar_folhas.c": "#include \"arvore.h\"\n\nunsigned int contar_folhas(const struct s_no *raiz)\n{\n    if (!raiz)\n        return 0;\n    if (!raiz->esquerda && !raiz->direita)\n        return 1;\n    return contar_folhas(raiz->esquerda) + contar_folhas(raiz->direita);\n}\n"
+  },
+  "somar_arvore": {
+    "somar_arvore.c": "#include \"arvore.h\"\n\nint somar_arvore(const struct s_no *raiz)\n{\n    if (!raiz)\n        return 0;\n    return raiz->valor + somar_arvore(raiz->esquerda) + somar_arvore(raiz->direita);\n}\n"
+  }
+}

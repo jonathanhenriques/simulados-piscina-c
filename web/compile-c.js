@@ -27,9 +27,9 @@ async function invoke(run, args, files) {
   }
 }
 
-export async function compileC(toolchain, exercise, sources) {
+export async function compileC(toolchain, exercise, sources, onlyFile) {
   const tree = { entrega: { ...sources } };
-  const names = Object.keys(sources).filter((name) => name.endsWith(".c")).sort();
+  const names = onlyFile ? [onlyFile] : Object.keys(sources).filter((name) => name.endsWith(".c")).sort();
   if (exercise.prototype) {
     const [name, content] = exercise.attachment || [];
     if (name) tree.entrega[name] = content;
@@ -41,6 +41,16 @@ export async function compileC(toolchain, exercise, sources) {
   const calls = new Set();
   for (const [index, name] of names.entries()) {
     const object = `entrega-${index}.o`;
+    if (onlyFile && name.endsWith(".h")) {
+      tree["_check_header.c"] = `#include "${name}"\nint _ok = 1;\n`;
+      const checked = await invoke(toolchain.runClang, [
+        "clang", ...OPTIONS, "-I", "entrega", "-c", "_check_header.c", "-o", object,
+      ], tree);
+      if (!checked.output?.[object]) {
+        return { kind: "compile", file: name, raw: checked.stderr || checked.error };
+      }
+      return { kind: "checked", file: name };
+    }
     const signature = exercise.prototype ? ["-include", "assinatura.h"] : [];
     const compiled = await invoke(toolchain.runClang, [
       "clang", ...OPTIONS, ...signature, "-c", `entrega/${name}`, "-o", object,
@@ -48,6 +58,7 @@ export async function compileC(toolchain, exercise, sources) {
     if (!compiled.output?.[object]) {
       return { kind: "compile", file: name, raw: compiled.stderr || compiled.error };
     }
+    if (onlyFile) return { kind: "checked", file: name };
     objects[object] = compiled.output[object];
     const symbols = await invoke(toolchain.runLLVM, ["nm", "-g", "-P", object], objects);
     if (!symbols.output) return { kind: "internal", raw: symbols.stderr || symbols.error };
@@ -62,12 +73,12 @@ export async function compileC(toolchain, exercise, sources) {
     && !exercise.allowed.includes(symbol) && !COMPILER_SYMBOLS.has(symbol)).sort();
   if (forbidden.length) return { kind: "forbidden", forbidden };
   const input = [...Object.keys(objects)];
-  if (exercise.prototype) {
+  if (exercise.driver) {
     tree["teste.c"] = exercise.driver;
     input.push("teste.c");
   }
   const linked = await invoke(toolchain.runClang, [
-    "clang", ...OPTIONS, ...input, "-Wl,--max-memory=67108864", "-o", "programa.wasm",
+    "clang", ...OPTIONS, "-I", "entrega", ...input, "-Wl,--max-memory=67108864", "-o", "programa.wasm",
   ], { ...tree, ...objects });
   if (!linked.output?.["programa.wasm"]) return { kind: "link", raw: linked.stderr || linked.error };
   return { kind: "built", wasm: linked.output["programa.wasm"] };

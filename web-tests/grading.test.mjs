@@ -4,16 +4,18 @@ import test from "node:test";
 import * as toolchain from "@yowasp/clang";
 import { compileC, matches, sourceLocation } from "../web/compile-c.js";
 import { submission } from "../web/grader.js";
+import { starterCode } from "../web/quick.js";
+import solutions from "../web/quick-solutions.json" with { type: "json" };
 import { translate } from "../web/i18n.js";
 import { runC } from "../web/run-c.js";
-import { applyGrade, choosePath, chooseReplacement, createSession, remaining, restoreSession } from "../web/state.js";
+import { approveExamExercise, createExam, examFinished, migrateDrafts, nextExercise, remaining, restoreExam, sessionToSave } from "../web/state.js";
 import { describe } from "../web/trace.js";
 
 const python = spawn("python3", ["-B", "-m", "piscina.exportar_web"]);
 const catalog = JSON.parse(await new Response(python.stdout).text());
-const { exercises, guide, limits, preferences, profiles } = catalog;
+const { exercises, introductory, limits } = catalog;
 const encoder = new TextEncoder();
-const exercise = exercises.linha_de_onda;
+const exercise = exercises.wave_line;
 
 async function checkCases(exercise, sources) {
   const result = await compileC(toolchain, exercise, sources);
@@ -28,17 +30,19 @@ async function checkCases(exercise, sources) {
   }
 }
 
-test("the exported catalog shares modes, credentials and guide rules", () => {
-  assert.deepEqual(catalog.account, { user: "exam", password: "exam", previousPassword: "exemm" });
-  assert.equal(guide.minutes, 10);
-  assert.equal(guide.exercises.length, 3);
-  assert.equal(catalog.modules.length, 14);
-  assert.equal(profiles.length, 4);
-  for (const profile of profiles) {
-    const path = choosePath(profile.groups, () => 0.5);
-    assert.equal(new Set(path).size, profile.groups.length);
-    assert.ok(path.every((name, i) => profile.groups[i].includes(name)));
-  }
+test("the workspace catalog exports eligible exercises without legacy exam modes", () => {
+  assert.equal(introductory.length, 3);
+  assert.equal(catalog.modules.length, 15);
+  assert.equal(Object.keys(catalog.referenceCoverage).length, 123);
+  assert.equal(new Set(Object.values(catalog.referenceCoverage)).size, 123);
+  assert.equal(catalog.referenceCoverage.fizzbuzz, "fizzbuzz");
+  assert.equal(catalog.referenceCoverage.rot13, "rot13");
+  assert.equal(catalog.referenceCoverage.ft_swap, "ft_swap");
+  assert.deepEqual(exercises.fizzbuzz.files, ["fizzbuzz.c"]);
+  const output = exercises.fizzbuzz.cases[0].out.trimEnd().split("\n");
+  assert.equal(output.length, 100);
+  assert.equal(output[14], "fizzbuzz");
+  assert.equal(exercises.rot13.cases[0].out, "Abc Xy-z!\n");
   for (const item of Object.values(exercises)) {
     assert.ok(item.subject.pt.includes(item.name));
     assert.ok(item.subject.en.includes(item.name));
@@ -46,46 +50,94 @@ test("the exported catalog shares modes, credentials and guide rules", () => {
   }
 });
 
-test("three failed practice submissions offer a replacement and retain source", () => {
-  const session = createSession({
-    queue: ["linha_de_onda"], alternatives: ["duas_bordas"], title: "Practice",
-  }, preferences, 1000);
-  session.sources.linha_de_onda = { "linha_de_onda.c": "draft" };
-  assert.equal(applyGrade(session, "missing", preferences, 1000), "retry");
-  assert.equal(applyGrade(session, "compile", preferences, 1000), "retry");
-  assert.equal(applyGrade(session, "timeout", preferences, 1000), "retry");
-  assert.equal(applyGrade(session, "run", preferences, 1000), "offer");
-  assert.equal(chooseReplacement(session), true);
-  assert.deepEqual(session.queue, ["duas_bordas"]);
-  assert.equal(session.sources.linha_de_onda["linha_de_onda.c"], "draft");
-  assert.deepEqual(restoreSession(session, catalog).visited, ["linha_de_onda", "duas_bordas"]);
+test("each scope draws seven eligible list exercises and three extra challenges", () => {
+  const rank = { easy: 0, medium: 1, hard: 2 };
+  assert.deepEqual(catalog.exam.scopes.map(({ id }) => id), [...catalog.modules.slice(0, 14).map(({ id }) => id), "all"]);
+  for (const [index, scope] of catalog.exam.scopes.entries()) {
+    const base = catalog.modules.slice(0, Math.min(index + 1, 14)).flatMap(({ group }) => group);
+    assert.deepEqual(scope.lists, base);
+    assert.ok(scope.extras.every((name) => !base.includes(name) && exercises[name]?.solution));
+    for (let run = 0; run < 8; run++) {
+      const { queue } = createExam(exercises, catalog.exam, scope.id);
+      assert.equal(new Set(queue).size, 10);
+      assert.equal(queue.filter((name) => base.includes(name)).length, 7);
+      assert.equal(queue.filter((name) => scope.extras.includes(name)).length, 3);
+      const ranks = queue.map((name) => rank[exercises[name].difficulty]);
+      assert.deepEqual(ranks, ranks.toSorted((a, b) => a - b));
+    }
+  }
+  const early = catalog.exam.scopes.find(({ id }) => id === "C03");
+  assert.ok(early.extras.includes("common_prefix"));
+  assert.ok(early.extras.includes("compress_neighbors"));
+  assert.ok(!early.extras.includes("brainfuck"));
+  assert.ok(!early.extras.includes("copy_without_digits"));
 });
 
-test("a timed exam enforces its deadline and only advances on a pass", () => {
-  const session = createSession({ queue: guide.exercises, minutes: guide.minutes }, preferences, 1000);
-  const options = { ...preferences, cooldown: 15 };
-  for (let i = 0; i < 3; i++) assert.equal(applyGrade(session, "run", options, 1000), "retry");
-  assert.equal(session.index, 0);
-  assert.equal(session.nextAttempt, 16000);
-  assert.equal(applyGrade(session, "run", { ...options, progressiveCooldown: true }, 16000), "retry");
-  assert.equal(session.nextAttempt, 61000);
-  assert.equal(remaining(session.deadline, 1000), 600);
-  assert.equal(applyGrade(session, "pass", options, 2000), "advance");
-  assert.equal(session.index, 1);
-  assert.equal(session.nextAttempt, 0);
-  assert.equal(remaining(session.deadline, 602000), 0);
+test("an active exam keeps its deadline during reload and finished exams are excluded from session storage", () => {
+  const names = Object.keys(exercises);
+  const options = { now: 1000, random: () => 0.5 };
+  const exam = createExam(exercises, catalog.exam, "C03", options);
+  const session = { mode: "exam", exam, drafts: { practice: { file: "draft" } } };
+  assert.equal(remaining(exam.deadline, 1000), 18000);
+  const first = exam.current;
+  assert.equal(approveExamExercise(exam, first, 2000), true);
+  assert.equal(approveExamExercise(exam, first, 2000), false);
+  exam.drafts[first] = { file: "draft" };
+  assert.deepEqual(sessionToSave(session, 2000), session);
+  const restored = restoreExam(JSON.parse(JSON.stringify(exam)), names);
+  assert.deepEqual(restored, exam);
+  assert.equal(examFinished(restored, restored.deadline), "expired");
+  assert.deepEqual(sessionToSave(session, exam.deadline), { ...session, mode: "practice", exam: null });
+  assert.equal(approveExamExercise(restored, restored.queue[1], restored.deadline), false);
+  for (const name of restored.queue.slice(1)) assert.ok(approveExamExercise(restored, name, 3500));
+  assert.equal(restored.completedAt, 3500);
+  assert.equal(examFinished(restored, restored.deadline), "complete");
+  assert.equal(sessionToSave({ ...session, exam: restored }, 3500).exam, null);
+});
+
+test("next exercise follows the list and wraps to pending exam exercises", () => {
+  const queue = ["first", "second", "third"];
+  assert.equal(nextExercise(queue, "first"), "second");
+  assert.equal(nextExercise(queue, "first", ["first", "second"]), "third");
+  assert.equal(nextExercise(queue, "third", ["second", "third"]), "first");
+  assert.equal(nextExercise(queue, "first", queue), undefined);
+});
+
+test("renamed exercises preserve drafts under their current file and function names", () => {
+  const before = {
+    eco_pulso: { "eco_pulso.c": "int main(void) { return 0; }" },
+    trocar_meios_bytes_e_inverter: { "trocar_meios_bytes_e_inverter.c": "int trocar_meios_bytes_e_inverter(int n);" },
+  };
+  assert.deepEqual(migrateDrafts(before, catalog.renamedExercises), {
+    fizzbuzz: { "fizzbuzz.c": "int main(void) { return 0; }" },
+    swap_bits: { "swap_bits.c": "int swap_bits(int n);" },
+  });
+});
+
+test("renamed exercises preserve an exam's queue, progress, and drafts", () => {
+  const names = ["wave_line", ...Object.keys(exercises).filter((name) => name !== "wave_line").slice(0, 9)];
+  const deadline = 18001000;
+  const state = restoreExam({
+    queue: ["linha_de_onda", ...names.slice(1)], current: "linha_de_onda", deadline,
+    approved: ["linha_de_onda"], drafts: { linha_de_onda: { "linha_de_onda.c": "int main(void) {}" } },
+  }, names, catalog.renamedExercises);
+  assert.deepEqual(state.queue, names);
+  assert.equal(state.current, "wave_line");
+  assert.equal(state.deadline, deadline);
+  assert.deepEqual(state.approved, ["wave_line"]);
+  assert.deepEqual(state.drafts, { wave_line: { "wave_line.c": "int main(void) {}" } });
 });
 
 test("WASM compiles a program, a supplied header, standard input and multiple files", async () => {
   await checkCases(exercise, {
-    "linha_de_onda.c": String.raw`#include <unistd.h>
+    "wave_line.c": String.raw`#include <unistd.h>
 int main(void) { write(1, "~.~.~\n", 6); }`,
   });
-  await checkCases(exercises.mover_ponto, {
-    "mover_ponto.c": "void mover_ponto(struct s_ponto *p, int x, int y) { p->x += x; p->y += y; }",
+  await checkCases(exercises.move_point, {
+    "move_point.c": "void move_point(struct s_ponto *p, int x, int y) { p->x += x; p->y += y; }",
   });
-  await checkCases(exercises.normalizar_tabs_stdin, {
-    "normalizar_tabs_stdin.c": String.raw`#include <unistd.h>
+  await checkCases(exercises.normalize_stdin_tabs, {
+    "normalize_stdin_tabs.c": String.raw`#include <unistd.h>
 int main(void) {
     char c;
     while (read(0, &c, 1) == 1) {
@@ -94,7 +146,7 @@ int main(void) {
     }
 }`,
   });
-  await checkCases(exercises.relatorio_de_pares, {
+  await checkCases(exercises.even_report, {
     "main.c": String.raw`#include "par.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -108,14 +160,50 @@ int main(int argc, char **argv) {
   });
 });
 
+test("quick practice prefills its function and compiles the named file with real diagnostics", async () => {
+  const exercise = exercises.move_point;
+  const file = "move_point.c";
+  const start = starterCode(exercise, file, "Escreva aqui");
+  assert.equal(start, '#include "ponto.h"\n\nvoid move_point(struct s_ponto *p, int dx, int dy)\n{\n    /* Escreva aqui */\n}\n');
+  const broken = { [file]: start.replace("/* Escreva aqui */", "p->x = inexistente;") };
+  const failed = await compileC(toolchain, exercise, broken, file);
+  assert.equal(failed.kind, "compile");
+  assert.deepEqual(sourceLocation(failed.raw), {
+    file, line: 5, column: 12, detail: "use of undeclared identifier 'inexistente'",
+  });
+  assert.deepEqual(await compileC(toolchain, exercise, exercise.solution, file), { kind: "checked", file });
+});
+
+test("header-only exercises accept a header for compilation and grading", async () => {
+  const exercise = exercises["ft_abs.h"];
+  const file = exercise.files[0];
+  assert.equal(submission(exercise, {}, limits.bytes).kind, "missing");
+  const { sources } = submission(exercise, exercise.solution, limits.bytes);
+  assert.deepEqual(sources, exercise.solution);
+  assert.deepEqual(await compileC(toolchain, exercise, sources, file), { kind: "checked", file });
+  await checkCases(exercise, sources);
+});
+
+test("each workspace reference solution passes the browser grader cases", async () => {
+  const names = new Set([...introductory, ...catalog.modules.flatMap(({ group }) => group)]);
+  for (const referringExercise of Object.values(catalog.referenceCoverage)) {
+    assert.ok(names.has(referringExercise), referringExercise);
+  }
+  for (const name of names) {
+    const reference = exercises[name].solution ?? solutions[name];
+    assert.ok(reference, name);
+    await checkCases(exercises[name], reference);
+  }
+});
+
 test("grading identifies missing files, source coordinates and forbidden functions", async () => {
   assert.equal(submission(exercise, {}, limits.bytes).kind, "missing");
   const compile = await compileC(toolchain, exercise, {
-    "linha_de_onda.c": "int main(void) {\n    return undefined_name;\n}",
+    "wave_line.c": "int main(void) {\n    return undefined_name;\n}",
   });
   const location = sourceLocation(compile.raw);
   assert.equal(compile.kind, "compile");
-  assert.equal(location.file, "linha_de_onda.c");
+  assert.equal(location.file, "wave_line.c");
   assert.equal(location.line, 2);
   assert.ok(location.column > 1);
   const forbidden = await compileC(toolchain, exercise, {

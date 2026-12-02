@@ -17,16 +17,25 @@ async function loadCompiler() {
       const stream = response.body.pipeThrough(new DecompressionStream("gzip"));
       return new Response(stream, { headers: { "content-type": kind } });
     };
-    compiler = import("./toolchain/bundle.js");
+    compiler = import("./toolchain/bundle.js").then(async (toolchain) => {
+      await toolchain.runLLVM(null, {}, { fetchProgress() {} });
+      return toolchain;
+    });
   }
   return compiler;
 }
 
-self.onmessage = async ({ data: { exercise, sources } }) => {
+self.onmessage = async ({ data: { exercise, sources, onlyFile } }) => {
+  let toolchain;
   try {
-    const toolchain = await loadCompiler();
+    toolchain = await loadCompiler();
+  } catch (error) {
+    self.postMessage({ kind: "prepareError", raw: error.message });
+    return;
+  }
+  try {
     self.postMessage({ kind: "ready" });
-    const result = await compileC(toolchain, exercise, sources);
+    const result = await compileC(toolchain, exercise, sources, onlyFile);
     if (result.wasm) self.postMessage(result, [result.wasm.buffer]);
     else self.postMessage(result);
   } catch (error) {

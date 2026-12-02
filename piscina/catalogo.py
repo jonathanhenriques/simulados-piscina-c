@@ -1,6 +1,7 @@
 """Distribuição dos exercícios por módulo e por nível de prova."""
 from .banco import BANCO as PROPRIOS
 from .modulos import BANCO as ESTUDO, MODULOS
+from .unificado import DIFICULDADES_UNIFICADAS, MODULOS_UNIFICADOS
 
 
 BANCO = {**PROPRIOS, **ESTUDO}
@@ -71,3 +72,34 @@ def grupos_do_perfil(perfil):
 
 
 EXAMES = {nome: BANCO[nome] for perfil in PERFIS for grupo in grupos_do_perfil(perfil) for nome in grupo}
+
+def _fatiar(lista, partes):
+    tamanho = len(lista)
+    return tuple(
+        " ".join(lista[(i * tamanho) // partes:((i + 1) * tamanho) // partes])
+        for i in range(partes)
+    )
+
+
+_ORDENADOS_TERMINAL = [nome for _, _, _, grupo in MODULOS_UNIFICADOS for nome in grupo]
+_FACEIS = [n for n in _ORDENADOS_TERMINAL if DIFICULDADES_UNIFICADAS[n] == "easy"]
+_MEDIOS = [n for n in _ORDENADOS_TERMINAL if DIFICULDADES_UNIFICADAS[n] == "medium"]
+_AVANCADOS = [n for n in _ORDENADOS_TERMINAL if DIFICULDADES_UNIFICADAS[n] == "hard"]
+BANCO_POR_DIFICULDADE = {"easy": _FACEIS, "medium": _MEDIOS, "hard": _AVANCADOS}
+FAIXAS_PROVA = (("easy", 3), ("medium", 4), ("hard", 3))
+_GRUPOS_PROVA = tuple(
+    " ".join(BANCO_POR_DIFICULDADE[dificuldade])
+    for dificuldade, quantidade in FAIXAS_PROVA
+    for _ in range(quantidade)
+)
+
+# Faixas do treino tradicional, na ordem em que os níveis aparecem no sorteio.
+DIFICULDADES_TERMINAL = ("Fácil",) * 5 + ("Médio",) * 4 + ("Avançado",)
+GRUPOS_TERMINAL = (
+    *_fatiar(_FACEIS, 5),
+    *_fatiar(_MEDIOS, 4),
+    " ".join(_AVANCADOS),
+)
+
+PROVA_LOCAL = ("Prova de C", 300, 10, _GRUPOS_PROVA)
+TREINO_LIVRE = ("Treino de C", None, 0, GRUPOS_TERMINAL)

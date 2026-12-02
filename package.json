@@ -8,8 +8,7 @@
   },
   "dependencies": {
     "@bjorn3/browser_wasi_shim": "0.4.2",
-    "@yowasp/clang": "22.0.0-git20695-13",
-    "fflate": "0.8.2"
+    "@yowasp/clang": "22.0.0-git20695-13"
   },
   "devDependencies": {
     "esbuild": "0.28.2"

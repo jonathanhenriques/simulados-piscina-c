@@ -15,6 +15,7 @@ from .idioma import tr
 
 LIMITE_BYTES = 1024 * 1024
 LIMITE_EXECUCAO = 3
+SEPARADOR_TEXTO = "-" * 56
 OPCOES_C = (
     "-std=c11", "-Wall", "-Wextra", "-Werror",
     "-fno-builtin", "-fno-stack-protector", "-fdiagnostics-color=never",
@@ -27,9 +28,15 @@ class Resultado:
     titulo: str
     detalhe: str
     conta_como_erro: bool = True
+    dicas: tuple[str, ...] = ()
 
     def texto(self):
-        return f"{self.titulo}\n\n{self.detalhe}".rstrip() + "\n"
+        partes = [self.titulo]
+        if self.detalhe:
+            partes.append(self.detalhe.rstrip())
+        if self.dicas:
+            partes.append(tr("Dicas", "Tips") + "\n" + "\n".join(f"- {dica}" for dica in self.dicas))
+        return f"\n{SEPARADOR_TEXTO}\n".join(partes) + "\n"
 
 
 @dataclass(frozen=True)
@@ -136,7 +143,7 @@ def dica_compilacao(mensagem):
 
 def erro_compilacao(processo, entrega, arquivo):
     if processo.expirou:
-        return Resultado(False, tr("A compilação excedeu o tempo limite.", "Compilation timed out."), tr(f"Confira o conteúdo de {entrega / arquivo}.", f"Check the contents of {entrega / arquivo}."))
+        return Resultado(False, tr("A compilação excedeu o tempo limite.", "Compilation timed out."), str(entrega / arquivo), dicas=(tr("Confira o conteúdo do arquivo.", "Check the file contents."),))
     texto = processo.erros.decode("utf-8", errors="replace")
     try:
         diagnosticos = json.loads(texto)
@@ -154,10 +161,18 @@ def erro_compilacao(processo, entrega, arquivo):
         if "column" in ponto:
             posicao += tr(f", coluna {ponto['column']}", f", column {ponto['column']}")
         rotulo = tr("Diagnóstico do GCC", "GCC diagnostic")
-        detalhe = f"{posicao}\n{dica_compilacao(mensagem)}\n\n{rotulo}\n{mensagem}"
+        detalhe = f"{posicao}\n\n{rotulo}\n{mensagem}"
+        opcao = diagnostico.get("option")
+        if opcao:
+            detalhe += f" [{opcao}]"
+        if opcao and "unused" in opcao:
+            detalhe += "\n" + tr(
+                "O GCC elevou o aviso de não uso a erro por causa de -Werror.",
+                "GCC treated the unused-code warning as an error because of -Werror.",
+            )
         for nota in diagnostico.get("children", []):
             detalhe += f"\n{nota['message']}"
-        return Resultado(False, tr("Erro de compilação.", "Compilation error."), detalhe)
+        return Resultado(False, tr("Erro de compilação.", "Compilation error."), detalhe, dicas=(dica_compilacao(mensagem),))
     return Resultado(False, tr("Erro de compilação.", "Compilation error."), tr(f"Arquivo {entrega / arquivo}\n\n{texto[:4000]}", f"File {entrega / arquivo}\n\n{texto[:4000]}"))
 
 
@@ -177,26 +192,26 @@ def falha_teste(exercicio, caso, numero, executado):
         return Resultado(
             False, tr("Tempo de execução excedido.", "Execution timed out."),
             tr(
-                f"{base}\nO programa ainda estava rodando após {LIMITE_EXECUCAO} segundos. "
-                "Confira as condições e o avanço dos seus laços para essa entrada.",
-                f"{base}\nThe program was still running after {LIMITE_EXECUCAO} seconds. "
-                "Check loop exit conditions and control variables for this input.",
+                f"{base}\nO programa ainda estava rodando após {LIMITE_EXECUCAO} segundos.",
+                f"{base}\nThe program was still running after {LIMITE_EXECUCAO} seconds.",
             ),
+            dicas=(tr("Confira as condições e o avanço dos laços.", "Check loop exit conditions and control variables."),),
         )
     if executado.codigo != 0:
+        dicas = ()
         if executado.codigo < 0:
             sinal = signal.Signals(-executado.codigo)
             indicacao = sinal.name
             if sinal == signal.SIGSEGV:
-                indicacao += tr(". Confira os ponteiros e os limites dos vetores", ". Check pointers and array bounds")
+                dicas = (tr("Confira os ponteiros e os limites dos vetores.", "Check pointers and array bounds."),)
             elif sinal == signal.SIGXFSZ:
-                indicacao += tr(". Confira se a escrita produz dados demais", ". Check if your program produces too much output")
+                dicas = (tr("Confira se a escrita produz dados demais.", "Check if your program produces too much output."),)
         else:
             indicacao = tr(f"código de saída {executado.codigo}", f"exit code {executado.codigo}")
         detalhe = tr(f"{base}\nA execução terminou com {indicacao}.", f"{base}\nThe program exited with {indicacao}.")
         if executado.erros:
             detalhe += tr(f"\nSaída de erro  {esperado_visivel(executado.erros)}", f"\nStandard error  {esperado_visivel(executado.erros)}")
-        return Resultado(False, tr("Erro durante a execução.", "Runtime error."), detalhe)
+        return Resultado(False, tr("Erro durante a execução.", "Runtime error."), detalhe, dicas=dicas)
     tipo = tr("Saída medida pelo teste", "Output measured by the test") if exercicio.prototipo else tr("Saída padrão", "Standard output")
     detalhe = (
         f"{base}\n{tipo}\n"
@@ -205,10 +220,12 @@ def falha_teste(exercicio, caso, numero, executado):
     )
     if executado.saida != caso.saida:
         detalhe += diferenca(caso.saida, executado.saida)
-        formato = FORMATOS_DE_TESTE.get(exercicio.nome)
-        if formato:
-            detalhe += "\n" + tr(*formato)
-        return Resultado(False, tr("Resultado diferente do esperado.", "Unexpected result."), detalhe)
+        formato = FORMATOS_DE_TESTE.get(exercicio.nome.removeprefix("ft_"))
+        dicas = (tr(*formato),) if formato else (
+            tr("Repita o teste com a mesma entrada e confira espaços e quebras de linha.",
+               "Repeat the test with the same input and check spaces and newlines."),
+        )
+        return Resultado(False, tr("Resultado diferente do esperado.", "Unexpected result."), detalhe, dicas=dicas)
     return Resultado(
         False, tr("O programa escreveu na saída de erro.", "The program wrote to standard error."),
         detalhe + tr(f"Saída de erro recebida  {esperado_visivel(executado.erros)}", f"Received on standard error  {esperado_visivel(executado.erros)}"),
@@ -225,7 +242,8 @@ def montar_driver(exercicio):
     )
 
 
-def corrigir(exercicio, entrega):
+def corrigir(exercicio, entrega, *, caminho_exibido=None):
+    destino = entrega if caminho_exibido is None else caminho_exibido
     if exercicio.varios_arquivos:
         arquivos = sorted(entrega.glob("*.c")) + sorted(entrega.glob("*.h"))
         nomes_obrigatorios = exercicio.obrigatorios
@@ -239,18 +257,27 @@ def corrigir(exercicio, entrega):
     if ausentes:
         return Resultado(
             False, tr("Arquivo de entrega não encontrado.", "Submission file missing."),
-            tr(f"Salve {', '.join(ausentes)} em {entrega}. Confira o nome e a extensão dos arquivos.", f"Save {', '.join(ausentes)} in {entrega}. Check each file name and extension."),
+            tr(f"Arquivos ausentes em {destino}: {', '.join(ausentes)}.", f"Missing files in {destino}: {', '.join(ausentes)}."),
             conta_como_erro=False,
+            dicas=(tr("Confira os nomes e extensões no enunciado.", "Check file names and extensions in the prompt."),),
         )
     fontes = [
         f for f in arquivos
         if f.suffix == ".c" and f.is_file() and not f.is_symlink()
     ]
-    if not fontes:
+    cabecalhos_entrega = [
+        f for f in arquivos
+        if f.suffix == ".h" and f.is_file() and not f.is_symlink()
+    ]
+    somente_cabecalho = bool(
+        not fontes and cabecalhos_entrega and exercicio.varios_arquivos
+        and exercicio.corpo_teste and not exercicio.prototipo
+    )
+    if not fontes and not somente_cabecalho:
         esperado = exercicio.arquivo or tr("pelo menos um arquivo .c", "at least one .c file")
         return Resultado(
             False, tr("Arquivo de entrega não encontrado.", "Submission file missing."),
-            tr(f"Salve {esperado} em {entrega}. Confira o nome, a extensão e a pasta antes de tentar novamente.", f"Save {esperado} in {entrega}. Check the name, extension and directory before retrying."),
+            tr(f"Salve {esperado} em {destino}. Confira o nome, a extensão e a pasta antes de tentar novamente.", f"Save {esperado} in {destino}. Check the name, extension and directory before retrying."),
             conta_como_erro=False,
         )
 
@@ -261,7 +288,7 @@ def corrigir(exercicio, entrega):
             if not arquivo.is_file() or arquivo.is_symlink():
                 continue
             if arquivo.stat().st_size > LIMITE_BYTES:
-                return Resultado(False, tr("Arquivo de entrega muito grande.", "Submission file is too large."), tr(f"{arquivo} excede 1 MiB.", f"{arquivo} exceeds 1 MiB."))
+                return Resultado(False, tr("Arquivo de entrega muito grande.", "Submission file is too large."), tr(f"{destino / arquivo.name} excede 1 MiB.", f"{destino / arquivo.name} exceeds 1 MiB."))
             shutil.copyfile(arquivo, pasta / "entrega" / arquivo.name)
 
         assinatura = []
@@ -274,13 +301,22 @@ def corrigir(exercicio, entrega):
             (pasta / "assinatura.h").write_text(f"{include}{exercicio.prototipo};\n", encoding="utf-8")
             assinatura = ["-include", "assinatura.h"]
         objetos = []
+        if somente_cabecalho:
+            for posicao, cabecalho in enumerate(cabecalhos_entrega):
+                verificador = f"_check_{posicao}.c"
+                (pasta / verificador).write_text(f'#include "{cabecalho.name}"\nint _ok_{posicao} = 1;\n', encoding="utf-8")
+                comando = ["gcc", *OPCOES_C, "-fdiagnostics-format=json", "-I", "entrega",
+                           "-c", verificador, "-o", f"check-{posicao}.o"]
+                compilacao = executar(comando, pasta, 15)
+                if compilacao.codigo != 0 or compilacao.expirou:
+                    return erro_compilacao(compilacao, destino, cabecalho.name)
         for posicao, fonte in enumerate(fontes):
             objeto = f"entrega-{posicao}.o"
             comando = ["gcc", *OPCOES_C, "-fdiagnostics-format=json", *assinatura,
                        "-c", f"entrega/{fonte.name}", "-o", objeto]
             compilacao = executar(comando, pasta, 15)
             if compilacao.codigo != 0 or compilacao.expirou:
-                return erro_compilacao(compilacao, entrega, fonte.name)
+                return erro_compilacao(compilacao, destino, fonte.name)
             objetos.append(objeto)
 
         definidas = set()
@@ -301,23 +337,30 @@ def corrigir(exercicio, entrega):
             return Resultado(
                 False, tr("Função externa fora da lista permitida.", "External function is not allowed."),
                 tr(f"Chamadas encontradas  {', '.join(proibidas)}\n", f"Calls found  {', '.join(proibidas)}\n")
-                + tr(f"Funções permitidas  {permitidas}\n", f"Allowed functions  {permitidas}\n")
-                + tr("Procure essas chamadas nos arquivos entregues e reveja a solução.", "Find these calls in the files you submitted and review your solution."),
+                + tr(f"Funções permitidas  {permitidas}", f"Allowed functions  {permitidas}"),
+                dicas=(tr("Procure essas chamadas nos arquivos entregues e reveja a solução.", "Find these calls in the files you submitted and review your solution."),),
             )
 
         if exercicio.prototipo:
             (pasta / "teste.c").write_text(montar_driver(exercicio), encoding="utf-8")
             objetos.append("teste.c")
-        ligacao = executar(["gcc", *OPCOES_C, *objetos, "-o", "programa"], pasta, 15)
+        elif somente_cabecalho:
+            (pasta / "teste.c").write_text(exercicio.corpo_teste, encoding="utf-8")
+            objetos.append("teste.c")
+        executavel = pasta / "programa_executavel"
+        if not exercicio.prototipo and not somente_cabecalho:
+            executavel = pasta / exercicio.nome
+        ligacao = executar(["gcc", *OPCOES_C, "-I", "entrega", *objetos, "-o", str(executavel)], pasta, 15)
         if ligacao.codigo != 0 or ligacao.expirou:
             alvo = exercicio.prototipo or "int main(...)"
             detalhe = ligacao.erros.decode("utf-8", errors="replace")[:4000]
             return Resultado(
                 False, tr("Não foi possível montar o executável.", "Could not link the executable."),
-                tr(f"Confira se os arquivos entregues definem {alvo} exatamente uma vez.\n\n{detalhe}", f"Check that the submitted files define {alvo} exactly once.\n\n{detalhe}"),
+                detalhe,
+                dicas=(tr(f"Confira se os arquivos entregues definem {alvo} exatamente uma vez.", f"Check that the submitted files define {alvo} exactly once."),),
             )
         for numero, caso in enumerate(exercicio.casos, 1):
-            executado = executar([str(pasta / "programa"), *caso.entrada], pasta, LIMITE_EXECUCAO, stdin=caso.stdin)
+            executado = executar([str(executavel), *caso.entrada], pasta, LIMITE_EXECUCAO, stdin=caso.stdin)
             if executado.expirou or executado.codigo != 0 or executado.saida != caso.saida or executado.erros:
                 return falha_teste(exercicio, caso, numero, executado)
     return Resultado(True, tr("Entrega aprovada.", "Submission passed."), tr(f"Passou em {len(exercicio.casos)} caso(s) de teste.", f"Passed {len(exercicio.casos)} test case(s)."))
