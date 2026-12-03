@@ -15,6 +15,7 @@ from .idioma import tr
 
 LIMITE_BYTES = 1024 * 1024
 LIMITE_EXECUCAO = 3
+LIMITE_FERRAMENTAS = 15
 SEPARADOR_TEXTO = "-" * 56
 OPCOES_C = (
     "-std=c11", "-Wall", "-Wextra", "-Werror",
@@ -307,14 +308,14 @@ def corrigir(exercicio, entrega, *, caminho_exibido=None):
                 (pasta / verificador).write_text(f'#include "{cabecalho.name}"\nint _ok_{posicao} = 1;\n', encoding="utf-8")
                 comando = ["gcc", *OPCOES_C, "-fdiagnostics-format=json", "-I", "entrega",
                            "-c", verificador, "-o", f"check-{posicao}.o"]
-                compilacao = executar(comando, pasta, 15)
+                compilacao = executar(comando, pasta, LIMITE_FERRAMENTAS)
                 if compilacao.codigo != 0 or compilacao.expirou:
                     return erro_compilacao(compilacao, destino, cabecalho.name)
         for posicao, fonte in enumerate(fontes):
             objeto = f"entrega-{posicao}.o"
             comando = ["gcc", *OPCOES_C, "-fdiagnostics-format=json", *assinatura,
                        "-c", f"entrega/{fonte.name}", "-o", objeto]
-            compilacao = executar(comando, pasta, 15)
+            compilacao = executar(comando, pasta, LIMITE_FERRAMENTAS)
             if compilacao.codigo != 0 or compilacao.expirou:
                 return erro_compilacao(compilacao, destino, fonte.name)
             objetos.append(objeto)
@@ -322,8 +323,14 @@ def corrigir(exercicio, entrega, *, caminho_exibido=None):
         definidas = set()
         chamadas = set()
         for objeto in objetos:
-            simbolos = executar(["nm", "-g", "-P", objeto], pasta, 5)
-            if simbolos.codigo != 0 or simbolos.expirou:
+            simbolos = executar(["nm", "-g", "-P", objeto], pasta, LIMITE_FERRAMENTAS)
+            if simbolos.expirou:
+                return Resultado(
+                    False, tr("A verificação das funções permitidas excedeu o tempo.", "Checking allowed functions timed out."),
+                    tr(f"O utilitário nm não terminou em {LIMITE_FERRAMENTAS} segundos.", f"The nm tool did not finish within {LIMITE_FERRAMENTAS} seconds."),
+                    conta_como_erro=False,
+                )
+            if simbolos.codigo != 0:
                 return Resultado(False, tr("Falha ao verificar as funções permitidas.", "Could not check allowed functions."), tr("O corretor não conseguiu ler os símbolos compilados.", "The grader could not read the compiled symbols."), conta_como_erro=False)
             for linha in simbolos.saida.decode("utf-8", errors="replace").splitlines():
                 nome, tipo, *_ = linha.split()
@@ -350,7 +357,10 @@ def corrigir(exercicio, entrega, *, caminho_exibido=None):
         executavel = pasta / "programa_executavel"
         if not exercicio.prototipo and not somente_cabecalho:
             executavel = pasta / exercicio.nome
-        ligacao = executar(["gcc", *OPCOES_C, "-I", "entrega", *objetos, "-o", str(executavel)], pasta, 15)
+        ligacao = executar(
+            ["gcc", *OPCOES_C, "-I", "entrega", *objetos, "-o", str(executavel)],
+            pasta, LIMITE_FERRAMENTAS,
+        )
         if ligacao.codigo != 0 or ligacao.expirou:
             alvo = exercicio.prototipo or "int main(...)"
             detalhe = ligacao.erros.decode("utf-8", errors="replace")[:4000]
