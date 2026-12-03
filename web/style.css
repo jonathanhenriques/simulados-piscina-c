@@ -67,13 +67,23 @@ dialog::backdrop { background: #101c36a0; }
 .quick-timer strong { color: var(--ink); font: 700 1.05rem/1.3 var(--mono); font-variant-numeric: tabular-nums; }
 .quick-reset { margin-left: auto; padding: 6px 10px; font-size: .84rem; }
 .quick-grid {
+  --reference-min: 245px;
+  --terminal-min: 0px;
+  --editor-min: 285px;
+  --divider-width: 14px;
+  --panel-gap: 12px;
+  --panel-gaps: 2;
+  --fixed-width: calc(var(--reference-min) + var(--terminal-min) + var(--editor-min)
+    + var(--divider-width) + var(--panel-gap) * var(--panel-gaps));
+  --left-extra: calc(max(0px, 100% - var(--fixed-width)) * var(--quick-split));
   min-height: 490px;
   flex: 1;
   display: grid;
-  grid-template-columns: calc(245px + (100% - 568px) * var(--quick-split)) 14px minmax(285px, 1fr);
+  grid-template-columns: calc(var(--reference-min) + var(--left-extra))
+    var(--divider-width) minmax(var(--editor-min), 1fr);
   grid-template-rows: minmax(195px, auto) 1fr;
   grid-template-areas: "reference divider editor" "terminal divider editor";
-  gap: 12px;
+  gap: var(--panel-gap);
 }
 .quick-divider { grid-area: divider; display: grid; place-items: center; cursor: col-resize; touch-action: none; border-radius: 6px; }
 .quick-divider::before { content: ""; width: 3px; height: 36px; border-radius: 4px; background: var(--muted); }
@@ -184,4 +194,21 @@ dialog:has(.quick-solution) { width: min(720px, calc(100% - 26px)); }
   #quick-subject, #quick-trace { min-height: 0; max-height: none; flex: 1; }
   .quick-output { min-height: 0; max-height: none; }
   .quick-code-frame { min-height: 0; }
+}
+
+@media (min-width: 1200px) {
+  .quick-grid {
+    --reference-min: 250px;
+    --terminal-min: 270px;
+    --editor-min: 320px;
+    --panel-gaps: 3;
+    grid-template-columns: calc(var(--reference-min) + var(--left-extra) * .55)
+      calc(var(--terminal-min) + var(--left-extra) * .45)
+      var(--divider-width) minmax(var(--editor-min), 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-areas: "reference terminal divider editor";
+  }
+  .quick-reference { display: flex; flex-direction: column; }
+  #quick-subject, #quick-trace { min-height: 0; max-height: none; flex: 1; }
+  .quick-output { max-height: none; }
 }

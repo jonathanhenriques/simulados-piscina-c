@@ -304,8 +304,11 @@ export function createQuickPractice(catalog, { saved, save, escape, showDialog }
     slider.addEventListener("change", persist);
     handle.addEventListener("pointerdown", (event) => {
       if (!event.isPrimary || event.button !== 0) return;
-      // Subtract the minimum panel widths, two grid gaps, and the divider.
-      const room = grid.clientWidth - 568;
+      const style = getComputedStyle(grid);
+      const length = (property) => Number.parseFloat(style.getPropertyValue(property));
+      const panels = length("--reference-min") + length("--terminal-min") + length("--editor-min");
+      const gutters = length("--divider-width") + length("--panel-gap") * length("--panel-gaps");
+      const room = grid.clientWidth - panels - gutters;
       if (room <= 0) return;
       drag = { x: event.clientX, position: state.split, room };
       handle.setPointerCapture(event.pointerId);
