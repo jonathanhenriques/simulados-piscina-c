@@ -77,6 +77,7 @@ export function createQuickPractice(catalog, { saved, save, escape, showDialog }
   const endLabel = (end) => t({ complete: "examComplete", expired: "examExpired", ended: "examEnded" }[end]);
   const currentName = () => inExam() ? state.exam.current : state.exercise;
   const exercise = () => catalog.exercises[currentName()];
+  const exerciseTitle = (name) => catalog.exercises[name].title?.[language] ?? name;
   const drafts = () => inExam() ? state.exam.drafts : state.drafts;
   const exerciseNames = () => {
     if (inExam()) return state.exam.queue;
@@ -218,9 +219,9 @@ export function createQuickPractice(catalog, { saved, save, escape, showDialog }
             </select>
           </label>`}
           <label class="quick-theme">${t("quickExercise")}
-            <select id="quick-exercise-choice"${disabled}>
+            <select id="quick-exercise-choice" title="${escape(exerciseTitle(currentName()))}"${disabled}>
               ${exerciseNames().map((name, i) => `<option value="${escape(name)}"${name === currentName() ? " selected" : ""}>
-                ${exam ? `${i + 1}/${exam.queue.length} · ` : ""}${escape(name)} · ${escape(diffLabel(catalog.exercises[name]?.difficulty))}${exam?.approved.includes(name) ? " ✓" : ""}</option>`).join("")}
+                ${exam ? `${i + 1}/${exam.queue.length} · ` : ""}${escape(exerciseTitle(name))} · ${escape(diffLabel(catalog.exercises[name]?.difficulty))}${exam?.approved.includes(name) ? " ✓" : ""}</option>`).join("")}
             </select>
           </label>
           <div class="quick-timer"><span>${t(exam ? "examTime" : "quickElapsed")}</span><strong id="quick-clock" role="timer"></strong></div>

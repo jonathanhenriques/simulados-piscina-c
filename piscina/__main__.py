@@ -26,6 +26,7 @@ from .sessao import (
     guardar_trace, preparar,
 )
 from .solucoes import arquivos_esperados, copiar_solucao, obter_solucao, tem_solucao
+from .titulos import titulo_exercicio
 from .unificado import DIFICULDADES_UNIFICADAS, MODULOS_UNIFICADOS, ROTULO_DIFICULDADE
 
 
@@ -121,7 +122,8 @@ def escrever(texto="", *, flush=False):
 
 
 def mostrar_tentativa(numero, nome, pontuacao, estado, cor):
-    escrever(f"    {colorir(numero, 'verde')}: {nome}{pontuacao} ({colorir(estado, cor)})")
+    titulo = titulo_exercicio(nome)
+    escrever(f"    {colorir(numero, 'verde')}: {titulo}{pontuacao} ({colorir(estado, cor)})")
 
 
 def formatar_tempo(segundos):
@@ -164,7 +166,7 @@ def mostrar_status(pasta, sessao, exercicio=None, tentativas_no_nivel=0):
             mostrar_tentativa(tentativas_no_nivel, exercicio.nome, pontuacao, "Atual", "ciano")
 
     if exercicio:
-        nome = colorir(exercicio.nome, "amarelo")
+        nome = colorir(titulo_exercicio(exercicio.nome), "amarelo")
         modulo = MODULO_DO_EXERCICIO.get(exercicio.nome, "—")
         dificuldade = DIFICULDADES_LINUX.get(exercicio.nome, "Médio")
         escrever(f"\n{colorir('Exercício atual', 'amarelo')}  {nome}{pontuacao}.")
@@ -271,7 +273,7 @@ def mostrar_solucao(pasta, exercicio):
     if copia is None or fontes is None:
         escrever("Ainda não há solução para este exercício.")
         return
-    escrever(f"\nSolução de {colorir(exercicio.nome, 'amarelo')}")
+    escrever(f"\nSolução de {colorir(titulo_exercicio(exercicio.nome), 'amarelo')}")
     for nome in arquivos_esperados(exercicio):
         escrever(f"\n{colorir(nome, 'ciano')}\n")
         print(fontes[nome].rstrip("\n"))
@@ -419,7 +421,7 @@ def revisar(pasta, exercicios, resultados):
             if exercicio is None:
                 escrever(f"Escolha um nível de 0 a {len(exercicios) - 1}.")
                 continue
-            escrever(f"\nRevisão de {exercicio.nome}")
+            escrever(f"\nRevisão de {titulo_exercicio(exercicio.nome)}")
             resultado = resultados.get(exercicio.nome)
             if resultado:
                 escrever(resultado.texto())
@@ -455,8 +457,7 @@ def mostrar_resumo(pasta, sessao):
     for nivel, chave in enumerate(sessao.exercicios[:atingidos]):
         falhas = sum(item["nivel"] == nivel + 1 and not item["passou"] for item in sessao.tentativas)
         estado = "Resolvido" if nivel < sessao.resolvidos else "Pendente"
-        nome = BANCO_LINUX[chave].nome
-        escrever(f"  Nível {nivel}: {nome} · {estado} · Falhas {falhas}")
+        escrever(f"  Nível {nivel}: {titulo_exercicio(chave)} · {estado} · Falhas {falhas}")
     escrever(f"\nArquivos da sessão  {caminho_curto(pasta)}\n")
 
 
@@ -638,6 +639,7 @@ def main():
         print("Use --exame 3 para praticar até o tema Dígitos e frações.")
         print("Use --exame 14 para exercícios fora dos temas ou --exame todos para o catálogo completo.")
         print("Use --treino [0..13, fora-dos-temas ou EXERCÍCIO] e opcionalmente --dificuldade.")
+        print('Para abrir pelo título, use --treino "Buscar marcador".')
         print("Use --solucoes para salvar soluções no treino ou depois do exame. As pastas ficam em Documentos/Simulados.")
         return
     if not sys.platform.startswith("linux"):

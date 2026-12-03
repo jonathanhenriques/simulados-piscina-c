@@ -9,6 +9,7 @@ from .corretor import SEPARADOR_TEXTO, esperado_visivel
 from .modulos import BANCO as ESTUDO, EXTRAS_POR_TEMA, TEMAS_AUTORAIS
 from .novos_desafios import DESAFIOS_NOVOS, DIFICULDADES_NOVAS
 from .primeiros_exercicios import BANCO_CABECALHOS
+from .titulos import TITULOS_PT, titulo_exercicio
 
 
 NOMES_INGLES = {
@@ -126,6 +127,9 @@ def _construir_catalogo():
     if set(exercicios) != set(modulo_por_exercicio) or len(exercicios) != total:
         faltam = set(exercicios) ^ set(modulo_por_exercicio)
         raise ValueError(f"Catálogo e temas divergentes ou com nomes repetidos: {sorted(faltam)}")
+    diferenca_titulos = set(exercicios) ^ set(TITULOS_PT)
+    if diferenca_titulos:
+        raise ValueError(f"Catálogo e títulos divergentes: {sorted(diferenca_titulos)}")
     dificuldades = {nome: dificuldade_de(nome) for nome in exercicios}
     return exercicios, solucoes, modulos, modulo_por_exercicio, dificuldades, formatos
 
@@ -163,7 +167,7 @@ def formatar_subject(exercicio, idioma="pt", *, no_terminal=False, treino=False)
     )
     linhas = [
         *(f"{rotulo}: {valor}" for rotulo, valor in zip(rotulos, (
-            exercicio.nome, ", ".join(arquivos), permitidas,
+            titulo_exercicio(exercicio.nome, idioma), ", ".join(arquivos), permitidas,
         ))),
         "",
         regras,

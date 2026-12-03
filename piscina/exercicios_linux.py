@@ -1,5 +1,8 @@
 """Catálogo do terminal Linux, com os mesmos temas e dificuldades da Web."""
+from unicodedata import combining, normalize
+
 from .catalogo import GRUPOS_TERMINAL
+from .titulos import TITULOS_PT
 from .unificado import (
     DIFICULDADES_UNIFICADAS, EXERCICIOS_UNIFICADOS, MODULO_DO_EXERCICIO,
     MODULOS_UNIFICADOS, RENOMEADOS, ROTULO_DIFICULDADE,
@@ -37,6 +40,15 @@ DIFICULDADES_LINUX = {
     for nome, nivel in DIFICULDADES_UNIFICADAS.items()
 }
 
+def normalizar_titulo(texto):
+    sem_acentos = "".join(c for c in normalize("NFD", texto.casefold()) if not combining(c))
+    return " ".join(sem_acentos.split())
+
+
+EXERCICIOS_POR_TITULO = {
+    normalizar_titulo(titulo): nome for nome, titulo in TITULOS_PT.items()
+}
+
 
 def resolver_exercicio_linux(chave):
     if not chave:
@@ -50,4 +62,4 @@ def resolver_exercicio_linux(chave):
         return sem_ft
     if sem_ft in RENOMEADOS and RENOMEADOS[sem_ft] in BANCO_LINUX:
         return RENOMEADOS[sem_ft]
-    return None
+    return EXERCICIOS_POR_TITULO.get(normalizar_titulo(chave))

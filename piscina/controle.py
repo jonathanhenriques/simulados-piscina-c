@@ -4,20 +4,21 @@ from pathlib import Path
 
 from .catalogo import RECORTES_PROVA, TREINO_LIVRE, grupos_do_perfil
 from .exercicios_linux import BANCO_LINUX, DIFICULDADES_LINUX, MODULO_DO_EXERCICIO
+from .titulos import titulo_exercicio
 from .unificado import MODULOS_UNIFICADOS
 
 
 def documento():
     linhas = [
         "# Exercícios do Mergulho C", "", "O navegador e o Linux usam este catálogo.", "",
-        "| Tema | Exercício | Tipo | Casos |", "| --- | --- | --- | ---: |",
+        "| Tema | Exercício | Identificador | Tipo | Casos |", "| --- | --- | --- | --- | ---: |",
     ]
     for _, titulo, _, grupo in MODULOS_UNIFICADOS:
         for nome in grupo:
             ex = BANCO_LINUX[nome]
             arquivos = ex.obrigatorios or (ex.arquivo,)
             tipo = "Função" if ex.prototipo else "Cabeçalho" if all(a.endswith(".h") for a in arquivos) else "Programa"
-            linhas.append(f"| {titulo} | `{nome}` | {tipo} | {len(ex.casos)} |")
+            linhas.append(f"| {titulo} | {titulo_exercicio(nome)} | `{nome}` | {tipo} | {len(ex.casos)} |")
     return "\n".join(linhas) + "\n"
 
 
@@ -34,16 +35,16 @@ def documento_linux():
         "",
         f"**{len(BANCO_LINUX)} exercícios**, todos com solução e disponíveis também no navegador.",
         "",
-        "Para abrir um exercício ou módulo diretamente, use `exameshell --treino` seguido do nome ou módulo "
-        "(ex.: `exameshell --treino draw_meter`, `exameshell --treino 2 --dificuldade facil`).",
+        "Use `exameshell --treino` com o título, identificador ou número do tema. "
+        'Por exemplo, `exameshell --treino "Buscar marcador"` ou `exameshell --treino spot_marker`.',
         "",
         "O exame sorteia dez exercícios em dificuldade crescente, começando com pelo menos dois fáceis. "
         "A opção 14 sorteia desafios do grupo Fora dos temas. "
         "As outras opções incluem três desafios extras compatíveis com os temas escolhidos. "
         "O treino tradicional sorteia cinco fáceis, quatro médios e um avançado.",
         "",
-        "| Exercício | Tipo | Módulo | Dificuldade | Nível no treino livre | Primeiro recorte no exame |",
-        "| --- | --- | --- | --- | ---: | --- |",
+        "| Exercício | Identificador | Tipo | Módulo | Dificuldade | Nível no treino livre | Primeiro recorte no exame |",
+        "| --- | --- | --- | --- | --- | ---: | --- |",
     ]
     for codigo, _, _, grupo in MODULOS_UNIFICADOS:
         for nome in grupo:
@@ -53,7 +54,7 @@ def documento_linux():
             tipo = "Função" if exercicio.prototipo else ("Cabeçalho" if somente_h else "Programa")
             dificuldade = DIFICULDADES_LINUX[nome]
             linhas.append(
-                f"| `{exercicio.nome}` | {tipo} | {MODULO_DO_EXERCICIO.get(nome, codigo)} | "
+                f"| {titulo_exercicio(nome)} | `{nome}` | {tipo} | {MODULO_DO_EXERCICIO.get(nome, codigo)} | "
                 f"{dificuldade} | {niveis_treino.get(nome, '—')} | {recorte_minimo.get(nome, '—')} |"
             )
     return "\n".join(linhas) + "\n"

@@ -14,9 +14,13 @@ from piscina.catalogo import (
 )
 from piscina.corretor import SEPARADOR_TEXTO, corrigir
 from piscina.entrega_git import corrigir_enviado, executar_git, iniciar_git
-from piscina.exercicios_linux import BANCO_LINUX, DIFICULDADES_LINUX, NIVEIS, ORDEM_PRATICA, TEMAS
+from piscina.exercicios_linux import (
+    BANCO_LINUX, DIFICULDADES_LINUX, EXERCICIOS_POR_TITULO, NIVEIS, ORDEM_PRATICA, TEMAS,
+    resolver_exercicio_linux,
+)
 from piscina.idioma import idioma
 from piscina.novos_desafios import DESAFIOS_NOVOS, EXTRAS_NOVOS, NOVOS_POR_TEMA
+from piscina.titulos import titulo_exercicio
 from piscina.sessao import caminho_enunciado, criar, preparar, sortear, sortear_prova
 from piscina.unificado import DIFICULDADES_UNIFICADAS
 from piscina.solucoes import arquivos_esperados, copiar_solucao, obter_solucao, tem_solucao
@@ -117,6 +121,7 @@ class SessaoTest(unittest.TestCase):
         self.assertEqual(len(ORDEM_PRATICA), 15)
         self.assertEqual(len(DESAFIOS_NOVOS), 70)
         self.assertEqual(len(BANCO_LINUX), 133)
+        self.assertEqual(set(EXERCICIOS_POR_TITULO.values()), set(BANCO_LINUX))
         for i in range(14):
             tema = f"C{i:02d}"
             self.assertEqual(len(NOVOS_POR_TEMA[tema]) + len(EXTRAS_NOVOS[tema]), 5)
@@ -159,7 +164,7 @@ class SessaoTest(unittest.TestCase):
         self.assertEqual(enunciado.name, f"subject.{enunciado.parent.name}.txt")
         self.assertNotIn("Arquivos da entrega", output)
         self.assertIn("Arquivos da entrega:", enunciado.read_text())
-        self.assertIn(f"0: {enunciado.parent.name} por 10 pontos possíveis (Atual)", output)
+        self.assertIn(f"0: {titulo_exercicio(enunciado.parent.name)} por 10 pontos possíveis (Atual)", output)
         self.assertIn(
             "\n    Comandos\n    status: Progresso e tempo / grademe: Submeter exercício\n"
             "    finish: Encerrar\n"
@@ -187,14 +192,14 @@ class SessaoTest(unittest.TestCase):
         self.assertNotIn("Certo.", output)
         falha = output.index("\n    >>> Falha <<<\n")
         self.assertIn("Pressione Enter para continuar", output[falha:])
-        self.assertIn("0: wave_line (Falha)", output[falha:])
-        self.assertIn("1: wave_line (Atual)", output[falha:])
+        self.assertIn("0: Linha de ondas (Falha)", output[falha:])
+        self.assertIn("1: Linha de ondas (Atual)", output[falha:])
         self.assertNotIn("Nenhuma entrega enviada pelo Git", output)
         self.assertIn("Treino de C · Encerrada", output)
         self.assertIn("Resumo do desempenho", output)
         self.assertIn("Modo escolhido  Treino de C", output)
         self.assertIn("Tempo utilizado", output)
-        self.assertIn("Nível 0: wave_line · Pendente · Falhas 1", output)
+        self.assertIn("Nível 0: Linha de ondas · Pendente · Falhas 1", output)
         trace, = (pasta / "traces").iterdir()
         self.assertEqual(trace.name, "0-0_wave_line.trace")
         self.assertIn("Nenhuma entrega enviada pelo Git", trace.read_text())
@@ -284,7 +289,7 @@ class SessaoTest(unittest.TestCase):
         preparar(pasta, programa)
         preparar(pasta, funcao)
         texto = caminho_enunciado(pasta, programa).read_text()
-        self.assertIn("Exercício: wave_line", texto)
+        self.assertIn("Exercício: Linha de ondas", texto)
         self.assertIn("Arquivos da entrega: wave_line.c", texto)
         self.assertIn("Funções externas permitidas: write", texto)
         self.assertIn("Entrega de programa. Inclua main.", texto)
@@ -376,7 +381,7 @@ class SessaoTest(unittest.TestCase):
             with self.subTest(exercicio=nome):
                 exercicio = BANCO_LINUX[nome]
                 saida = self.terminal("\nsolução\n\nfinish\ns\n", "--treino", nome)
-                visualizacao = saida.split(f"Solução de {exercicio.nome}\n", 1)[1]
+                visualizacao = saida.split(f"Solução de {titulo_exercicio(exercicio.nome)}\n", 1)[1]
                 codigo, depois = visualizacao.split("Pressione Enter para voltar.", 1)
                 pasta = self.pasta / f"t{numero:02}" / "solucoes" / exercicio.nome
                 fontes = obter_solucao(exercicio)
@@ -385,6 +390,15 @@ class SessaoTest(unittest.TestCase):
                     self.assertIn(f"    {arquivo}\n\n{fonte}", codigo)
                     self.assertEqual((pasta / arquivo).read_text(encoding="utf-8"), fonte)
                 self.assertIn("Exercícios resolvidos  0/1", depois)
+
+    def test_treino_aceita_titulo_e_preserva_arquivo_canonico(self):
+        self.assertEqual(resolver_exercicio_linux("converter  horario em minutos"), "ticket_minutes")
+        self.assertEqual(resolver_exercicio_linux("spot_marker"), "spot_marker")
+        saida = self.terminal("\nfinish\ns\n", "--treino", "Buscar marcador")
+        self.assertIn("Exercício atual  Buscar marcador", saida)
+        self.assertIn("cc -Wall -Wextra -Werror spot_marker.c", saida)
+        subject, = self.pasta.glob("t01/subjects/spot_marker/subject.spot_marker.txt")
+        self.assertIn("Arquivos da entrega: spot_marker.c", subject.read_text())
 
     def test_dicas_progressivas_e_solucoes_depois_do_exame(self):
         treino = self.terminal("\ndica\n\ndica\n\nfinish\ns\n", "--treino", "clamp_value")

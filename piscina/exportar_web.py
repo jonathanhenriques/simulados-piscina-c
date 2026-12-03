@@ -6,6 +6,7 @@ from .catalogo import PROVA_EXTRAS, PROVA_LOCAL, PROVA_QUANTIDADE, RECORTES_PROV
 from .corretor import LIMITE_BYTES, LIMITE_EXECUCAO, montar_driver
 from .dicas import dicas_para
 from .preferencias import GUIA
+from .titulos import titulo_exercicio
 from .unificado import (
     DIFICULDADES_UNIFICADAS, EXERCICIOS_UNIFICADOS, FORMATOS_UNIFICADOS,
     MODULOS_UNIFICADOS, NOMES_INGLES, RENOMEADOS, SOLUCOES_UNIFICADAS,
@@ -20,6 +21,7 @@ def exportar():
         referencias = SOLUCOES_UNIFICADAS.get(nome)
         exercicios[nome] = {
             "name": nome,
+            "title": {idioma: titulo_exercicio(nome, idioma) for idioma in ("pt", "en")},
             "difficulty": DIFICULDADES_UNIFICADAS[nome],
             "subject": {
                 idioma: formatar_subject(ex, idioma, no_terminal=False)

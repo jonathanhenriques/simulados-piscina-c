@@ -14,6 +14,7 @@ from .catalogo import (
 )
 from .corretor import SEPARADOR_TEXTO, esperado_visivel
 from .solucoes import copiar_solucao
+from .titulos import titulo_exercicio
 from .unificado import DIFICULDADES_UNIFICADAS, comando_compilacao_exercicio, formatar_subject
 
 
@@ -157,7 +158,7 @@ def enunciado(exercicio, idioma, *, no_terminal=False, com_pasta=True, treino=Fa
     nome_label = "Nome do exercício" if pt else "Assignment name"
     arquivo_esperado_label = "Arquivos esperados" if pt else "Expected files"
     linhas = [
-        f"{nome_label}  {exercicio.nome}",
+        f"{nome_label}  {titulo_exercicio(exercicio.nome, idioma)}",
         f"{arquivo_esperado_label}  {arquivos}",
         f"{funcao_label}  {permitidas}",
     ]

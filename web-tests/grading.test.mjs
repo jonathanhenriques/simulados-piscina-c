@@ -35,9 +35,11 @@ test("the workspace catalog exports eligible exercises without legacy exam modes
   assert.deepEqual(catalog.modules[0].name, { pt: "Fora dos temas", en: "Beyond the topics" });
   assert.equal(Object.keys(exercises).length, 133);
   assert.equal("referenceCoverage" in catalog, false);
+  assert.equal(new Set(Object.values(exercises).map(({ title }) => title.pt)).size, 133);
   for (const item of Object.values(exercises)) {
-    assert.ok(item.subject.pt.includes(item.name));
+    assert.equal(item.subject.pt.split("\n")[0], `Exercício: ${item.title.pt}`);
     assert.ok(item.subject.en.includes(item.name));
+    for (const file of item.files) assert.ok(item.subject.pt.includes(file));
     assert.match(item.subject.pt, /Exemplos:/);
     assert.match(item.practiceSubject.en, /Examples:/);
     assert.equal(item.hints.pt.length, 2);
@@ -47,6 +49,8 @@ test("the workspace catalog exports eligible exercises without legacy exam modes
   assert.match(exercises.draw_meter.subject.pt, /Valores de teste: "3"/);
   assert.match(exercises.common_prefix.practiceSubject.pt, /Funções externas permitidas: nenhuma/);
   assert.match(exercises.count_stdin_lines.subject.pt, /Entrada padrão \(stdin\)/);
+  assert.equal(exercises.spot_marker.title.pt, "Buscar marcador");
+  assert.deepEqual(exercises.spot_marker.files, ["spot_marker.c"]);
   assert.deepEqual(exercises.spot_marker.cases.slice(0, 2).map(({ out }) => out), ["sinal\n", "limpo\n"]);
 });
 
