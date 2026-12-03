@@ -3,7 +3,7 @@ import argparse
 from collections import defaultdict
 from pathlib import Path
 
-from .catalogo import BANCO, ESTUDO, EXAMES, MODULOS, PERFIS, PROVA_LOCAL, TREINO_LIVRE, grupos_do_perfil
+from .catalogo import BANCO, ESTUDO, EXAMES, MODULOS, PERFIS, RECORTES_PROVA, TREINO_LIVRE, grupos_do_perfil
 from .exercicios_linux import BANCO_LINUX, DIFICULDADES_LINUX, MODULO_DO_EXERCICIO
 from .unificado import MODULOS_UNIFICADOS
 
@@ -41,13 +41,10 @@ def documento():
 
 
 def documento_linux():
-    posicoes_exame = defaultdict(list)
-    for posicao, nomes in enumerate(grupos_do_perfil(PROVA_LOCAL), 1):
-        for nome in nomes:
-            posicoes_exame[nome].append(posicao)
-    niveis_exame = {
-        nome: f"{posicoes[0]}–{posicoes[-1]}" for nome, posicoes in posicoes_exame.items()
-    }
+    recorte_minimo = {}
+    for codigo, (listas, extras) in RECORTES_PROVA.items():
+        for nome in (*listas, *extras):
+            recorte_minimo.setdefault(nome, codigo if codigo != "all" else "Catálogo completo")
     niveis_treino = {
         nome: nivel for nivel, nomes in enumerate(grupos_do_perfil(TREINO_LIVRE)) for nome in nomes
     }
@@ -59,12 +56,14 @@ def documento_linux():
         "Para abrir um exercício ou módulo diretamente, use `exameshell --treino` seguido do nome ou módulo "
         "(ex.: `exameshell --treino ft_putchar`, `exameshell --treino C02 --dificuldade facil`).",
         "",
-        "O exame sorteia três exercícios fáceis, quatro médios e três avançados. "
+        "O exame sorteia dez exercícios em dificuldade crescente, começando com pelo menos dois fáceis. "
+        "A opção 14 sorteia apenas exercícios de Variados. "
+        "As outras opções incluem três desafios extras compatíveis com o recorte escolhido. "
         "O treino tradicional sorteia cinco fáceis, quatro médios e um avançado. "
         "Os módulos seguem a ordem dos PDFs de referência.",
         "",
-        "| Exercício | Tipo | Módulo | Dificuldade | Nível no treino livre | Posições no exame |",
-        "| --- | --- | --- | --- | ---: | ---: |",
+        "| Exercício | Tipo | Módulo | Dificuldade | Nível no treino livre | Primeiro recorte no exame |",
+        "| --- | --- | --- | --- | ---: | --- |",
     ]
     for codigo, _, _, grupo in MODULOS_UNIFICADOS:
         for nome in grupo:
@@ -75,7 +74,7 @@ def documento_linux():
             dificuldade = DIFICULDADES_LINUX[nome]
             linhas.append(
                 f"| `{exercicio.nome}` | {tipo} | {MODULO_DO_EXERCICIO.get(nome, codigo)} | "
-                f"{dificuldade} | {niveis_treino.get(nome, '—')} | {niveis_exame.get(nome, '—')} |"
+                f"{dificuldade} | {niveis_treino.get(nome, '—')} | {recorte_minimo.get(nome, '—')} |"
             )
     return "\n".join(linhas) + "\n"
 

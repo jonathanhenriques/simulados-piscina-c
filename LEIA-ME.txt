@@ -20,15 +20,18 @@ pasta e execute:
 
 Se vier sem permissão de execução, abra com sh ./exameshell.
 
-1. Exame. São dez exercícios em cinco horas, com nota.
+1. Exame. Escolha até qual lista quer praticar, de 0 (C00) a 13 (C13),
+   digite 14 para exercícios fora das listas ou todos para o catálogo
+   completo. São dez exercícios em cinco horas, com nota.
 2. Treino. Pratique sem limite de tempo. No treino tradicional, são
    dez exercícios variados. Para treinar por tema, separe os números
    por vírgula. Um tema rende quatro exercícios. Com dois a cinco
    temas, são dois exercícios por tema.
 
-O exame sorteia três exercícios fáceis, quatro médios e três
-avançados, nessa ordem. O treino tradicional sorteia cinco fáceis,
-quatro médios e um avançado.
+O exame começa com pelo menos dois exercícios fáceis. A opção 14
+sorteia apenas exercícios de Variados. As demais incluem três
+desafios extras compatíveis com a lista escolhida.
+O treino tradicional sorteia cinco fáceis, quatro médios e um avançado.
 
 3. Resolva e envie
 
@@ -37,7 +40,8 @@ a subpasta pedida e salve os arquivos com os nomes do enunciado.
 Programas incluem main. Exercícios de função são entregues sem main.
 Use o comando de compilação exibido no enunciado para testar.
 
-No simulado, digite trabalhar para abrir um terminal em rendu/.
+No simulado, digite rendu para abrir um terminal em rendu/.
+Digite subject para abrir subjects/ ou trace para abrir traces/.
 Exemplo para enviar
 o exercício ft_linha_de_onda, se esse for o exercício atual:
 

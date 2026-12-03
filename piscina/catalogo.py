@@ -85,13 +85,6 @@ _ORDENADOS_TERMINAL = [nome for _, _, _, grupo in MODULOS_UNIFICADOS for nome in
 _FACEIS = [n for n in _ORDENADOS_TERMINAL if DIFICULDADES_UNIFICADAS[n] == "easy"]
 _MEDIOS = [n for n in _ORDENADOS_TERMINAL if DIFICULDADES_UNIFICADAS[n] == "medium"]
 _AVANCADOS = [n for n in _ORDENADOS_TERMINAL if DIFICULDADES_UNIFICADAS[n] == "hard"]
-BANCO_POR_DIFICULDADE = {"easy": _FACEIS, "medium": _MEDIOS, "hard": _AVANCADOS}
-FAIXAS_PROVA = (("easy", 3), ("medium", 4), ("hard", 3))
-_GRUPOS_PROVA = tuple(
-    " ".join(BANCO_POR_DIFICULDADE[dificuldade])
-    for dificuldade, quantidade in FAIXAS_PROVA
-    for _ in range(quantidade)
-)
 
 # Faixas do treino tradicional, na ordem em que os níveis aparecem no sorteio.
 DIFICULDADES_TERMINAL = ("Fácil",) * 5 + ("Médio",) * 4 + ("Avançado",)
@@ -101,5 +94,53 @@ GRUPOS_TERMINAL = (
     " ".join(_AVANCADOS),
 )
 
-PROVA_LOCAL = ("Prova de C", 300, 10, _GRUPOS_PROVA)
+PROVA_LOCAL = ("Prova de C", 300, 10)
+PROVA_QUANTIDADE = 10
+PROVA_EXTRAS = 3
+PROVA_FACEIS_MIN = 2
+PROVA_VARIADOS = "variados"
 TREINO_LIVRE = ("Treino de C", None, 0, GRUPOS_TERMINAL)
+
+
+# Lista mínima cujo conteúdo permite resolver cada desafio de Variados.
+_EXTRAS_POR_LISTA = {
+    "C00": "wave_line three_line_bars ft_countdown maff_alpha hello only_z fizzbuzz",
+    "C01": "clamp_value rotate_three max second_distinct shift_array_left max_window_sum reduce_fraction",
+    "C02": (
+        "swap_extremes largest_block count_words count_case_switches index_after compress_neighbors "
+        "strip_hyphens mask_digits last_digit ft_strrepl ft_strrev balance_parentheses"
+    ),
+    "C03": "common_prefix ft_strcspn ft_strspn ft_strpbrk",
+    "C04": "sum_digits sum_up_to_limit common_bits swap_equal_nibbles reverse_bits swap_bits print_bits",
+    "C05": "add_prime_sum lcm pgcd is_power_of_2 stair_paths",
+    "C06": (
+        "short_label between_uppercase two_borders read_even_positions split_commas sign_ranges "
+        "interleave_strings count_matching_signs repeat_marks arg_initials arg_separators aff_a "
+        "aff_last_param first_word rev_print ulstr aff_first_param alpha_mirror rot13 rotone "
+        "camel_to_snake snake_to_camel epur_str expand_str last_word repeat_alpha biggest_pal "
+        "count_alpha str_capitalizer rstr_capitalizer rev_wstr rostring ord_alphlong hidenp "
+        "wdmatch inter union brackets paramsum fprime do_op tab_mult print_hex aff_z search_and_replace"
+    ),
+    "C07": "copy_without_digits ft_itoa ft_itoa_base ft_rrange moment str_maxlenoc infin_add infin_mult",
+    "C08": "point_quadrant move_point flood_fill brainfuck rpn_calc",
+    "C10": "count_island",
+}
+
+
+def _recortes_prova():
+    extras_disponiveis = set(next(grupo for codigo, _, _, grupo in MODULOS_UNIFICADOS if codigo == "VARIADOS"))
+    listas, extras, recortes = [], [], {}
+    for codigo, _, _, grupo in MODULOS_UNIFICADOS:
+        if codigo == "VARIADOS":
+            continue
+        listas.extend(grupo)
+        novos_extras = _EXTRAS_POR_LISTA.get(codigo, "").split()
+        if not set(novos_extras) <= extras_disponiveis:
+            raise ValueError(f"Desafio extra desconhecido em {codigo}")
+        extras.extend(novos_extras)
+        recortes[codigo] = (tuple(listas), tuple(extras))
+    recortes["all"] = (tuple(listas), tuple(sorted(extras_disponiveis)))
+    return recortes
+
+
+RECORTES_PROVA = _recortes_prova()

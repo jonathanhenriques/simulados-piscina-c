@@ -11,16 +11,13 @@ incluídos. O simulador roda sem apt, sudo ou conexão com a internet.
 O pacote requer Linux x86-64 com /bin/sh e um local onde sua conta
 possa criar arquivos e executar programas.
 
-No prompt exam>, digite trabalhar. O simulador abre uma nova janela
-direto na pasta rendu da sessão, com o compilador e o Git incluídos.
-Repita o comando para abrir outras janelas.
+No prompt exam>, digite rendu, trace ou subject para abrir uma nova
+janela em rendu/, traces/ ou subjects/, com o compilador e o Git
+incluídos. No exame, escolha de 0 (C00) a 13 (C13), 14 para
+exercícios fora das listas ou todos para o catálogo completo.
 
 Se o simulador pedir para abrir a janela manualmente, abra um terminal
-na pasta extraída e execute o comando abaixo.
-
-    ./exameshell --terminal
-
-Nesse terminal, rode o comando cd exibido pelo simulador. Compile
+e copie o comando completo exibido pelo simulador. Compile
 seu exercício com o comando do enunciado, faça o commit dos fontes e
 rode git push. O remoto de entrega da sessão fica na própria máquina.
 Volte ao primeiro terminal e digite grademe. Para ver o código da

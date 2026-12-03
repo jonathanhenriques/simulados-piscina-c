@@ -8,10 +8,13 @@ from dataclasses import dataclass, field
 from itertools import count
 
 from .banco import FORMATOS_DE_TESTE
-from .catalogo import BANCO_POR_DIFICULDADE, FAIXAS_PROVA, PROVA_LOCAL, grupos_do_perfil
+from .catalogo import (
+    PROVA_EXTRAS, PROVA_FACEIS_MIN, PROVA_LOCAL, PROVA_QUANTIDADE, PROVA_VARIADOS, RECORTES_PROVA,
+    grupos_do_perfil,
+)
 from .corretor import SEPARADOR_TEXTO, esperado_visivel
 from .solucoes import copiar_solucao
-from .unificado import comando_compilacao_exercicio, formatar_subject
+from .unificado import DIFICULDADES_UNIFICADAS, comando_compilacao_exercicio, formatar_subject
 
 
 ENCERRAMENTOS = {
@@ -27,6 +30,7 @@ class Sessao:
     exercicios: list[str]
     pontos: int
     prazo: float | None
+    recorte: str | None = None
     inicio: float = field(default_factory=time.monotonic)
     resolvidos: int = 0
     encerramento: str = ""
@@ -50,25 +54,30 @@ class Sessao:
         return ENCERRAMENTOS["prazo"] if self.expirou else "Em andamento"
 
 
-def sortear_prova(anterior):
+def sortear_prova(recorte, anterior=None):
+    if recorte == PROVA_VARIADOS:
+        candidatos, extras = RECORTES_PROVA["all"][1], ()
+        quantidade_extras = 0
+    else:
+        candidatos, extras = RECORTES_PROVA[recorte]
+        quantidade_extras = PROVA_EXTRAS
     anteriores = set(anterior) if isinstance(anterior, list) else set()
-    fila = []
-    for dificuldade, quantidade in FAIXAS_PROVA:
-        banco = BANCO_POR_DIFICULDADE[dificuldade]
-        novos = [nome for nome in banco if nome not in anteriores]
-        escolhidos = random.sample(novos, min(quantidade, len(novos)))
-        faltam = quantidade - len(escolhidos)
-        if faltam:
-            repetidos = [nome for nome in banco if nome in anteriores]
-            escolhidos.extend(random.sample(repetidos, faltam))
-            random.shuffle(escolhidos)
-        fila.extend(escolhidos)
-    return fila
+
+    def escolher(candidatos, quantidade):
+        embaralhados = random.sample(candidatos, len(candidatos))
+        return sorted(embaralhados, key=anteriores.__contains__)[:quantidade]
+
+    faceis = [nome for nome in candidatos if DIFICULDADES_UNIFICADAS[nome] == "easy"]
+    inicio = escolher(faceis, PROVA_FACEIS_MIN)
+    restantes = [nome for nome in candidatos if nome not in inicio]
+    fila = inicio + escolher(restantes, PROVA_QUANTIDADE - quantidade_extras - len(inicio))
+    fila.extend(escolher(extras, quantidade_extras))
+    random.shuffle(fila)
+    ordem = {"easy": 0, "medium": 1, "hard": 2}
+    return sorted(fila, key=lambda nome: ordem[DIFICULDADES_UNIFICADAS[nome]])
 
 
 def sortear(perfil, anterior=None):
-    if perfil == PROVA_LOCAL:
-        return sortear_prova(anterior)
     niveis = len(perfil[3])
     opcoes = [list(nomes) for nomes in grupos_do_perfil(perfil)]
     if isinstance(anterior, list) and anterior and len(opcoes[0]) > 1:
@@ -92,10 +101,10 @@ def sortear(perfil, anterior=None):
     return caminho
 
 
-def criar(pasta, nome, exercicios, pontos=0, minutos=None):
+def criar(pasta, nome, exercicios, pontos=0, minutos=None, *, recorte=None):
     inicio = time.time()
     prazo = None if minutos is None else inicio + minutos * 60
-    sessao = Sessao(nome, exercicios, pontos, prazo)
+    sessao = Sessao(nome, exercicios, pontos, prazo, recorte=recorte)
     prefixo = "t" if sessao.treino else "p"
     for numero in count(1):
         destino = pasta / f"{prefixo}{numero:02}"
@@ -109,8 +118,8 @@ def criar(pasta, nome, exercicios, pontos=0, minutos=None):
     return destino, sessao
 
 
-def criar_sorteada(pasta, perfil):
-    nome, minutos, pontos, _ = perfil
+def criar_sorteada(pasta, perfil, *, recorte=None):
+    nome, minutos, pontos = perfil[:3]
     sorteios = pasta / ".ultimos-sorteios.json"
     with (pasta / ".sorteio.lock").open("a") as trava:
         fcntl.flock(trava, fcntl.LOCK_EX)
@@ -120,12 +129,13 @@ def criar_sorteada(pasta, perfil):
             ultimos = {}
         if not isinstance(ultimos, dict):
             ultimos = {}
-        exercicios = sortear(perfil, ultimos.get(nome))
+        anterior = ultimos.get(nome)
+        exercicios = sortear_prova(recorte, anterior) if perfil == PROVA_LOCAL else sortear(perfil, anterior)
         ultimos[nome] = exercicios
         temporario = sorteios.with_suffix(".tmp")
         temporario.write_text(json.dumps(ultimos) + "\n", encoding="utf-8")
         temporario.replace(sorteios)
-        return criar(pasta, nome, exercicios, pontos, minutos)
+        return criar(pasta, nome, exercicios, pontos, minutos, recorte=recorte)
 
 
 def comando_compilacao(exercicio):

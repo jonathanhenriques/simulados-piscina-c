@@ -7,11 +7,14 @@ import shutil
 import signal
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 from textwrap import indent
 
-from .catalogo import PROVA_LOCAL, TREINO_LIVRE, grupos_do_perfil
+from .catalogo import (
+    PROVA_LOCAL, PROVA_QUANTIDADE, PROVA_VARIADOS, RECORTES_PROVA, TREINO_LIVRE, grupos_do_perfil,
+)
 from .exercicios_linux import (
     ALIASES_TEMAS, BANCO_LINUX, DIFICULDADES_LINUX, MODULO_DO_EXERCICIO,
     NIVEIS, ORDEM_PRATICA, TEMAS, resolver_exercicio_linux,
@@ -22,7 +25,7 @@ from .sessao import (
     guardar_trace, preparar,
 )
 from .solucoes import arquivos_esperados, copiar_solucao, obter_solucao, tem_solucao
-from .unificado import DIFICULDADES_UNIFICADAS, ROTULO_DIFICULDADE
+from .unificado import DIFICULDADES_UNIFICADAS, MODULOS_UNIFICADOS, ROTULO_DIFICULDADE
 
 
 ESPERA_CORRECAO = 5
@@ -38,10 +41,11 @@ EXEMPLO_GIT = """Exemplo de entrega com Git, a partir da pasta rendu/
   git ls-files
   git push
 """
+PASTAS_TERMINAL = {"rendu": "rendu", "trace": "traces", "subject": "subjects"}
 COMANDOS = (
     ("status", "Atualiza o progresso da sessão e o relógio do exame."),
     ("grademe", "Pede a correção do exercício enviado com git push."),
-    ("trabalhar", "Abre um novo terminal na pasta de entrega, rendu/."),
+    *((comando, f"Abre um novo terminal em {pasta}/.") for comando, pasta in PASTAS_TERMINAL.items()),
     ("finish", "Encerra a sessão e mostra o resultado final."),
     ("solucao", "Mostra o código da solução no terminal."),
 )
@@ -130,6 +134,8 @@ def mostrar_status(pasta, sessao, exercicio=None, tentativas_no_nivel=0):
         modo = "Treino sem limite de tempo" if sessao.treino else "Simulação cronometrada"
         escrever(f"Modo de execução  {colorir(modo, 'roxo')}")
     if not sessao.treino:
+        if sessao.recorte:
+            escrever(f"Conteúdo da prova  {rotulo_recorte(sessao.recorte)}")
         escrever(f"Nota atual  {colorir(f'{sessao.nota}/100', 'verde')}")
     progresso = f"{sessao.resolvidos}/{len(sessao.exercicios)}"
     escrever(f"Exercícios concluídos  {colorir(progresso, 'verde')}")
@@ -187,15 +193,16 @@ def mostrar_status(pasta, sessao, exercicio=None, tentativas_no_nivel=0):
         escrever("\nAntes de enviar, teste a compilação na pasta do exercício.")
         escrever(f"  {colorir(comando_compilacao(exercicio), 'ciano')}")
         escrever("Envie os arquivos somente se o compilador terminar sem erros.")
-        trabalhar = colorir("trabalhar", "amarelo", destaque=True)
-        escrever(f"Digite {trabalhar} para abrir outro terminal direto em rendu/.")
+        escrever(f"Digite {colorir('rendu', 'amarelo', destaque=True)} para abrir o terminal de entrega.")
         escrever("\nVolte a este terminal depois do envio.")
         escrever("\n" + colorir("Comandos", "ciano"))
         escrever(f"{colorir('status', 'amarelo')}: Progresso e tempo / "
                  f"{colorir('grademe', 'amarelo')}: Submeter exercício")
         escrever(f"{colorir('finish', 'amarelo')}: Encerrar / "
                  f"{colorir('solucao', 'amarelo')}: Resposta do exercício")
-        escrever(f"{trabalhar}: Novo terminal")
+        escrever("Abrir terminal  " + " / ".join(
+            f"{colorir(comando, 'amarelo')}: {pasta}/" for comando, pasta in PASTAS_TERMINAL.items()
+        ))
     else:
         escrever(f"\nArquivos da sessão  {caminho_curto(pasta)}")
     escrever()
@@ -262,7 +269,7 @@ def mostrar_solucao(pasta, exercicio):
     escrever(f"\nArquivos da solução em {caminho_curto(copia.parent)}/\n")
 
 
-def abrir_terminal_de_trabalho(rendu):
+def abrir_terminal_pasta(destino, rotulo):
     bash = shutil.which("bash")
     if bash is None or not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
         return False
@@ -272,43 +279,53 @@ def abrir_terminal_de_trabalho(rendu):
         ("xfce4-terminal", "--window", "-x"),
         ("mate-terminal", "--window", "-x"),
         ("konsole", "-e"),
+        ("x-terminal-emulator", "-e"),
         ("xterm", "-e"),
     )
-    # Reaplica a pasta e o PATH mesmo quando o terminal é aberto por um processo já existente.
-    shell = [
-        "/bin/sh", "-c",
-        r'cd "$1" || exit; export PATH="$2" PS1="trabalho:\w\$ "; exec "$3" --noprofile --norc -i',
-        "mergulho", str(rendu), os.environ.get("PATH", os.defpath), bash,
-    ]
-    for nome, *opcoes in terminais:
-        executavel = shutil.which(nome)
-        if not executavel:
-            continue
-        try:
-            processo = subprocess.Popen([executavel, *opcoes, *shell], cwd=rendu,
-                                        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                                        stderr=subprocess.DEVNULL, start_new_session=True)
-            if processo.wait(timeout=0.4) == 0:
-                return True
-        except subprocess.TimeoutExpired:
-            return True
-        except OSError:
-            continue
+    # O emulador pertence ao sistema e pode usar seu próprio Python.
+    ambiente = os.environ.copy()
+    for variavel in ("PYTHONHOME", "PYTHONPATH", "PYTHONNOUSERSITE"):
+        ambiente.pop(variavel, None)
+    # Servidores de terminal podem informar sucesso antes de rodar o shell.
+    # Confirme que o Bash chegou ao primeiro prompt na pasta pedida.
+    with tempfile.TemporaryDirectory(prefix="mergulho-terminal-") as temporario:
+        for nome, *opcoes in terminais:
+            executavel = shutil.which(nome)
+            if not executavel:
+                continue
+            pronto = Path(temporario) / nome
+            shell = [
+                "/bin/sh", "-c",
+                r'''cd "$1" || exit
+export PATH="$2" MERGULHO_TERMINAL_PRONTO="$4" PS1="$5"':\w\$ '
+export PROMPT_COMMAND=': > "$MERGULHO_TERMINAL_PRONTO"; unset MERGULHO_TERMINAL_PRONTO PROMPT_COMMAND'
+exec "$3" --noprofile --norc -i''',
+                "mergulho", str(destino), os.environ.get("PATH", os.defpath), bash, str(pronto), rotulo,
+            ]
+            try:
+                processo = subprocess.Popen(
+                    [executavel, *opcoes, *shell], cwd=destino, env=ambiente, stdin=subprocess.DEVNULL,
+                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True,
+                )
+            except OSError:
+                continue
+            limite = time.monotonic() + 3
+            while time.monotonic() < limite:
+                if pronto.is_file():
+                    return True
+                if processo.poll() not in (None, 0):
+                    break
+                time.sleep(0.04)
     return False
 
 
-def orientar_abertura_manual(pasta):
+def orientar_abertura_manual(destino):
     raiz = Path(__file__).resolve().parents[1]
-    escrever("\nA abertura automática falhou.")
+    comando = f"cd {shlex.quote(str(destino))}"
     if (raiz / "runtime" / "bin" / "bash").is_file():
-        escrever(f"Abra outro terminal na pasta {colorir(raiz.name, 'ciano')} e rode")
-        escrever(f"  {colorir('./exameshell --terminal', 'amarelo')}")
-    else:
-        escrever("Abra outro terminal.")
-    escrever("\nNo novo terminal, use o comando da pasta que você quer acessar.")
-    for nome in ("rendu", "subjects", "traces"):
-        escrever(f"  cd {caminho_curto(pasta / nome)}")
-    escrever()
+        comando += f" && {shlex.quote(str(raiz / 'exameshell'))} --terminal -i"
+    escrever("\nA abertura automática falhou. Abra outro terminal e rode")
+    escrever(f"  {colorir(comando, 'ciano')}\n")
 
 
 def jogar(pasta, sessao, remoto, *, com_solucoes=False):
@@ -328,14 +345,14 @@ def jogar(pasta, sessao, remoto, *, com_solucoes=False):
                 comando = ler_entrada(colorir("exam> ", "amarelo"), sessao.prazo).lower()
                 if comando in {"status", "grademe", "finish", "solucao", "solução"}:
                     break
-                if comando == "trabalhar":
-                    rendu = pasta / "rendu"
-                    if abrir_terminal_de_trabalho(rendu):
-                        escrever(f"Terminal de trabalho aberto em {caminho_curto(rendu)}/")
+                if comando in PASTAS_TERMINAL:
+                    destino = pasta / PASTAS_TERMINAL[comando]
+                    if abrir_terminal_pasta(destino, comando):
+                        escrever(f"Terminal aberto em {caminho_curto(destino)}/")
                     else:
-                        orientar_abertura_manual(pasta)
+                        orientar_abertura_manual(destino)
                 elif comando:
-                    escrever("Comando desconhecido. Use status, grademe, trabalhar, solucao ou finish.")
+                    escrever("Comando desconhecido. Use " + ", ".join(nome for nome, _ in COMANDOS) + ".")
 
             if comando == "grademe":
                 avaliar(pasta, sessao, exercicio, entrega, tentativas, remoto)
@@ -361,6 +378,8 @@ def mostrar_resumo(pasta, sessao):
     escrever(f"{sessao.nome} · {sessao.estado()}\n")
     escrever("Resumo do desempenho")
     escrever(f"Modo escolhido  {sessao.nome}")
+    if sessao.recorte:
+        escrever(f"Conteúdo da prova  {rotulo_recorte(sessao.recorte)}")
     tempo = formatar_tempo(int(time.monotonic() - sessao.inicio))
     escrever(f"Tempo utilizado  {tempo}")
     progresso = f"{sessao.resolvidos}/{len(sessao.exercicios)}"
@@ -405,6 +424,37 @@ def perguntar_opcao(opcoes):
             return opcao
         intervalo = " ou ".join(sorted(validas)) if len(validas) <= 2 else f"de 1 a {len(validas)}"
         escrever(f"Digite {intervalo}.")
+
+
+def normalizar_recorte(valor):
+    codigo = valor.strip().upper()
+    if codigo in {"TODOS", "ALL"}:
+        return "all"
+    if codigo in {"14", "VARIADOS"}:
+        return PROVA_VARIADOS
+    if codigo.isdecimal():
+        codigo = f"C{codigo.zfill(2)}"
+    return codigo if codigo in RECORTES_PROVA else None
+
+
+def rotulo_recorte(codigo):
+    if codigo == PROVA_VARIADOS:
+        return "Fora das listas"
+    return "Catálogo completo" if codigo == "all" else f"Até {codigo}"
+
+
+def escolher_recorte():
+    escrever("\nAté qual lista você quer praticar?\n")
+    for codigo, titulo, _, _ in MODULOS_UNIFICADOS:
+        if codigo in RECORTES_PROVA:
+            escrever(f"  {int(codigo[1:]):2}. {codigo} · {titulo}")
+    escrever("  14. Fora das listas (Variados)")
+    escrever("  todos · Catálogo completo\n")
+    while True:
+        recorte = normalizar_recorte(ler_entrada(colorir("Conteúdo da prova >>> ", "amarelo")))
+        if recorte:
+            return recorte
+        escrever("Digite de 0 a 13 para escolher uma lista, 14 para Variados ou todos.")
 
 
 def sortear_temas(temas, dificuldade=None):
@@ -512,19 +562,24 @@ def main():
     parser.add_argument("--workspace", type=Path, metavar="PASTA", help="pasta para as provas (padrão: Documentos/Simulados)")
     modo = parser.add_mutually_exclusive_group()
     modo.add_argument("--treino", nargs="?", const="", metavar="EXERCÍCIO")
-    modo.add_argument("--exame", action="store_true")
+    modo.add_argument("--exame", nargs="?", const="", metavar="LISTA")
     parser.add_argument("--dificuldade", metavar="NÍVEL", help="filtra o treino por facil, medio ou avancado")
     parser.add_argument("--solucoes", action="store_true")
     parser.add_argument("--git", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
     if args.help:
-        print("Uso: exameshell [--exame | --treino [MÓDULO OU EXERCÍCIO]] [--dificuldade facil|medio|avancado] [--solucoes] [--workspace PASTA]")
+        print("Uso: exameshell [--exame [LISTA] | --treino [MÓDULO OU EXERCÍCIO]] [--dificuldade facil|medio|avancado] [--solucoes] [--workspace PASTA]")
         print("Sem opções, escolha 1 para Exame ou 2 para Treino. Use os argumentos para abrir diretamente.")
+        print("Use --exame 3 ou --exame C03 para praticar até C03.")
+        print("Use --exame 14 para exercícios fora das listas ou --exame todos para o catálogo completo.")
         print("Use --treino [C00..C13 OU EXERCÍCIO] e opcionalmente --dificuldade para praticar.")
         print("Use --solucoes para ver as soluções disponíveis. As pastas ficam em Documentos/Simulados.")
         return
     if not sys.platform.startswith("linux"):
         parser.exit(1, "Esta versão do simulador requer Linux.\n")
+    recorte = normalizar_recorte(args.exame) if args.exame else None
+    if args.exame and recorte is None:
+        parser.error("Conteúdo da prova inválido. Use 0 a 13, 14 (Variados), C00 a C13 ou todos.")
     dificuldade_cli = None
     if args.dificuldade:
         dificuldade_cli = MAPA_DIFICULDADE_CLI.get(args.dificuldade.strip().lower())
@@ -541,17 +596,19 @@ def main():
     try:
         raiz.mkdir(parents=True, exist_ok=True)
         escrever(colorir(NOME_PROJETO, "ciano") + "\n")
-        exame = args.exame
+        exame = args.exame is not None
         if not exame and args.treino is None:
             exame = perguntar_opcao((
                 ("Exame", f"Simulação de {colorir('5 horas', 'verde')} com 10 exercícios e nota."),
                 ("Treino", f"Pratique {colorir('sem limite de tempo', 'verde')}, com lista sorteada ou por temas."),
             )) == "1"
         if exame:
+            recorte = recorte or escolher_recorte()
             perfil = PROVA_LOCAL
-            _, minutos, _, _ = perfil
+            _, minutos, _ = perfil
             duracao = f"{minutos // 60} horas" if minutos % 60 == 0 else f"{minutos} minutos"
-            resumo = f"A prova tem {duracao} e {len(grupos_do_perfil(perfil))} exercícios sorteados."
+            resumo = (f"A prova tem {duracao} e {PROVA_QUANTIDADE} exercícios sorteados.\n"
+                      f"Conteúdo da prova  {rotulo_recorte(recorte)}")
         else:
             nome_treino, selecionados = escolher_treino(valor_treino, dificuldade=dificuldade_cli)
             perfil = TREINO_LIVRE if selecionados is None else None
@@ -565,7 +622,7 @@ def main():
         escrever(colorir(resumo, "verde") + "\n")
         ler_entrada("Pressione Enter para começar. ")
         if perfil:
-            pasta, sessao = criar_sorteada(raiz, perfil)
+            pasta, sessao = criar_sorteada(raiz, perfil, recorte=recorte)
         else:
             pasta, sessao = criar(raiz, nome_treino, selecionados)
         remoto = iniciar_git(pasta)

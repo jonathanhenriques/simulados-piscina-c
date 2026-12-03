@@ -9,7 +9,7 @@
 
 ## No Linux
 
-1. Na raiz do projeto, rode `./exameshell`. Escolha **1. Exame** para 10 questões em cinco horas ou **2. Treino** para praticar sem limite de tempo. No treino, **Treino tradicional** sorteia 10 exercícios do básico ao avançado. Em **Escolher temas**, digite um número para sortear quatro exercícios ou de dois a cinco números separados por vírgulas, como `1, 4, 6`, para sortear dois exercícios de cada tema. Você também pode abrir um tema, uma lista de referência ou um exercício diretamente, como em `./exameshell --treino ponteiros`, `./exameshell --treino C02` ou `./exameshell --treino ft_mostrar_primeira_palavra`.
+1. Na raiz do projeto, rode `./exameshell`. Em **1. Exame**, escolha até qual lista quer praticar, de `0` (C00) a `13` (C13). Digite `14` para fazer uma prova só com exercícios fora das listas ou `todos` para usar o catálogo completo. São 10 exercícios em cinco horas. Para passar o recorte direto, use, por exemplo, `./exameshell --exame C03`. Em **2. Treino**, pratique sem limite de tempo. No **Treino tradicional**, são 10 exercícios. Em **Escolher temas**, informe um número para sortear quatro exercícios ou de dois a cinco números separados por vírgulas para sortear dois de cada tema.
 2. Abra o arquivo `subject.<exercício>.txt` na pasta indicada pelo terminal. Ele informa o nome do exercício, os arquivos esperados, as funções permitidas e traz exemplos.
 3. Crie a subpasta de entrega em `rendu/` com o nome do exercício e salve nela o arquivo indicado. Use o comando com `cc -Wall -Wextra -Werror` mostrado no terminal e só envie a entrega se a compilação terminar sem erros. Para testar uma função sem `main`, use a opção `-c`. O corretor fornece a `main` de teste. Exercícios de programa pedem a `main` na entrega. Se o exercício trouxer um cabeçalho, copie o anexo de `subjects/` para compilar manualmente.
 4. Envie os arquivos pelo Git conforme a sequência abaixo. Volte ao simulador, digite `grademe` e confirme com `s`. A espera simulada é de cinco segundos. O terminal mostra **Sucesso** ou **Falha** e indica o caminho do trace. Após a aprovação, pressione Enter para avançar.
@@ -29,7 +29,9 @@ Se `~/.local/bin` estiver no `PATH`, digite `exameshell` de qualquer pasta. Para
 | Comando | Ação |
 | --- | --- |
 | `status` | Atualiza nível, nota, tempo e caminhos. |
-| `trabalhar` | Abre outro terminal direto em `rendu/`. |
+| `rendu` | Abre outro terminal em `rendu/`, o repositório de entrega. |
+| `trace` | Abre outro terminal em `traces/`, onde ficam os resultados das correções. |
+| `subject` | Abre outro terminal em `subjects/`, onde ficam os enunciados. |
 | `grademe` | Pede confirmação e corrige o último commit enviado com `git push`. |
 | `finish` | Confirma o encerramento e exibe o resultado final. |
 | `solucao` | Mostra o código da solução no terminal e salva uma cópia dos arquivos. |
@@ -46,11 +48,11 @@ Uma falha mantém o nível e o exercício, e uma aprovação libera o próximo. 
 
 ## Arquivos e prazo no Linux
 
-As sessões ficam em `~/Documentos/Simulados/`, com nomes como `p01/` para a primeira prova e `t01/` para o primeiro treino. As numerações são separadas. Cada prova sorteia dez exercícios distintos na abertura e evita os da prova anterior na mesma pasta enquanto houver opções suficientes. Para escolher outro local, use `./exameshell --workspace ~/minhas-provas`.
+As sessões ficam em `~/Documentos/Simulados/`, com nomes como `p01/` para a primeira prova e `t01/` para o primeiro treino. As numerações são separadas. Cada prova sorteia dez exercícios distintos na abertura e prioriza os que ficaram fora da prova anterior. Para escolher outro local, use `./exameshell --workspace ~/minhas-provas`.
 
 ## Entregar com Git
 
-Ao iniciar uma sessão, o simulador já cria um repositório em `rendu/` e configura um remoto local dentro da pasta da sessão. Digite `trabalhar` no simulador para abrir um terminal em `rendu/`. Depois de salvar o código, envie os arquivos a partir dessa pasta. A sequência abaixo é um exemplo de entrega.
+Ao iniciar uma sessão, o simulador já cria um repositório em `rendu/` e configura um remoto local dentro da pasta da sessão. Digite `rendu` no simulador para abrir o terminal de entrega. Depois de salvar o código, envie os arquivos a partir dessa pasta. A sequência abaixo é um exemplo de entrega.
 
 ```sh
 git add .
@@ -81,7 +83,7 @@ Veja os nomes, a dificuldade e os níveis de sorteio no [catálogo do Linux](EXE
 - `ft_contar_vogais`, `ft_prefixo_ate_ponto`, `ft_ultimo_indice` e `ft_remover_espacos` praticam strings e ponteiros.
 - `ft_primeira_linha` e `ft_copiar_prefixo` praticam leitura da entrada padrão e alocação de memória, respectivamente.
 
-Os exercícios pedem tarefas como escrever caracteres, percorrer strings, manipular ponteiros e comparar ou copiar texto. O exame sorteia três exercícios fáceis, quatro médios e três avançados. O treino tradicional sorteia cinco fáceis, quatro médios e um avançado. Os exercícios mais elaborados podem ser abertos por tema ou pelo nome do exercício.
+Os exercícios pedem tarefas como escrever caracteres, percorrer strings, manipular ponteiros e comparar ou copiar texto. A prova começa com pelo menos dois exercícios fáceis e avança em dificuldade. A opção `14` sorteia dez exercícios de Variados. As demais sorteiam sete exercícios das listas e três desafios extras compatíveis com o conteúdo escolhido. O treino tradicional sorteia cinco fáceis, quatro médios e um avançado.
 
 A tabela mostra os exercícios inspirados diretamente nas listas C00 a C06, com os dois últimos itens de cada lista excluídos.
 
