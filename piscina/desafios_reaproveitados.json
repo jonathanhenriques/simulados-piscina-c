@@ -1381,7 +1381,7 @@
     ],
     "tema": "C01",
     "nome": "definir_cem_profundo",
-    "pt": "Receba um ponteiro para um ponteiro de inteiro. Mude o inteiro no fim dessa string de endereços para 100. Os dois ponteiros são válidos.",
+    "pt": "Receba um ponteiro para um ponteiro de inteiro. Siga os dois endereços e atribua 100 ao inteiro encontrado. Os dois ponteiros são válidos.",
     "en": "Follow two valid pointers and store 100 in the pointed-to integer.",
     "prototipo": "void definir_cem_profundo(int **endereco)",
     "driver": "int n = atoi(argv[1]); int *p = &n; definir_cem_profundo(&p); printf(\"%d\", n);",

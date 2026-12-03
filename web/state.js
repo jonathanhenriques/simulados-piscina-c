@@ -46,6 +46,7 @@ export function restoreExam(saved, names, renamed = {}) {
 
 export function examFinished(exam, now = Date.now()) {
   if (exam.approved.length === exam.queue.length) return "complete";
+  if (exam.endedAt !== undefined) return "ended";
   return now >= exam.deadline ? "expired" : null;
 }
 

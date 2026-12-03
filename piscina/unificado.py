@@ -300,9 +300,9 @@ def _construir_catalogo():
         modulos.append((codigo, tema_pt, tema_en, ordenados))
         for item in ordenados:
             modulo_por_exercicio[item] = codigo
-    modulos.append(("VARIADOS", "Variados", "Miscellaneous", variados))
+    modulos.append(("VARIADOS", "Fora das listas", "Outside the lists", variados))
     for item in variados:
-        modulo_por_exercicio[item] = "Variados"
+        modulo_por_exercicio[item] = "Fora das listas"
 
     dificuldades = {nome: dificuldade_de(nome) for nome in exercicios}
     return exercicios, solucoes, modulos, modulo_por_exercicio, dificuldades, formatos
@@ -330,15 +330,30 @@ def comando_compilacao_exercicio(exercicio):
     return f"{comando} {' '.join(fontes)} -o {exercicio.nome}"
 
 
-def formatar_subject(exercicio, idioma="pt", *, no_terminal=False):
+def _saida_exemplo(dados, pt):
+    if not dados:
+        return "(sem saída)" if pt else "(no output)"
+    saida = dados.decode("utf-8", "replace")
+    primeiras_linhas = "".join(saida.splitlines(keepends=True)[:15])[:240]
+    visivel = primeiras_linhas.replace("\n", "$\n").rstrip("\n")
+    if len(primeiras_linhas) < len(saida):
+        visivel += "\n[continua]" if pt else "\n[continues]"
+    return visivel
+
+
+def formatar_subject(exercicio, idioma="pt", *, no_terminal=False, treino=False):
     pt = idioma == "pt"
     regras = exercicio.pt if pt else exercicio.en
     arquivos = (exercicio.arquivo,) if exercicio.arquivo else exercicio.obrigatorios
-    permitidas = ", ".join(exercicio.permitidas)
+    permitidas = ", ".join(exercicio.permitidas) or ("nenhuma" if pt else "none")
+    rotulos = (
+        ("Nome do exercício", "Arquivos esperados", "Funções externas permitidas")
+        if treino and pt else ("Assignment name", "Expected files", "Allowed functions")
+    )
     linhas = [
-        f"Assignment name  : {exercicio.nome}",
-        f"Expected files   : {', '.join(arquivos)}",
-        f"Allowed functions: {permitidas}",
+        *(f"{rotulo:<17}: {valor}" for rotulo, valor in zip(rotulos, (
+            exercicio.nome, ", ".join(arquivos), permitidas,
+        ))),
         "-" * 80,
         "",
         regras,
@@ -356,25 +371,32 @@ def formatar_subject(exercicio, idioma="pt", *, no_terminal=False):
         linhas += ["", "Exemplos:" if pt else "Examples:", ""]
         formato = FORMATOS_UNIFICADOS.get(exercicio.nome) or FORMATOS_DE_TESTE.get(exercicio.nome.removeprefix("ft_"))
         if formato:
-            linhas.append(formato[0 if pt else 1])
-        for caso in exercicio.casos[:3]:
-            if not exercicio.prototipo and not exercicio.varios_arquivos and caso.stdin is None:
+            linhas += [formato[0 if pt else 1], ""]
+        exemplos = exercicio.casos[:3]
+        usa_shell = not exercicio.prototipo and not exercicio.varios_arquivos
+        if treino and usa_shell and any(caso.stdin is None for caso in exemplos):
+            linhas += [("Em cat -e, $ marca o fim de uma linha com quebra." if pt
+                       else "In cat -e, $ marks a line ending with a newline."), ""]
+        for caso in exemplos:
+            if usa_shell and caso.stdin is None:
                 cmd = shlex.join((f"./{exercicio.nome}", *caso.entrada))
-                saida_fmt = caso.saida.decode("utf-8", "replace").replace("\n", "$\n").rstrip("\n")
-                linhas.append(f"$> {cmd} | cat -e")
-                if saida_fmt:
-                    linhas.append(saida_fmt)
+                linhas += [f"$> {cmd} | cat -e", _saida_exemplo(caso.saida, pt), ""]
             else:
                 entrada = ", ".join(esperado_visivel(x.encode("utf-8")) for x in caso.entrada)
-                in_lbl = "Entrada" if pt else "Input"
-                out_lbl = "Saída" if pt else "Output"
-                sem = "sem argumentos" if pt else "none"
+                if exercicio.prototipo:
+                    in_lbl = "Valores de teste" if pt else "Test values"
+                    out_lbl = "Resultado observado" if pt else "Observed result"
+                else:
+                    in_lbl = "Argumentos" if pt else "Arguments"
+                    out_lbl = "Saída" if pt else "Output"
+                sem = "sem argumentos" if pt else "no arguments"
                 linhas.append(f"{in_lbl}: {entrada or sem}")
                 if caso.stdin is not None:
-                    linhas.append(f"Stdin: {esperado_visivel(caso.stdin)}")
-                linhas.append(f"{out_lbl}: {esperado_visivel(caso.saida)}")
-        if not exercicio.prototipo and not exercicio.varios_arquivos and all(c.stdin is None for c in exercicio.casos[:3]):
-            linhas.append("$>")
+                    rotulo = "Entrada padrão (stdin)" if pt else "Standard input (stdin)"
+                    linhas.append(f"{rotulo}: {esperado_visivel(caso.stdin)}")
+                linhas += [f"{out_lbl}: {esperado_visivel(caso.saida)}", ""]
+        if usa_shell and all(c.stdin is None for c in exemplos):
+            linhas[-1] = "$>"
     if no_terminal:
         somente_h = exercicio.varios_arquivos and not exercicio.prototipo and all(a.endswith(".h") for a in arquivos)
         if exercicio.prototipo:

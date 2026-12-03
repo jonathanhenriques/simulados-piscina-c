@@ -31,11 +31,11 @@ class Resultado:
     conta_como_erro: bool = True
     dicas: tuple[str, ...] = ()
 
-    def texto(self):
+    def texto(self, *, com_dicas=True):
         partes = [self.titulo]
         if self.detalhe:
             partes.append(self.detalhe.rstrip())
-        if self.dicas:
+        if com_dicas and self.dicas:
             partes.append(tr("Dicas", "Tips") + "\n" + "\n".join(f"- {dica}" for dica in self.dicas))
         return f"\n{SEPARADOR_TEXTO}\n".join(partes) + "\n"
 
@@ -115,14 +115,9 @@ def diferenca(esperado, recebido):
     coluna = len(prefixo.rsplit(b"\n", 1)[-1]) + 1
     antes = esperado[indice:indice + 1]
     depois = recebido[indice:indice + 1]
-    if antes == b"\n" and not depois:
-        explicacao = tr("A saída terminou antes da quebra de linha esperada.", "Output ended before the expected newline.")
-    elif not antes and depois == b"\n":
-        explicacao = tr("Há uma quebra de linha a mais no fim.", "There is an extra newline at the end.")
-    else:
-        valor_esperado = esperado_visivel(antes) if antes else tr("fim da saída", "end of output")
-        valor_recebido = esperado_visivel(depois) if depois else tr("fim da saída", "end of output")
-        explicacao = tr(f"Nesse ponto, esperava {valor_esperado} e recebeu {valor_recebido}.", f"Expected {valor_esperado} here, but received {valor_recebido}.")
+    valor_esperado = esperado_visivel(antes) if antes else tr("fim da saída", "end of output")
+    valor_recebido = esperado_visivel(depois) if depois else tr("fim da saída", "end of output")
+    explicacao = tr(f"Nesse ponto, esperava {valor_esperado} e recebeu {valor_recebido}.", f"Expected {valor_esperado} here, but received {valor_recebido}.")
     return tr(f"Primeira diferença na saída, linha {linha}, byte {coluna}. {explicacao}", f"First difference in output, line {linha}, byte {coluna}. {explicacao}")
 
 
@@ -226,6 +221,11 @@ def falha_teste(exercicio, caso, numero, executado):
             tr("Repita o teste com a mesma entrada e confira espaços e quebras de linha.",
                "Repeat the test with the same input and check spaces and newlines."),
         )
+        if caso.saida.endswith(b"\n") and executado.saida == caso.saida[:-1]:
+            dicas = (tr(
+                "A saída coincide até o último caractere. Falta apenas a quebra de linha final.",
+                "The output matches up to its last character. Only the final newline is missing.",
+            ), *dicas)
         return Resultado(False, tr("Resultado diferente do esperado.", "Unexpected result."), detalhe, dicas=dicas)
     return Resultado(
         False, tr("O programa escreveu na saída de erro.", "The program wrote to standard error."),

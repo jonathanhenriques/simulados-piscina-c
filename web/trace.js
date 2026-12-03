@@ -3,7 +3,7 @@ import { sourceLocation } from "./compile-c.js";
 const decode = (bytes) => new TextDecoder().decode(bytes);
 const quote = (text) => JSON.stringify(text.slice(0, 160)) + (text.length > 160 ? " …" : "");
 
-export function describe(result, exercise, t, language) {
+export function describe(result, exercise, t, language, { guidance = true } = {}) {
   const lines = [];
   let title;
   const raw = () => { if (result.raw) lines.push("", t("compileDiag"), result.raw.slice(0, 3500)); };
@@ -25,7 +25,8 @@ export function describe(result, exercise, t, language) {
       const tip = /undeclared|implicit declaration/i.test(diagnostic) ? "fixDeclaration"
         : /conflicting types/i.test(diagnostic) ? "fixPrototype"
         : /unused/i.test(diagnostic) ? "fixUnused" : "fixCompile";
-      lines.push(location ? t("compilePoint", location) : result.file, t(tip));
+      lines.push(location ? t("compilePoint", location) : result.file);
+      if (guidance) lines.push(t(tip));
       raw();
       break;
     }
@@ -36,7 +37,7 @@ export function describe(result, exercise, t, language) {
       break;
     case "link":
       title = t("badLink");
-      lines.push(t("linkTip", { prototype: exercise.prototype || "int main(...)" }));
+      if (guidance) lines.push(t("linkTip", { prototype: exercise.prototype || "int main(...)" }));
       raw();
       break;
     case "forbidden":
@@ -52,7 +53,7 @@ export function describe(result, exercise, t, language) {
       if (item.stdin !== null) lines.push(`${t("stdin")}  ${quote(item.stdin)}`);
       if (result.kind === "timeout") {
         title = t("timeout");
-        lines.push(t("timeoutTip"));
+        if (guidance) lines.push(t("timeoutTip"));
         break;
       }
       if (result.outputLimit || result.error || result.exit !== 0) {
@@ -75,14 +76,16 @@ export function describe(result, exercise, t, language) {
       lines.push(`${t("expected")}  ${quote(item.out)}`, `${t("received")}  ${quote(decode(got))}`);
       if (i === expected.length && i === got.length) lines.push(`${t("stderr")}  ${quote(decode(result.stderr))}`);
       else {
-        if (expected[i] === 10 && i === got.length) lines.push(t("missingNewline"));
+        if (guidance && i === got.length && i === expected.length - 1 && expected[i] === 10) {
+          lines.push(t("missingNewline"));
+        }
         lines.push(t("diff", {
           line, col,
           want: i < expected.length ? quote(decode(expected.slice(i, i + 1))) : t("noOutput"),
           got: i < got.length ? quote(decode(got.slice(i, i + 1))) : t("noOutput"),
         }));
       }
-      if (exercise.format) lines.push(exercise.format[language === "en" ? 1 : 0]);
+      if (guidance && exercise.format) lines.push(exercise.format[language === "en" ? 1 : 0]);
       break;
     }
     default:

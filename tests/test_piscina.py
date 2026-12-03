@@ -51,7 +51,9 @@ class CorrecaoTest(unittest.TestCase):
         self.assertFalse(resultado.passou)
         self.assertIn(r'Esperado  "~.~.~\n"', resultado.detalhe)
         self.assertIn('Recebido  "~.~.~"', resultado.detalhe)
-        self.assertIn("quebra de linha esperada", resultado.detalhe)
+        self.assertIn("Primeira diferença", resultado.texto(com_dicas=False))
+        self.assertNotIn("Falta apenas a quebra de linha final", resultado.texto(com_dicas=False))
+        self.assertIn("Falta apenas a quebra de linha final", resultado.texto())
 
     def test_trace_em_ingles_preserva_diagnostico_e_local(self):
         contexto = idioma.set("en")
@@ -148,10 +150,10 @@ class SessaoTest(unittest.TestCase):
     def test_abre_exame_e_cria_pastas_diretamente_na_raiz(self):
         output = self.terminal("1\n15\n3\n\n")
         self.assertIn("Comandos da prova", output)
-        self.assertIn("Digite de 0 a 13 para escolher uma lista, 14 para Variados ou todos.", output)
+        self.assertIn("Digite de 0 a 13 para escolher uma lista, 14 para Fora das listas ou todos.", output)
         for numero in range(14):
             self.assertIn(f"{numero:2}. C{numero:02} ·", output)
-        self.assertIn("14. Fora das listas (Variados)", output)
+        self.assertIn("14. Fora das listas", output)
         self.assertIn("Conteúdo da prova  Até C03", output)
         self.assertIn("Nível 0", output)
         self.assertNotIn("Escolha uma opção", output)
@@ -173,7 +175,7 @@ class SessaoTest(unittest.TestCase):
         self.assertIn(f"0: {enunciado.parent.name} por 10 pontos possíveis (Atual)", output)
         self.assertIn(
             "\n    Comandos\n    status: Progresso e tempo / grademe: Submeter exercício\n"
-            "    finish: Encerrar / solucao: Resposta do exercício\n"
+            "    finish: Encerrar\n"
             "    Abrir terminal  rendu: rendu/ / trace: traces/ / subject: subjects/", output,
         )
         self.assertIn("Resultado de cada correção, com os detalhes do acerto ou da falha.", output)
@@ -345,6 +347,7 @@ class SessaoTest(unittest.TestCase):
         self.assertEqual(len(TEMAS), 15)
         output = self.terminal("2\n2\n\nfinish\ns\n", "--treino")
         self.assertIn("Como você quer treinar?", output)
+        self.assertLess(output.index("15. Fora das listas"), output.index("1. C00"))
         self.assertIn("Exercícios resolvidos  0/4", output)
         self.assertIn("Modo escolhido  Treino · C01 · Ponteiros e valores", output)
         enunciado, = self.pasta.glob("t01/subjects/*/subject.*.txt")
@@ -393,6 +396,19 @@ class SessaoTest(unittest.TestCase):
                     self.assertIn(f"    {arquivo}\n\n{fonte}", codigo)
                     self.assertEqual((pasta / arquivo).read_text(encoding="utf-8"), fonte)
                 self.assertIn("Exercícios resolvidos  0/1", depois)
+
+    def test_dicas_progressivas_e_solucoes_depois_do_exame(self):
+        treino = self.terminal("\ndica\n\ndica\n\nfinish\ns\n", "--treino", "ft_strlen")
+        self.assertLess(treino.index("Dica 1 de 2"), treino.index("Dica 2 de 2"))
+        subject, = (self.pasta / "t01" / "subjects").glob("*/subject.*.txt")
+        self.assertIn("Funções externas permitidas: nenhuma", subject.read_text())
+
+        exame = self.terminal("\ndica\nsolucao\nfinish\ns\n", "--exame", "0", "--solucoes")
+        self.assertEqual(exame.count("Dicas e soluções ficam disponíveis na revisão"), 2)
+        self.assertNotIn("Dica 1 de 2", exame)
+        self.assertNotIn("Solução de ", exame)
+        self.assertLess(exame.index("Nota final"), exame.index("Soluções da revisão"))
+        self.assertTrue(list((self.pasta / "p01" / "solucoes").glob("*/*.c")))
 
     def test_atalhos_abrem_as_tres_pastas_e_preservam_path(self):
         self.pasta = self.pasta / "Com espaços"

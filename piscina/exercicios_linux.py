@@ -13,6 +13,8 @@ TEMAS = {
     for codigo, tema_pt, _, grupo in MODULOS_UNIFICADOS
 }
 ALIASES_TEMAS = {
+    "fora-das-listas": "variados",
+    "fora das listas": "variados",
     "saida": "c00",
     "ponteiros": "c01",
     "strings": "c02",

@@ -57,7 +57,7 @@ def documento_linux():
         "(ex.: `exameshell --treino ft_putchar`, `exameshell --treino C02 --dificuldade facil`).",
         "",
         "O exame sorteia dez exercícios em dificuldade crescente, começando com pelo menos dois fáceis. "
-        "A opção 14 sorteia apenas exercícios de Variados. "
+        "A opção 14 sorteia apenas exercícios do tema Fora das listas. "
         "As outras opções incluem três desafios extras compatíveis com o recorte escolhido. "
         "O treino tradicional sorteia cinco fáceis, quatro médios e um avançado. "
         "Os módulos seguem a ordem dos PDFs de referência.",

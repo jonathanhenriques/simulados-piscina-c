@@ -15,6 +15,7 @@ from textwrap import indent
 from .catalogo import (
     PROVA_LOCAL, PROVA_QUANTIDADE, PROVA_VARIADOS, RECORTES_PROVA, TREINO_LIVRE, grupos_do_perfil,
 )
+from .dicas import dicas_para
 from .exercicios_linux import (
     ALIASES_TEMAS, BANCO_LINUX, DIFICULDADES_LINUX, MODULO_DO_EXERCICIO,
     NIVEIS, ORDEM_PRATICA, TEMAS, resolver_exercicio_linux,
@@ -47,6 +48,9 @@ COMANDOS = (
     ("grademe", "Pede a correção do exercício enviado com git push."),
     *((comando, f"Abre um novo terminal em {pasta}/.") for comando, pasta in PASTAS_TERMINAL.items()),
     ("finish", "Encerra a sessão e mostra o resultado final."),
+)
+COMANDOS_TREINO = (
+    ("dica", "Mostra a próxima dica do exercício."),
     ("solucao", "Mostra o código da solução no terminal."),
 )
 LIMITE_TEMAS = 5
@@ -176,7 +180,7 @@ def mostrar_status(pasta, sessao, exercicio=None, tentativas_no_nivel=0):
         escrever("Depois de salvar os arquivos, ainda é preciso fazer git push.")
         escrever(f"\n{colorir('Trace', 'vermelho')}  {caminho_curto(pasta / 'traces')}/")
         escrever("  Resultado de cada correção, com os detalhes do acerto ou da falha.")
-        if tem_solucao(exercicio):
+        if sessao.treino and tem_solucao(exercicio):
             escrever(f"\nSe quiser consultar a solução, digite {colorir('solucao', 'amarelo')}.")
             arquivo = pasta / "solucoes" / exercicio.nome / arquivos_esperados(exercicio)[0]
             if arquivo.is_file():
@@ -198,8 +202,10 @@ def mostrar_status(pasta, sessao, exercicio=None, tentativas_no_nivel=0):
         escrever("\n" + colorir("Comandos", "ciano"))
         escrever(f"{colorir('status', 'amarelo')}: Progresso e tempo / "
                  f"{colorir('grademe', 'amarelo')}: Submeter exercício")
-        escrever(f"{colorir('finish', 'amarelo')}: Encerrar / "
-                 f"{colorir('solucao', 'amarelo')}: Resposta do exercício")
+        escrever(f"{colorir('finish', 'amarelo')}: Encerrar")
+        if sessao.treino:
+            escrever(f"{colorir('dica', 'amarelo')}: Próxima dica / "
+                     f"{colorir('solucao', 'amarelo')}: Resposta do exercício")
         escrever("Abrir terminal  " + " / ".join(
             f"{colorir(comando, 'amarelo')}: {pasta}/" for comando, pasta in PASTAS_TERMINAL.items()
         ))
@@ -208,7 +214,7 @@ def mostrar_status(pasta, sessao, exercicio=None, tentativas_no_nivel=0):
     escrever()
 
 
-def avaliar(pasta, sessao, exercicio, entrega, tentativa, remoto):
+def avaliar(pasta, sessao, exercicio, entrega, tentativa, remoto, resultados):
     escrever("\nConfira se a compilação local terminou sem erros.")
     escrever("Confira se o commit com os arquivos foi enviado com git push.")
     escrever("Confira se estão na pasta correta e se você não esqueceu nenhum arquivo.")
@@ -228,7 +234,10 @@ def avaliar(pasta, sessao, exercicio, entrega, tentativa, remoto):
     if sessao.expirou:
         raise TempoEsgotado
 
-    caminho = guardar_trace(pasta, exercicio, resultado, sessao.resolvidos, tentativa)
+    caminho = guardar_trace(
+        pasta, exercicio, resultado, sessao.resolvidos, tentativa, com_dicas=sessao.treino
+    )
+    resultados[exercicio.nome] = resultado
     sessao.tentativas.append({
         "nivel": sessao.resolvidos + 1,
         "nome": exercicio.nome,
@@ -267,6 +276,15 @@ def mostrar_solucao(pasta, exercicio):
         escrever(f"\n{colorir(nome, 'ciano')}\n")
         print(fontes[nome].rstrip("\n"))
     escrever(f"\nArquivos da solução em {caminho_curto(copia.parent)}/\n")
+
+
+def mostrar_dica(exercicio, indice):
+    pistas = dicas_para(exercicio)
+    if indice >= len(pistas):
+        escrever("Você já viu todas as dicas deste exercício.")
+        return indice
+    escrever(f"Dica {indice + 1} de {len(pistas)}  {pistas[indice]}")
+    return indice + 1
 
 
 def abrir_terminal_pasta(destino, rotulo):
@@ -330,20 +348,29 @@ def orientar_abertura_manual(destino):
 
 def jogar(pasta, sessao, remoto, *, com_solucoes=False):
     exercicio_preparado = None
+    resultados = {}
+    indice_dica = 0
+    comandos = COMANDOS + COMANDOS_TREINO if sessao.treino else COMANDOS
     try:
         while not sessao.encerramento:
             if sessao.expirou:
                 raise TempoEsgotado
             exercicio = BANCO_LINUX[sessao.exercicios[sessao.resolvidos]]
             if exercicio is not exercicio_preparado:
-                _, entrega = preparar(pasta, exercicio, com_solucoes=com_solucoes)
+                _, entrega = preparar(
+                    pasta, exercicio, treino=sessao.treino, com_solucoes=com_solucoes and sessao.treino
+                )
                 exercicio_preparado = exercicio
+                indice_dica = 0
 
             tentativas = sum(t["nivel"] == sessao.resolvidos + 1 for t in sessao.tentativas)
             mostrar_status(pasta, sessao, exercicio, tentativas)
             while True:
                 comando = ler_entrada(colorir("exam> ", "amarelo"), sessao.prazo).lower()
-                if comando in {"status", "grademe", "finish", "solucao", "solução"}:
+                if comando in {"dica", "solucao", "solução"} and not sessao.treino:
+                    escrever("Dicas e soluções ficam disponíveis na revisão, após o exame.")
+                    continue
+                if comando in {"status", "grademe", "finish", "dica", "solucao", "solução"}:
                     break
                 if comando in PASTAS_TERMINAL:
                     destino = pasta / PASTAS_TERMINAL[comando]
@@ -352,10 +379,13 @@ def jogar(pasta, sessao, remoto, *, com_solucoes=False):
                     else:
                         orientar_abertura_manual(destino)
                 elif comando:
-                    escrever("Comando desconhecido. Use " + ", ".join(nome for nome, _ in COMANDOS) + ".")
+                    escrever("Comando desconhecido. Use " + ", ".join(nome for nome, _ in comandos) + ".")
 
             if comando == "grademe":
-                avaliar(pasta, sessao, exercicio, entrega, tentativas, remoto)
+                avaliar(pasta, sessao, exercicio, entrega, tentativas, remoto, resultados)
+            elif comando == "dica":
+                indice_dica = mostrar_dica(exercicio, indice_dica)
+                ler_entrada("Pressione Enter para voltar. ")
             elif comando in {"solucao", "solução"}:
                 mostrar_solucao(pasta, exercicio)
                 ler_entrada("Pressione Enter para voltar. ", sessao.prazo)
@@ -371,6 +401,38 @@ def jogar(pasta, sessao, remoto, *, com_solucoes=False):
         if not sessao.encerramento:
             sessao.encerramento = "manual"
     mostrar_resumo(pasta, sessao)
+    if not sessao.treino and exercicio_preparado:
+        atingidos = [BANCO_LINUX[nome] for nome in sessao.exercicios[:sessao.resolvidos + 1]]
+        if com_solucoes:
+            for exercicio in atingidos:
+                copiar_solucao(pasta, exercicio)
+            escrever(f"Soluções da revisão  {caminho_curto(pasta / 'solucoes')}/")
+        if terminal_interativo() and sys.stdin.isatty():
+            revisar(pasta, atingidos, resultados)
+
+
+def revisar(pasta, exercicios, resultados):
+    niveis = {str(nivel): exercicio for nivel, exercicio in enumerate(exercicios)}
+    try:
+        while escolha := ler_entrada("Revisão. Digite o nível do exercício ou Enter para sair. "):
+            exercicio = niveis.get(escolha)
+            if exercicio is None:
+                escrever(f"Escolha um nível de 0 a {len(exercicios) - 1}.")
+                continue
+            escrever(f"\nRevisão de {exercicio.nome}")
+            resultado = resultados.get(exercicio.nome)
+            if resultado:
+                escrever(resultado.texto())
+            else:
+                escrever("Nenhuma entrega corrigida neste exercício.")
+            indice_dica = 0
+            while comando := ler_entrada("Digite dica, solucao ou Enter para voltar. ").lower():
+                if comando == "dica":
+                    indice_dica = mostrar_dica(exercicio, indice_dica)
+                elif comando in {"solucao", "solução"}:
+                    mostrar_solucao(pasta, exercicio)
+    except (EOFError, KeyboardInterrupt):
+        return
 
 
 def mostrar_resumo(pasta, sessao):
@@ -430,7 +492,7 @@ def normalizar_recorte(valor):
     codigo = valor.strip().upper()
     if codigo in {"TODOS", "ALL"}:
         return "all"
-    if codigo in {"14", "VARIADOS"}:
+    if codigo in {"14", "VARIADOS", "FORA DAS LISTAS"}:
         return PROVA_VARIADOS
     if codigo.isdecimal():
         codigo = f"C{codigo.zfill(2)}"
@@ -448,13 +510,13 @@ def escolher_recorte():
     for codigo, titulo, _, _ in MODULOS_UNIFICADOS:
         if codigo in RECORTES_PROVA:
             escrever(f"  {int(codigo[1:]):2}. {codigo} · {titulo}")
-    escrever("  14. Fora das listas (Variados)")
+    escrever("  14. Fora das listas")
     escrever("  todos · Catálogo completo\n")
     while True:
         recorte = normalizar_recorte(ler_entrada(colorir("Conteúdo da prova >>> ", "amarelo")))
         if recorte:
             return recorte
-        escrever("Digite de 0 a 13 para escolher uma lista, 14 para Variados ou todos.")
+        escrever("Digite de 0 a 13 para escolher uma lista, 14 para Fora das listas ou todos.")
 
 
 def sortear_temas(temas, dificuldade=None):
@@ -481,8 +543,9 @@ def sortear_por_dificuldade(nivel, quantidade=10):
 
 
 def escolher_temas():
-    escrever("\n" + colorir("Temas disponíveis (C00–C13)", "ciano") + "\n")
-    grupos = {str(numero): item for numero, item in enumerate(TEMAS.values(), 1)}
+    escrever("\n" + colorir("Temas disponíveis", "ciano") + "\n")
+    grupos = {"15": TEMAS["variados"]}
+    grupos.update((str(int(codigo[1:]) + 1), item) for codigo, item in TEMAS.items() if codigo != "variados")
     for numero, (tema, _) in grupos.items():
         escrever(f"  {colorir(numero.rjust(2), 'verde')}. {tema}")
     escrever(f"\nSepare os números por vírgula, como {colorir('1, 4, 6', 'ciano')}.")
@@ -572,14 +635,14 @@ def main():
         print("Sem opções, escolha 1 para Exame ou 2 para Treino. Use os argumentos para abrir diretamente.")
         print("Use --exame 3 ou --exame C03 para praticar até C03.")
         print("Use --exame 14 para exercícios fora das listas ou --exame todos para o catálogo completo.")
-        print("Use --treino [C00..C13 OU EXERCÍCIO] e opcionalmente --dificuldade para praticar.")
-        print("Use --solucoes para ver as soluções disponíveis. As pastas ficam em Documentos/Simulados.")
+        print("Use --treino [C00..C13, fora-das-listas ou EXERCÍCIO] e opcionalmente --dificuldade.")
+        print("Use --solucoes para salvar soluções no treino ou depois do exame. As pastas ficam em Documentos/Simulados.")
         return
     if not sys.platform.startswith("linux"):
         parser.exit(1, "Esta versão do simulador requer Linux.\n")
     recorte = normalizar_recorte(args.exame) if args.exame else None
     if args.exame and recorte is None:
-        parser.error("Conteúdo da prova inválido. Use 0 a 13, 14 (Variados), C00 a C13 ou todos.")
+        parser.error("Conteúdo da prova inválido. Use 0 a 13, 14 (Fora das listas), C00 a C13 ou todos.")
     dificuldade_cli = None
     if args.dificuldade:
         dificuldade_cli = MAPA_DIFICULDADE_CLI.get(args.dificuldade.strip().lower())
@@ -616,7 +679,7 @@ def main():
             quantidade = "1 exercício" if total == 1 else f"{total} exercícios"
             resumo = f"O treino tem {quantidade}, sem limite de tempo."
         escrever("\n" + colorir("Comandos da prova" if exame else "Comandos do treino", "ciano") + "\n")
-        for comando, descricao in COMANDOS:
+        for comando, descricao in (COMANDOS if exame else COMANDOS + COMANDOS_TREINO):
             escrever(f"  {colorir(comando.ljust(9), 'amarelo')} {descricao}")
         escrever("\n" + EXEMPLO_GIT)
         escrever(colorir(resumo, "verde") + "\n")
@@ -626,8 +689,6 @@ def main():
         else:
             pasta, sessao = criar(raiz, nome_treino, selecionados)
         remoto = iniciar_git(pasta)
-        if args.solucoes:
-            (pasta / "solucoes").mkdir()
         jogar(pasta, sessao, remoto, com_solucoes=args.solucoes)
     except (KeyboardInterrupt, EOFError):
         print("\nSimulador fechado.")

@@ -3,9 +3,9 @@
 ## No navegador
 
 1. Em **Treino**, escolha o tema e o exercício. O cronômetro mostra o tempo no exercício e recomeça ao trocar. Em **Simular exame**, escolha até qual lista quer praticar ou use o catálogo completo. São dez exercícios sorteados em dificuldade crescente, com três desafios fora das listas que usam o conteúdo escolhido. O prazo de cinco horas começa em **Começar prova** e continua correndo ao voltar ao treino ou recarregar a aba.
-2. Complete o código inicial ou cole sua entrega do editor de sua preferência. O arquivo fica identificado acima do editor. Em telas largas, arraste o divisor vertical ou use as setas com ele em foco. Um clique duplo restaura a largura inicial.
+2. Complete o código inicial ou cole sua entrega do editor de sua preferência. O arquivo fica identificado acima do editor. Com os painéis lado a lado, use **Largura dos painéis**, arraste o divisor vertical ou pressione as setas com um desses controles em foco. Um clique duplo restaura a largura inicial.
 3. Clique em **Compilar** para conferir o código ou em **Validar** para rodar os testes. No primeiro uso, o navegador baixa cerca de 27 MB e avisa quando começa a compilar. Clique em `arquivo.c:linha:coluna` no terminal para ir até o ponto indicado. A aba **Trace** mostra os detalhes.
-4. Use **Ver solução** para consultar o código de referência ou **Pular exercício** para avançar antes da aprovação. Depois de validar com sucesso, clique em **Próximo exercício**. A correção fecha ao aprovar os dez exercícios, chegar ao fim do prazo ou escolher **Encerrar exame**. Os rascunhos são mantidos na aba para recarregar a página. Ao encerrar o exame ou fechar a aba, a prova salva é descartada.
+4. No treino, abra **Ver dica** para revelar uma pista por vez ou **Ver solução** para consultar o código de referência. Clique em **Pular exercício** para avançar antes da aprovação. Depois de validar com sucesso, clique em **Próximo exercício**. A correção fecha ao aprovar os dez exercícios, chegar ao fim do prazo ou escolher **Encerrar exame**. O exame em andamento mantém os rascunhos na aba ao recarregar. Quando termina, a revisão libera as dicas e soluções até você sair do exame ou recarregar a página. O navegador descarta a sessão salva do exame assim que a revisão começa.
 
 ## No Linux
 
@@ -13,7 +13,7 @@
 2. Abra o arquivo `subject.<exercício>.txt` na pasta indicada pelo terminal. Ele informa o nome do exercício, os arquivos esperados, as funções permitidas e traz exemplos.
 3. Crie a subpasta de entrega em `rendu/` com o nome do exercício e salve nela o arquivo indicado. Use o comando com `cc -Wall -Wextra -Werror` mostrado no terminal e só envie a entrega se a compilação terminar sem erros. Para testar uma função sem `main`, use a opção `-c`. O corretor fornece a `main` de teste. Exercícios de programa pedem a `main` na entrega. Se o exercício trouxer um cabeçalho, copie o anexo de `subjects/` para compilar manualmente.
 4. Envie os arquivos pelo Git conforme a sequência abaixo. Volte ao simulador, digite `grademe` e confirme com `s`. A espera simulada é de cinco segundos. O terminal mostra **Sucesso** ou **Falha** e indica o caminho do trace. Após a aprovação, pressione Enter para avançar.
-5. Use `finish` e confirme para encerrar. O resumo informa modo, tempo usado, acertos, total de tentativas e falhas por nível. Ao fechar o terminal, a sessão termina. Você pode consultar o código e os traces na pasta da sessão.
+5. Use `finish` e confirme para encerrar. O resumo informa modo, tempo usado, acertos, total de tentativas e falhas por nível. Ao terminar o exame, digite o nível para revisar o último resultado, consultar dicas e abrir a solução. O examinador encerra ao pressionar Enter no menu de revisão.
 
 ### Abrir de qualquer pasta
 
@@ -34,7 +34,8 @@ Se `~/.local/bin` estiver no `PATH`, digite `exameshell` de qualquer pasta. Para
 | `subject` | Abre outro terminal em `subjects/`, onde ficam os enunciados. |
 | `grademe` | Pede confirmação e corrige o último commit enviado com `git push`. |
 | `finish` | Confirma o encerramento e exibe o resultado final. |
-| `solucao` | Mostra o código da solução no terminal e salva uma cópia dos arquivos. |
+| `dica` | Revela a próxima pista do exercício no treino ou na revisão. |
+| `solucao` | Exibe a solução e salva os arquivos no treino ou na revisão. |
 
 ## Leia o primeiro erro
 
@@ -83,7 +84,7 @@ Veja os nomes, a dificuldade e os níveis de sorteio no [catálogo do Linux](EXE
 - `ft_contar_vogais`, `ft_prefixo_ate_ponto`, `ft_ultimo_indice` e `ft_remover_espacos` praticam strings e ponteiros.
 - `ft_primeira_linha` e `ft_copiar_prefixo` praticam leitura da entrada padrão e alocação de memória, respectivamente.
 
-Os exercícios pedem tarefas como escrever caracteres, percorrer strings, manipular ponteiros e comparar ou copiar texto. A prova começa com pelo menos dois exercícios fáceis e avança em dificuldade. A opção `14` sorteia dez exercícios de Variados. As demais sorteiam sete exercícios das listas e três desafios extras compatíveis com o conteúdo escolhido. O treino tradicional sorteia cinco fáceis, quatro médios e um avançado.
+Os exercícios pedem tarefas como escrever caracteres, percorrer strings, manipular ponteiros e comparar ou copiar texto. A prova começa com pelo menos dois exercícios fáceis e avança em dificuldade. A opção `14` sorteia dez exercícios do tema **Fora das listas**. As demais sorteiam sete exercícios das listas e três desafios extras compatíveis com o conteúdo escolhido. O treino tradicional sorteia cinco fáceis, quatro médios e um avançado.
 
 A tabela mostra os exercícios inspirados diretamente nas listas C00 a C06, com os dois últimos itens de cada lista excluídos.
 
@@ -97,4 +98,4 @@ A tabela mostra os exercícios inspirados diretamente nas listas C00 a C06, com 
 | C05 | 00 a 06 | 7 |
 | C06 | 00 a 01 | 2 |
 
-Cada exercício tem uma solução verificada. Na prova ou no treino, digite `solucao` para ler o código no terminal. Pressione Enter para voltar à sessão. Os arquivos também ficam em `solucoes/`, fora de `rendu/`. Ao iniciar com `--solucoes`, a solução é copiada quando o exercício é liberado.
+Cada exercício tem uma solução verificada. Use `solucao` no treino ou durante a revisão de um exame encerrado. Os arquivos ficam em `solucoes/`, fora de `rendu/`. Com `--solucoes`, o simulador copia o gabarito ao liberar cada exercício no treino, ou ao terminar o exame para os exercícios alcançados.

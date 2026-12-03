@@ -5,6 +5,7 @@ import sys
 from .catalogo import PROVA_EXTRAS, PROVA_LOCAL, PROVA_QUANTIDADE, RECORTES_PROVA
 from .corretor import LIMITE_BYTES, LIMITE_EXECUCAO, montar_driver
 from .desafios_web import COBERTURA
+from .dicas import dicas_para
 from .preferencias import GUIA
 from .unificado import (
     DIFICULDADES_UNIFICADAS, EXERCICIOS_UNIFICADOS, FORMATOS_UNIFICADOS,
@@ -25,6 +26,11 @@ def exportar():
                 idioma: formatar_subject(ex, idioma, no_terminal=False)
                 for idioma in ("pt", "en")
             },
+            "practiceSubject": {
+                idioma: formatar_subject(ex, idioma, treino=True)
+                for idioma in ("pt", "en")
+            },
+            "hints": {idioma: dicas_para(ex, idioma) for idioma in ("pt", "en")},
             "files": arquivos,
             "multiple": ex.varios_arquivos,
             "prototype": ex.prototipo,
@@ -59,7 +65,9 @@ def exportar():
         },
         "modules": [
             {"id": codigo, "name": {"pt": tema_pt, "en": tema_en}, "group": list(grupo)}
-            for codigo, tema_pt, tema_en, grupo in MODULOS_UNIFICADOS
+            for codigo, tema_pt, tema_en, grupo in sorted(
+                MODULOS_UNIFICADOS, key=lambda modulo: modulo[0] != "VARIADOS"
+            )
         ],
         "introductory": [NOMES_INGLES.get(n, n) for n in GUIA],
         "renamedExercises": RENOMEADOS,

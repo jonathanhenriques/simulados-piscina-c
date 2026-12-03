@@ -4,7 +4,7 @@
 
 Para abrir um exercício ou módulo diretamente, use `exameshell --treino` seguido do nome ou módulo (ex.: `exameshell --treino ft_putchar`, `exameshell --treino C02 --dificuldade facil`).
 
-O exame sorteia dez exercícios em dificuldade crescente, começando com pelo menos dois fáceis. A opção 14 sorteia apenas exercícios de Variados. As outras opções incluem três desafios extras compatíveis com o recorte escolhido. O treino tradicional sorteia cinco fáceis, quatro médios e um avançado. Os módulos seguem a ordem dos PDFs de referência.
+O exame sorteia dez exercícios em dificuldade crescente, começando com pelo menos dois fáceis. A opção 14 sorteia apenas exercícios do tema Fora das listas. As outras opções incluem três desafios extras compatíveis com o recorte escolhido. O treino tradicional sorteia cinco fáceis, quatro médios e um avançado. Os módulos seguem a ordem dos PDFs de referência.
 
 | Exercício | Tipo | Módulo | Dificuldade | Nível no treino livre | Primeiro recorte no exame |
 | --- | --- | --- | --- | ---: | --- |
@@ -90,105 +90,105 @@ O exame sorteia dez exercícios em dificuldade crescente, começando com pelo me
 | `list_sum_until` | Função | C12 | Médio | 6 | C12 |
 | `count_leaves` | Função | C13 | Avançado | 9 | C13 |
 | `sum_tree` | Função | C13 | Avançado | 9 | C13 |
-| `short_label` | Programa | Variados | Médio | 6 | C06 |
-| `between_uppercase` | Programa | Variados | Médio | 6 | C06 |
-| `largest_block` | Função | Variados | Médio | 6 | C02 |
-| `common_bits` | Função | Variados | Médio | 6 | C04 |
-| `wave_line` | Programa | Variados | Fácil | 2 | C00 |
-| `two_borders` | Programa | Variados | Fácil | 2 | C06 |
-| `read_even_positions` | Programa | Variados | Médio | 6 | C06 |
-| `split_commas` | Programa | Variados | Médio | 6 | C06 |
-| `sign_ranges` | Programa | Variados | Médio | 6 | C06 |
-| `interleave_strings` | Programa | Variados | Médio | 6 | C06 |
-| `count_matching_signs` | Programa | Variados | Médio | 6 | C06 |
-| `repeat_marks` | Programa | Variados | Médio | 6 | C06 |
-| `swap_extremes` | Função | Variados | Fácil | 2 | C02 |
-| `count_words` | Função | Variados | Médio | 6 | C02 |
-| `count_case_switches` | Função | Variados | Médio | 7 | C02 |
-| `index_after` | Função | Variados | Médio | 7 | C02 |
-| `compress_neighbors` | Função | Variados | Médio | 7 | C02 |
-| `swap_equal_nibbles` | Função | Variados | Médio | 7 | C04 |
-| `balance_parentheses` | Função | Variados | Médio | 7 | C02 |
-| `reduce_fraction` | Função | Variados | Médio | 7 | C01 |
-| `second_distinct` | Função | Variados | Médio | 7 | C01 |
-| `max_window_sum` | Função | Variados | Avançado | 9 | C01 |
-| `shift_array_left` | Função | Variados | Médio | 7 | C01 |
-| `copy_without_digits` | Função | Variados | Médio | 7 | C07 |
-| `three_line_bars` | Programa | Variados | Fácil | 2 | C00 |
-| `draw_stairs` | Função | Variados | Fácil | 2 | Catálogo completo |
-| `clamp_value` | Função | Variados | Fácil | 3 | C01 |
-| `rotate_three` | Função | Variados | Fácil | 3 | C01 |
-| `strip_hyphens` | Função | Variados | Fácil | 3 | C02 |
-| `mask_digits` | Função | Variados | Fácil | 3 | C02 |
-| `common_prefix` | Função | Variados | Médio | 7 | C03 |
-| `last_digit` | Função | Variados | Fácil | 3 | C02 |
-| `sum_digits` | Função | Variados | Fácil | 3 | C04 |
-| `sum_up_to_limit` | Função | Variados | Médio | 7 | C04 |
-| `stair_paths` | Função | Variados | Avançado | 9 | C05 |
-| `arg_initials` | Programa | Variados | Médio | 7 | C06 |
-| `arg_separators` | Programa | Variados | Médio | 7 | C06 |
-| `point_quadrant` | Função | Variados | Fácil | 3 | C08 |
-| `move_point` | Função | Variados | Fácil | 3 | C08 |
-| `aff_a` | Programa | Variados | Fácil | 3 | C06 |
-| `aff_last_param` | Programa | Variados | Fácil | 3 | C06 |
-| `first_word` | Programa | Variados | Fácil | 3 | C06 |
-| `ft_countdown` | Função | Variados | Fácil | 3 | C00 |
-| `ft_strrepl` | Função | Variados | Fácil | 3 | C02 |
-| `maff_alpha` | Função | Variados | Fácil | 4 | C00 |
-| `rev_print` | Programa | Variados | Fácil | 4 | C06 |
-| `reverse_bits` | Função | Variados | Médio | 7 | C04 |
-| `ulstr` | Programa | Variados | Fácil | 4 | C06 |
-| `hello` | Programa | Variados | Fácil | 4 | C00 |
-| `only_z` | Programa | Variados | Fácil | 4 | C00 |
-| `aff_first_param` | Programa | Variados | Fácil | 4 | C06 |
-| `alpha_mirror` | Programa | Variados | Fácil | 4 | C06 |
-| `rot13` | Programa | Variados | Fácil | 4 | C06 |
-| `rotone` | Programa | Variados | Fácil | 4 | C06 |
-| `camel_to_snake` | Programa | Variados | Médio | 7 | C06 |
-| `snake_to_camel` | Programa | Variados | Médio | 7 | C06 |
-| `epur_str` | Programa | Variados | Médio | 7 | C06 |
-| `expand_str` | Programa | Variados | Médio | 7 | C06 |
-| `last_word` | Programa | Variados | Médio | 7 | C06 |
-| `repeat_alpha` | Programa | Variados | Médio | 7 | C06 |
-| `biggest_pal` | Programa | Variados | Médio | 7 | C06 |
-| `count_alpha` | Programa | Variados | Médio | 7 | C06 |
-| `str_capitalizer` | Programa | Variados | Médio | 7 | C06 |
-| `rstr_capitalizer` | Programa | Variados | Médio | 8 | C06 |
-| `rev_wstr` | Programa | Variados | Médio | 8 | C06 |
-| `rostring` | Programa | Variados | Médio | 8 | C06 |
-| `ord_alphlong` | Programa | Variados | Avançado | 9 | C06 |
-| `hidenp` | Programa | Variados | Médio | 8 | C06 |
-| `wdmatch` | Programa | Variados | Médio | 8 | C06 |
-| `inter` | Programa | Variados | Médio | 8 | C06 |
-| `union` | Programa | Variados | Médio | 8 | C06 |
-| `brackets` | Programa | Variados | Avançado | 9 | C06 |
-| `paramsum` | Programa | Variados | Médio | 8 | C06 |
-| `fizzbuzz` | Programa | Variados | Fácil | 4 | C00 |
-| `ft_strrev` | Função | Variados | Médio | 8 | C02 |
-| `ft_strcspn` | Função | Variados | Médio | 8 | C03 |
-| `ft_strspn` | Função | Variados | Médio | 8 | C03 |
-| `ft_strpbrk` | Função | Variados | Médio | 8 | C03 |
-| `add_prime_sum` | Função | Variados | Médio | 8 | C05 |
-| `lcm` | Função | Variados | Médio | 8 | C05 |
-| `pgcd` | Função | Variados | Médio | 8 | C05 |
-| `is_power_of_2` | Função | Variados | Médio | 8 | C05 |
-| `fprime` | Programa | Variados | Avançado | 9 | C06 |
-| `do_op` | Programa | Variados | Médio | 8 | C06 |
-| `tab_mult` | Programa | Variados | Médio | 8 | C06 |
-| `max` | Função | Variados | Fácil | 4 | C01 |
-| `swap_bits` | Função | Variados | Médio | 8 | C04 |
-| `print_bits` | Função | Variados | Médio | 8 | C04 |
-| `print_hex` | Programa | Variados | Médio | 8 | C06 |
-| `ft_itoa` | Função | Variados | Médio | 8 | C07 |
-| `ft_itoa_base` | Função | Variados | Avançado | 9 | C07 |
-| `ft_rrange` | Função | Variados | Médio | 8 | C07 |
-| `moment` | Função | Variados | Médio | 8 | C07 |
-| `flood_fill` | Função | Variados | Avançado | 9 | C08 |
-| `count_island` | Programa | Variados | Avançado | 9 | C10 |
-| `brainfuck` | Programa | Variados | Avançado | 9 | C08 |
-| `infin_add` | Programa | Variados | Avançado | 9 | C07 |
-| `infin_mult` | Programa | Variados | Avançado | 9 | C07 |
-| `rpn_calc` | Programa | Variados | Avançado | 9 | C08 |
-| `str_maxlenoc` | Programa | Variados | Avançado | 9 | C07 |
-| `aff_z` | Programa | Variados | Fácil | 4 | C06 |
-| `search_and_replace` | Programa | Variados | Fácil | 4 | C06 |
+| `short_label` | Programa | Fora das listas | Médio | 6 | C06 |
+| `between_uppercase` | Programa | Fora das listas | Médio | 6 | C06 |
+| `largest_block` | Função | Fora das listas | Médio | 6 | C02 |
+| `common_bits` | Função | Fora das listas | Médio | 6 | C04 |
+| `wave_line` | Programa | Fora das listas | Fácil | 2 | C00 |
+| `two_borders` | Programa | Fora das listas | Fácil | 2 | C06 |
+| `read_even_positions` | Programa | Fora das listas | Médio | 6 | C06 |
+| `split_commas` | Programa | Fora das listas | Médio | 6 | C06 |
+| `sign_ranges` | Programa | Fora das listas | Médio | 6 | C06 |
+| `interleave_strings` | Programa | Fora das listas | Médio | 6 | C06 |
+| `count_matching_signs` | Programa | Fora das listas | Médio | 6 | C06 |
+| `repeat_marks` | Programa | Fora das listas | Médio | 6 | C06 |
+| `swap_extremes` | Função | Fora das listas | Fácil | 2 | C02 |
+| `count_words` | Função | Fora das listas | Médio | 6 | C02 |
+| `count_case_switches` | Função | Fora das listas | Médio | 7 | C02 |
+| `index_after` | Função | Fora das listas | Médio | 7 | C02 |
+| `compress_neighbors` | Função | Fora das listas | Médio | 7 | C02 |
+| `swap_equal_nibbles` | Função | Fora das listas | Médio | 7 | C04 |
+| `balance_parentheses` | Função | Fora das listas | Médio | 7 | C02 |
+| `reduce_fraction` | Função | Fora das listas | Médio | 7 | C01 |
+| `second_distinct` | Função | Fora das listas | Médio | 7 | C01 |
+| `max_window_sum` | Função | Fora das listas | Avançado | 9 | C01 |
+| `shift_array_left` | Função | Fora das listas | Médio | 7 | C01 |
+| `copy_without_digits` | Função | Fora das listas | Médio | 7 | C07 |
+| `three_line_bars` | Programa | Fora das listas | Fácil | 2 | C00 |
+| `draw_stairs` | Função | Fora das listas | Fácil | 2 | Catálogo completo |
+| `clamp_value` | Função | Fora das listas | Fácil | 3 | C01 |
+| `rotate_three` | Função | Fora das listas | Fácil | 3 | C01 |
+| `strip_hyphens` | Função | Fora das listas | Fácil | 3 | C02 |
+| `mask_digits` | Função | Fora das listas | Fácil | 3 | C02 |
+| `common_prefix` | Função | Fora das listas | Médio | 7 | C03 |
+| `last_digit` | Função | Fora das listas | Fácil | 3 | C02 |
+| `sum_digits` | Função | Fora das listas | Fácil | 3 | C04 |
+| `sum_up_to_limit` | Função | Fora das listas | Médio | 7 | C04 |
+| `stair_paths` | Função | Fora das listas | Avançado | 9 | C05 |
+| `arg_initials` | Programa | Fora das listas | Médio | 7 | C06 |
+| `arg_separators` | Programa | Fora das listas | Médio | 7 | C06 |
+| `point_quadrant` | Função | Fora das listas | Fácil | 3 | C08 |
+| `move_point` | Função | Fora das listas | Fácil | 3 | C08 |
+| `aff_a` | Programa | Fora das listas | Fácil | 3 | C06 |
+| `aff_last_param` | Programa | Fora das listas | Fácil | 3 | C06 |
+| `first_word` | Programa | Fora das listas | Fácil | 3 | C06 |
+| `ft_countdown` | Função | Fora das listas | Fácil | 3 | C00 |
+| `ft_strrepl` | Função | Fora das listas | Fácil | 3 | C02 |
+| `maff_alpha` | Função | Fora das listas | Fácil | 4 | C00 |
+| `rev_print` | Programa | Fora das listas | Fácil | 4 | C06 |
+| `reverse_bits` | Função | Fora das listas | Médio | 7 | C04 |
+| `ulstr` | Programa | Fora das listas | Fácil | 4 | C06 |
+| `hello` | Programa | Fora das listas | Fácil | 4 | C00 |
+| `only_z` | Programa | Fora das listas | Fácil | 4 | C00 |
+| `aff_first_param` | Programa | Fora das listas | Fácil | 4 | C06 |
+| `alpha_mirror` | Programa | Fora das listas | Fácil | 4 | C06 |
+| `rot13` | Programa | Fora das listas | Fácil | 4 | C06 |
+| `rotone` | Programa | Fora das listas | Fácil | 4 | C06 |
+| `camel_to_snake` | Programa | Fora das listas | Médio | 7 | C06 |
+| `snake_to_camel` | Programa | Fora das listas | Médio | 7 | C06 |
+| `epur_str` | Programa | Fora das listas | Médio | 7 | C06 |
+| `expand_str` | Programa | Fora das listas | Médio | 7 | C06 |
+| `last_word` | Programa | Fora das listas | Médio | 7 | C06 |
+| `repeat_alpha` | Programa | Fora das listas | Médio | 7 | C06 |
+| `biggest_pal` | Programa | Fora das listas | Médio | 7 | C06 |
+| `count_alpha` | Programa | Fora das listas | Médio | 7 | C06 |
+| `str_capitalizer` | Programa | Fora das listas | Médio | 7 | C06 |
+| `rstr_capitalizer` | Programa | Fora das listas | Médio | 8 | C06 |
+| `rev_wstr` | Programa | Fora das listas | Médio | 8 | C06 |
+| `rostring` | Programa | Fora das listas | Médio | 8 | C06 |
+| `ord_alphlong` | Programa | Fora das listas | Avançado | 9 | C06 |
+| `hidenp` | Programa | Fora das listas | Médio | 8 | C06 |
+| `wdmatch` | Programa | Fora das listas | Médio | 8 | C06 |
+| `inter` | Programa | Fora das listas | Médio | 8 | C06 |
+| `union` | Programa | Fora das listas | Médio | 8 | C06 |
+| `brackets` | Programa | Fora das listas | Avançado | 9 | C06 |
+| `paramsum` | Programa | Fora das listas | Médio | 8 | C06 |
+| `fizzbuzz` | Programa | Fora das listas | Fácil | 4 | C00 |
+| `ft_strrev` | Função | Fora das listas | Médio | 8 | C02 |
+| `ft_strcspn` | Função | Fora das listas | Médio | 8 | C03 |
+| `ft_strspn` | Função | Fora das listas | Médio | 8 | C03 |
+| `ft_strpbrk` | Função | Fora das listas | Médio | 8 | C03 |
+| `add_prime_sum` | Função | Fora das listas | Médio | 8 | C05 |
+| `lcm` | Função | Fora das listas | Médio | 8 | C05 |
+| `pgcd` | Função | Fora das listas | Médio | 8 | C05 |
+| `is_power_of_2` | Função | Fora das listas | Médio | 8 | C05 |
+| `fprime` | Programa | Fora das listas | Avançado | 9 | C06 |
+| `do_op` | Programa | Fora das listas | Médio | 8 | C06 |
+| `tab_mult` | Programa | Fora das listas | Médio | 8 | C06 |
+| `max` | Função | Fora das listas | Fácil | 4 | C01 |
+| `swap_bits` | Função | Fora das listas | Médio | 8 | C04 |
+| `print_bits` | Função | Fora das listas | Médio | 8 | C04 |
+| `print_hex` | Programa | Fora das listas | Médio | 8 | C06 |
+| `ft_itoa` | Função | Fora das listas | Médio | 8 | C07 |
+| `ft_itoa_base` | Função | Fora das listas | Avançado | 9 | C07 |
+| `ft_rrange` | Função | Fora das listas | Médio | 8 | C07 |
+| `moment` | Função | Fora das listas | Médio | 8 | C07 |
+| `flood_fill` | Função | Fora das listas | Avançado | 9 | C08 |
+| `count_island` | Programa | Fora das listas | Avançado | 9 | C10 |
+| `brainfuck` | Programa | Fora das listas | Avançado | 9 | C08 |
+| `infin_add` | Programa | Fora das listas | Avançado | 9 | C07 |
+| `infin_mult` | Programa | Fora das listas | Avançado | 9 | C07 |
+| `rpn_calc` | Programa | Fora das listas | Avançado | 9 | C08 |
+| `str_maxlenoc` | Programa | Fora das listas | Avançado | 9 | C07 |
+| `aff_z` | Programa | Fora das listas | Fácil | 4 | C06 |
+| `search_and_replace` | Programa | Fora das listas | Fácil | 4 | C06 |

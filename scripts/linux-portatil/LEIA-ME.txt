@@ -20,8 +20,9 @@ Se o simulador pedir para abrir a janela manualmente, abra um terminal
 e copie o comando completo exibido pelo simulador. Compile
 seu exercício com o comando do enunciado, faça o commit dos fontes e
 rode git push. O remoto de entrega da sessão fica na própria máquina.
-Volte ao primeiro terminal e digite grademe. Para ver o código da
-solução no próprio terminal, digite solucao.
+Volte ao primeiro terminal e digite grademe. No treino, digite dica
+para revelar uma pista por vez ou solucao para ver o código. No exame,
+dicas e soluções ficam disponíveis na revisão após o resultado final.
 
 O compilador do pacote gera executáveis C ligados estaticamente por
 padrão. Use git status e git ls-files para conferir os arquivos que

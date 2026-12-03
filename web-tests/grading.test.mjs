@@ -32,6 +32,7 @@ async function checkCases(exercise, sources) {
 test("the workspace catalog exports eligible exercises without legacy exam modes", () => {
   assert.equal(introductory.length, 3);
   assert.equal(catalog.modules.length, 15);
+  assert.deepEqual(catalog.modules[0].name, { pt: "Fora das listas", en: "Outside the lists" });
   assert.equal(Object.keys(catalog.referenceCoverage).length, 123);
   assert.equal(new Set(Object.values(catalog.referenceCoverage)).size, 123);
   assert.equal(catalog.referenceCoverage.fizzbuzz, "fizzbuzz");
@@ -45,15 +46,23 @@ test("the workspace catalog exports eligible exercises without legacy exam modes
   for (const item of Object.values(exercises)) {
     assert.ok(item.subject.pt.includes(item.name));
     assert.ok(item.subject.en.includes(item.name));
+    assert.match(item.subject.pt, /Exemplos:/);
+    assert.match(item.practiceSubject.en, /Examples:/);
+    assert.equal(item.hints.pt.length, 2);
+    assert.equal(item.hints.en.length, 2);
     assert.ok(item.cases.length);
   }
+  assert.match(exercises.fizzbuzz.subject.pt, /fizzbuzz\$\n\[continua\]/);
+  assert.match(exercises.ft_strlen.practiceSubject.pt, /Funções externas permitidas: nenhuma/);
+  assert.match(exercises.count_stdin_lines.subject.pt, /Entrada padrão \(stdin\)/);
 });
 
 test("each scope draws seven eligible list exercises and three extra challenges", () => {
   const rank = { easy: 0, medium: 1, hard: 2 };
-  assert.deepEqual(catalog.exam.scopes.map(({ id }) => id), [...catalog.modules.slice(0, 14).map(({ id }) => id), "all"]);
+  const lists = catalog.modules.filter(({ id }) => id !== "VARIADOS");
+  assert.deepEqual(catalog.exam.scopes.map(({ id }) => id), [...lists.map(({ id }) => id), "all"]);
   for (const [index, scope] of catalog.exam.scopes.entries()) {
-    const base = catalog.modules.slice(0, Math.min(index + 1, 14)).flatMap(({ group }) => group);
+    const base = lists.slice(0, index + 1).flatMap(({ group }) => group);
     assert.deepEqual(scope.lists, base);
     assert.ok(scope.extras.every((name) => !base.includes(name) && exercises[name]?.solution));
     for (let run = 0; run < 8; run++) {
@@ -89,6 +98,10 @@ test("an active exam keeps its deadline during reload and finished exams are exc
   assert.equal(examFinished(restored, restored.deadline), "expired");
   assert.deepEqual(sessionToSave(session, exam.deadline), { ...session, mode: "practice", exam: null });
   assert.equal(approveExamExercise(restored, restored.queue[1], restored.deadline), false);
+  const ended = { ...restored, endedAt: 2500 };
+  assert.equal(examFinished(ended, 2600), "ended");
+  assert.equal(approveExamExercise(ended, ended.queue[1], 2600), false);
+  assert.equal(sessionToSave({ ...session, exam: ended }, 2600).exam, null);
   for (const name of restored.queue.slice(1)) assert.ok(approveExamExercise(restored, name, 3500));
   assert.equal(restored.completedAt, 3500);
   assert.equal(examFinished(restored, restored.deadline), "complete");
@@ -231,10 +244,15 @@ test("grading identifies missing files, source coordinates and forbidden functio
   assert.deepEqual(fizzbuzz, { kind: "forbidden", forbidden: ["printf"] });
 });
 
-test("the trace identifies a missing newline in either language", () => {
+test("the trace identifies a missing final newline only with guidance", () => {
   const result = { kind: "run", index: 0, exit: 0, stdout: encoder.encode("~.~.~"), stderr: new Uint8Array() };
-  for (const [lang, expected] of [["pt", /quebra de linha esperada/], ["en", /expected newline/]]) {
-    const report = describe(result, exercise, (key, args) => translate(lang, key, args), lang);
-    assert.match(report.message, expected);
+  for (const [lang, expected, diff] of [["pt", /quebra de linha final/, /Primeira diferença/], ["en", /final newline/, /First difference/]]) {
+    const t = (key, args) => translate(lang, key, args);
+    assert.match(describe(result, exercise, t, lang).message, expected);
+    const exam = describe(result, exercise, t, lang, { guidance: false });
+    assert.doesNotMatch(exam.message, expected);
+    assert.match(exam.message, diff);
+    const twoLines = { ...exercise, cases: [{ ...exercise.cases[0], out: "~.~.~\nnext\n" }] };
+    assert.doesNotMatch(describe(result, twoLines, t, lang).message, expected);
   }
 });

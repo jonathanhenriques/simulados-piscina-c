@@ -142,9 +142,9 @@ def comando_compilacao(exercicio):
     return comando_compilacao_exercicio(exercicio)
 
 
-def enunciado(exercicio, idioma, *, no_terminal=False, com_pasta=True):
+def enunciado(exercicio, idioma, *, no_terminal=False, com_pasta=True, treino=False):
     if no_terminal:
-        return formatar_subject(exercicio, idioma, no_terminal=True)
+        return formatar_subject(exercicio, idioma, no_terminal=True, treino=treino)
     pt = idioma == "pt"
     regras = exercicio.pt if pt else exercicio.en
     arquivos = (
@@ -228,13 +228,13 @@ def caminho_enunciado(pasta, exercicio):
     return pasta / "subjects" / exercicio.nome / f"subject.{exercicio.nome}.txt"
 
 
-def preparar(pasta, exercicio, *, com_solucoes=False):
+def preparar(pasta, exercicio, *, com_solucoes=False, treino=False):
     caminho = caminho_enunciado(pasta, exercicio)
     subjects = caminho.parent
     subjects.mkdir(parents=True, exist_ok=True)
     entrega = pasta / "rendu" / exercicio.nome
     if not caminho.exists():
-        caminho.write_text(enunciado(exercicio, "pt", no_terminal=True), encoding="utf-8")
+        caminho.write_text(enunciado(exercicio, "pt", no_terminal=True, treino=treino), encoding="utf-8")
     if exercicio.anexo:
         nome, conteudo = exercicio.anexo
         caminho = subjects / nome
@@ -245,12 +245,12 @@ def preparar(pasta, exercicio, *, com_solucoes=False):
     return subjects, entrega
 
 
-def guardar_trace(pasta, exercicio, resultado, nivel, tentativa):
+def guardar_trace(pasta, exercicio, resultado, nivel, tentativa, *, com_dicas=True):
     for numero in count(tentativa):
         destino = pasta / "traces" / f"{nivel}-{numero}_{exercicio.nome}.trace"
         try:
             with destino.open("x", encoding="utf-8") as arquivo:
-                arquivo.write(resultado.texto())
+                arquivo.write(resultado.texto(com_dicas=com_dicas))
             return destino
         except FileExistsError:
             continue
