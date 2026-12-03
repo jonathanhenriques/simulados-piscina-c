@@ -2,6 +2,7 @@
 from functools import partial
 
 from .banco import ITEM, funcao, programa
+from .novos_desafios import EXTRAS_NOVOS, NOVOS_POR_TEMA
 
 
 BANCO = {}
@@ -238,7 +239,7 @@ funcao("somar_arvore",
 
 
 # A ordem dos temas organiza os conteúdos deste projeto.
-TEMAS_AUTORAIS = (
+_TEMAS = (
     ("Primeiras saídas", "First outputs", (
         "beacon_line", "three_line_bars", "draw_meter", "draw_bridge",
         "mark_spacing", "draw_stairs", "lamp_cycle", "print_tally",
@@ -268,11 +269,21 @@ TEMAS_AUTORAIS = (
     )),
 )
 
-EXTRAS_POR_TEMA = {
+_EXTRAS = {
     "C00": ("wave_line", "print_double_band", "print_gate", "countdown_marks"),
     "C01": ("swap_extremes",),
     "C02": ("short_label", "between_uppercase", "two_borders", "repeat_marks", "count_matching_signs"),
     "C05": ("second_distinct",),
     "C06": ("balance_parentheses",),
     "C10": ("copy_without_digits",),
+}
+
+TEMAS_AUTORAIS = tuple(
+    (pt, en, (*nomes, *NOVOS_POR_TEMA[f"C{i:02d}"]))
+    for i, (pt, en, nomes) in enumerate(_TEMAS)
+)
+EXTRAS_POR_TEMA = {
+    codigo: (*_EXTRAS.get(codigo, ()), *EXTRAS_NOVOS[codigo])
+    for codigo in (f"C{i:02d}" for i in range(len(TEMAS_AUTORAIS)))
+    if codigo in _EXTRAS or codigo in EXTRAS_NOVOS
 }

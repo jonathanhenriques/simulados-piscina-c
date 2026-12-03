@@ -37,6 +37,26 @@ PISTAS = {
         ("Observe em que ponto uma palavra nova começa.", "Look at where a new word begins."),
         ("Guarde se a posição anterior fazia parte de uma palavra.", "Track whether the previous position belonged to a word."),
     ),
+    "spot_marker": (
+        ("Antes de ler o texto, confira quantos argumentos chegaram.", "Before reading the string, check how many arguments arrived."),
+        ("A busca pode parar quando achar @, chegar a : ou atingir o fim da string.", "The search can stop at @, at :, or at the end of the string."),
+    ),
+    "print_locker_labels": (
+        ("Desenhe os espaços esperados para zero, um e dois armários.", "Sketch the spaces for zero, one, and two lockers."),
+        ("Como n vai até 9, some o índice do armário a '0' para obter um caractere.", "Since n is at most 9, add the locker number to '0' to get a character."),
+    ),
+    "sequence_deltas": (
+        ("Ao atualizar v[1], quem ainda precisa do valor antigo dessa posição?", "When updating v[1], who still needs its original value?"),
+        ("Comece pela última posição para preservar o valor de cada vizinho à esquerda.", "Start at the last position to preserve the original value of each left neighbor."),
+    ),
+    "stream_crlf_to_lf": (
+        ("Você precisa ver o byte seguinte para decidir o que fazer com um CR.", "You need to see the next byte to decide what to do with a CR."),
+        ("Guarde se ficou um CR pendente e trate também o fim da entrada com um pendente.", "Track a pending CR, including when input ends before another byte arrives."),
+    ),
+    "tree_even_depth_sum": (
+        ("A raiz está na profundidade zero. Observe o que muda ao descer um nível.", "The root has depth zero. Notice what changes when you go down one level."),
+        ("Passe um indicador de paridade nas chamadas recursivas e inverta-o para cada filho.", "Pass a parity flag to recursive calls and flip it for each child."),
+    ),
 }
 
 

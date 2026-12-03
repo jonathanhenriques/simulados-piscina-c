@@ -16,6 +16,7 @@ from piscina.corretor import SEPARADOR_TEXTO, corrigir
 from piscina.entrega_git import corrigir_enviado, executar_git, iniciar_git
 from piscina.exercicios_linux import BANCO_LINUX, DIFICULDADES_LINUX, NIVEIS, ORDEM_PRATICA, TEMAS
 from piscina.idioma import idioma
+from piscina.novos_desafios import DESAFIOS_NOVOS, EXTRAS_NOVOS, NOVOS_POR_TEMA
 from piscina.sessao import caminho_enunciado, criar, preparar, sortear, sortear_prova
 from piscina.unificado import DIFICULDADES_UNIFICADAS
 from piscina.solucoes import arquivos_esperados, copiar_solucao, obter_solucao, tem_solucao
@@ -114,7 +115,11 @@ class SessaoTest(unittest.TestCase):
 
     def test_catalogo_e_sorteio(self):
         self.assertEqual(len(ORDEM_PRATICA), 15)
-        self.assertEqual(len(BANCO_LINUX), 63)
+        self.assertEqual(len(DESAFIOS_NOVOS), 70)
+        self.assertEqual(len(BANCO_LINUX), 133)
+        for i in range(14):
+            tema = f"C{i:02d}"
+            self.assertEqual(len(NOVOS_POR_TEMA[tema]) + len(EXTRAS_NOVOS[tema]), 5)
         self.assertEqual(PROVA_LOCAL[1], 300)
         self.assertEqual(set(NIVEIS), set(BANCO_LINUX))
         self.assertEqual(sum(len(grupo.split()) for grupo in GRUPOS_TERMINAL), len(BANCO_LINUX))
@@ -237,7 +242,9 @@ class SessaoTest(unittest.TestCase):
         primeira = sortear_prova("C00")
         segunda = sortear_prova("C00", primeira)
         self.assertEqual(len(set(segunda)), 10)
-        self.assertEqual(len(set(primeira) & set(segunda)), 8)
+        listas, extras = RECORTES_PROVA["C00"]
+        inevitaveis = max(0, 2 * 7 - len(listas)) + max(0, 2 * 3 - len(extras))
+        self.assertEqual(len(set(primeira) & set(segunda)), inevitaveis)
 
     def test_exame_fora_das_listas_usa_apenas_variados(self):
         output = self.terminal("1\n14\n\nfinish\ns\n")

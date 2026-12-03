@@ -33,7 +33,7 @@ test("the workspace catalog exports eligible exercises without legacy exam modes
   assert.equal(introductory.length, 3);
   assert.equal(catalog.modules.length, 15);
   assert.deepEqual(catalog.modules[0].name, { pt: "Fora dos temas", en: "Beyond the topics" });
-  assert.equal(Object.keys(exercises).length, 63);
+  assert.equal(Object.keys(exercises).length, 133);
   assert.equal("referenceCoverage" in catalog, false);
   for (const item of Object.values(exercises)) {
     assert.ok(item.subject.pt.includes(item.name));
@@ -47,6 +47,7 @@ test("the workspace catalog exports eligible exercises without legacy exam modes
   assert.match(exercises.draw_meter.subject.pt, /Valores de teste: "3"/);
   assert.match(exercises.common_prefix.practiceSubject.pt, /Funções externas permitidas: nenhuma/);
   assert.match(exercises.count_stdin_lines.subject.pt, /Entrada padrão \(stdin\)/);
+  assert.deepEqual(exercises.spot_marker.cases.slice(0, 2).map(({ out }) => out), ["sinal\n", "limpo\n"]);
 });
 
 test("each scope draws seven eligible list exercises and three extra challenges", () => {

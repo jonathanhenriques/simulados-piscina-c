@@ -7,6 +7,7 @@ import shlex
 from .banco import BANCO as PROPRIOS, Caso, FORMATOS_DE_TESTE
 from .corretor import SEPARADOR_TEXTO, esperado_visivel
 from .modulos import BANCO as ESTUDO, EXTRAS_POR_TEMA, TEMAS_AUTORAIS
+from .novos_desafios import DESAFIOS_NOVOS, DIFICULDADES_NOVAS
 from .primeiros_exercicios import BANCO_CABECALHOS
 
 
@@ -87,6 +88,8 @@ def substituir_nome(texto, antigo, novo):
 
 
 def dificuldade_de(nome):
+    if nome in DIFICULDADES_NOVAS:
+        return DIFICULDADES_NOVAS[nome]
     if nome in DIFICULDADE_FACIL:
         return "easy"
     if nome in DIFICULDADE_AVANCADA:
@@ -97,7 +100,7 @@ def dificuldade_de(nome):
 def _construir_catalogo():
     gabaritos = Path(__file__).with_name("gabaritos")
     exercicios, solucoes, formatos = {}, {}, {}
-    for nome, ex in {**PROPRIOS, **ESTUDO, **BANCO_CABECALHOS}.items():
+    for nome, ex in {**PROPRIOS, **ESTUDO, **BANCO_CABECALHOS, **DESAFIOS_NOVOS}.items():
         novo = NOMES_INGLES.get(nome, nome)
         if nome in FORMATOS_DE_TESTE:
             formatos[novo] = FORMATOS_DE_TESTE[nome]
