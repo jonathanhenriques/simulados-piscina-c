@@ -1,63 +1,69 @@
-# Controle dos exercícios
+# Exercícios do Mergulho C
 
-Lista gerada por `make catalogo` a partir do banco do simulador.
+O navegador e o Linux usam este catálogo.
 
-**53 exercícios distintos** · 28 nos módulos · 50 nos exames
-
-Os modos podem compartilhar exercícios. As colunas de módulo e prova mostram todas as ocorrências.
-
-| Exercício | Módulo ou prova | Tipo | Enunciado | Casos |
-| --- | --- | --- | --- | ---: |
-| `apagar_tracos` | C02 (módulo) · Exam 00 N9 · Exame final N7 | Função | PT / EN | 4 |
-| `balancear_parenteses` | Exam 01 N8 · Exame final N10 | Função | PT / EN | 5 |
-| `barras_em_tres_linhas` | C00 (módulo) · Exam 00 N3 · Exame final N1 | Programa | PT / EN | 1 |
-| `bits_em_comum` | Exam 01 N9 · Exam 02 N5 · Exame final N11 | Função | PT / EN | 4 |
-| `caminhos_degraus` | C05 (módulo) · Exame final N12 | Função | PT / EN | 4 |
-| `combinar_valores` | C11 (módulo) · Exame final N15 | Função | PT / EN | 5 |
-| `comprimir_vizinhos` | Exam 00 N10 · Exam 01 N7 · Exame final N10 | Função | PT / EN | 4 |
-| `contar_com_filtro` | C11 (módulo) · Exame final N15 | Função | PT / EN | 3 |
-| `contar_folhas` | C13 (módulo) · Exame final N17 | Função | PT / EN | 4 |
-| `contar_linhas_stdin` | C10 (módulo) · Exam 02 N8 | Programa | PT / EN | 5 |
-| `contar_palavras` | Exam 00 N8 · Exam 02 N3 · Exame final N8 | Função | PT / EN | 4 |
-| `contar_pares_lista` | C12 (módulo) | Função | PT / EN | 4 |
-| `contar_sinais_iguais` | Exam 01 N3 | Programa | PT / EN | 5 |
-| `contar_trocas_de_caixa` | Exam 00 N10 · Exam 01 N8 · Exame final N8 | Função | PT / EN | 4 |
-| `copiar_sem_algarismos` | Exam 02 N9 · Exame final N14 | Função | PT / EN | 4 |
-| `desenhar_degraus` | C00 (módulo) · Exam 00 N7 · Exam 02 N4 | Função | PT / EN | 3 |
-| `deslocar_tres` | C01 (módulo) · Exam 01 N4 · Exame final N6 | Função | PT / EN | 3 |
-| `digito_final` | C04 (módulo) · Exam 01 N6 | Função | PT / EN | 4 |
-| `duas_bordas` | Exam 00 N1 · Exam 01 N1 · Exame final N2 | Programa | PT / EN | 5 |
-| `duplicar_invertido` | C07 (módulo) · Exam 02 N9 · Exame final N14 | Função | PT / EN | 4 |
-| `entre_maiusculas` | Exam 00 N2 · Exame final N3 | Programa | PT / EN | 4 |
-| `etiqueta_curta` | Exam 00 N1 · Exam 02 N1 · Exame final N2 | Programa | PT / EN | 5 |
-| `faixa_par` | C07 (módulo) · Exam 02 N10 | Função | PT / EN | 4 |
-| `faixas_de_sinal` | Exam 00 N4 · Exam 01 N2 · Exame final N5 | Programa | PT / EN | 3 |
-| `indice_depois` | Exam 01 N5 | Função | PT / EN | 5 |
-| `iniciais_dos_argumentos` | C06 (módulo) · Exam 00 N5 · Exame final N4 | Programa | PT / EN | 4 |
-| `intercalar_textos` | Exam 01 N1 · Exam 02 N2 · Exame final N5 | Programa | PT / EN | 4 |
-| `juntar_limitado` | C03 (módulo) · Exam 01 N5 · Exame final N9 | Função | PT / EN | 4 |
-| `ler_posicoes_pares` | Exam 00 N2 · Exam 01 N2 · Exame final N3 | Programa | PT / EN | 5 |
-| `limitar_valor` | C01 (módulo) · Exam 00 N6 · Exame final N6 | Função | PT / EN | 4 |
-| `linha_de_onda` | Exam 00 N3 · Exam 02 N1 · Exame final N1 | Programa | PT / EN | 1 |
-| `lista_soma_ate` | Exame final N16 | Função | PT / EN | 4 |
-| `maior_bloco` | Exam 01 N7 · Exame final N12 | Função | PT / EN | 4 |
-| `maior_soma_janela` | Exam 02 N7 · Exame final N13 | Função | PT / EN | 5 |
-| `mascarar_digitos` | C02 (módulo) · Exam 00 N9 · Exame final N7 | Função | PT / EN | 4 |
-| `mover_ponto` | C08 (módulo) · Exam 02 N6 | Função | PT / EN | 3 |
-| `normalizar_tabs_stdin` | C10 (módulo) · Exam 02 N8 | Programa | PT / EN | 5 |
-| `painel_de_sinais` | C09 (módulo) | Programa | PT / EN | 3 |
-| `prefixo_comum` | C03 (módulo) · Exam 00 N8 · Exam 02 N3 · Exame final N9 | Função | PT / EN | 5 |
-| `quadrante_ponto` | C08 (módulo) · Exam 02 N6 | Função | PT / EN | 5 |
-| `recuar_vetor` | Exam 01 N10 · Exame final N13 | Função | PT / EN | 4 |
-| `reduzir_fracao` | Exam 01 N10 · Exam 02 N10 | Função | PT / EN | 5 |
-| `relatorio_de_pares` | C09 (módulo) | Programa | PT / EN | 3 |
-| `repetir_marcas` | Exam 00 N7 · Exam 01 N3 · Exam 02 N4 | Programa | PT / EN | 5 |
-| `segundo_distinto` | Exam 02 N7 | Função | PT / EN | 5 |
-| `separadores_de_argumentos` | C06 (módulo) · Exam 00 N5 · Exame final N4 | Programa | PT / EN | 4 |
-| `separar_por_virgulas` | Exam 00 N4 · Exam 02 N2 | Programa | PT / EN | 4 |
-| `somar_arvore` | C13 (módulo) · Exame final N17 | Função | PT / EN | 4 |
-| `somar_ate_limite` | C05 (módulo) · Exam 01 N9 | Função | PT / EN | 4 |
-| `somar_digitos` | C04 (módulo) · Exam 01 N6 | Função | PT / EN | 4 |
-| `troca_de_nibbles_iguais` | Exam 02 N5 · Exame final N11 | Função | PT / EN | 5 |
-| `trocar_extremos` | Exam 00 N6 · Exam 01 N4 | Função | PT / EN | 4 |
-| `ultima_ocorrencia_lista` | C12 (módulo) · Exame final N16 | Função | PT / EN | 4 |
+| Tema | Exercício | Tipo | Casos |
+| --- | --- | --- | ---: |
+| Primeiras saídas | `beacon_line` | Programa | 1 |
+| Primeiras saídas | `three_line_bars` | Programa | 1 |
+| Primeiras saídas | `draw_meter` | Função | 4 |
+| Primeiras saídas | `draw_bridge` | Função | 4 |
+| Primeiras saídas | `mark_spacing` | Função | 4 |
+| Primeiras saídas | `draw_stairs` | Função | 3 |
+| Primeiras saídas | `lamp_cycle` | Função | 4 |
+| Primeiras saídas | `print_tally` | Função | 4 |
+| Texto no próprio vetor | `strip_hyphens` | Função | 4 |
+| Texto no próprio vetor | `mask_digits` | Função | 4 |
+| Texto no próprio vetor | `largest_block` | Função | 4 |
+| Texto no próprio vetor | `count_words` | Função | 4 |
+| Texto no próprio vetor | `count_case_switches` | Função | 4 |
+| Texto no próprio vetor | `compress_neighbors` | Função | 4 |
+| Programas com argumentos | `arg_initials` | Programa | 4 |
+| Programas com argumentos | `arg_separators` | Programa | 4 |
+| Programas com argumentos | `read_even_positions` | Programa | 5 |
+| Programas com argumentos | `split_commas` | Programa | 4 |
+| Programas com argumentos | `sign_ranges` | Programa | 3 |
+| Programas com argumentos | `interleave_strings` | Programa | 4 |
+| Dígitos e frações | `last_digit` | Função | 4 |
+| Dígitos e frações | `sum_digits` | Função | 4 |
+| Dígitos e frações | `reduce_fraction` | Função | 5 |
+| Valores por endereço | `clamp_value` | Função | 4 |
+| Valores por endereço | `rotate_three` | Função | 3 |
+| Janelas e rotações | `shift_array_left` | Função | 4 |
+| Janelas e rotações | `max_window_sum` | Função | 5 |
+| Busca e junção de textos | `common_prefix` | Função | 5 |
+| Busca e junção de textos | `index_after` | Função | 5 |
+| Busca e junção de textos | `join_within_capacity` | Função | 4 |
+| Contagem e recursão | `sum_up_to_limit` | Função | 4 |
+| Contagem e recursão | `stair_paths` | Função | 4 |
+| Leitura de bits | `common_bits` | Função | 4 |
+| Leitura de bits | `swap_equal_nibbles` | Função | 5 |
+| Leitura de fluxos | `count_stdin_lines` | Programa | 5 |
+| Leitura de fluxos | `normalize_stdin_tabs` | Programa | 5 |
+| Criação de vetores | `reverse_copy` | Função | 4 |
+| Criação de vetores | `even_range` | Função | 4 |
+| Tipos e interfaces C | `point_quadrant` | Função | 5 |
+| Tipos e interfaces C | `move_point` | Função | 3 |
+| Tipos e interfaces C | `sensor_band.h` | Cabeçalho | 5 |
+| Tipos e interfaces C | `even_report` | Programa | 3 |
+| Tipos e interfaces C | `sign_panel` | Programa | 3 |
+| Callbacks | `count_with_filter` | Função | 3 |
+| Callbacks | `combine_values` | Função | 5 |
+| Nós e árvores | `list_count_even` | Função | 4 |
+| Nós e árvores | `list_last_occurrence` | Função | 4 |
+| Nós e árvores | `list_sum_until` | Função | 4 |
+| Nós e árvores | `count_leaves` | Função | 4 |
+| Nós e árvores | `sum_tree` | Função | 4 |
+| Fora dos temas | `wave_line` | Programa | 1 |
+| Fora dos temas | `print_double_band` | Função | 3 |
+| Fora dos temas | `print_gate` | Função | 3 |
+| Fora dos temas | `countdown_marks` | Função | 3 |
+| Fora dos temas | `swap_extremes` | Função | 4 |
+| Fora dos temas | `short_label` | Programa | 5 |
+| Fora dos temas | `between_uppercase` | Programa | 4 |
+| Fora dos temas | `two_borders` | Programa | 5 |
+| Fora dos temas | `repeat_marks` | Programa | 5 |
+| Fora dos temas | `count_matching_signs` | Programa | 5 |
+| Fora dos temas | `second_distinct` | Função | 5 |
+| Fora dos temas | `balance_parentheses` | Função | 5 |
+| Fora dos temas | `copy_without_digits` | Função | 4 |

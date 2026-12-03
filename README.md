@@ -1,10 +1,10 @@
 # Mergulho C
 
-Simulado de provas de C com correção comentada, disponível no terminal Linux e no navegador.
+Projeto independente de treino de C com desafios próprios, disponível no terminal Linux e no navegador.
 
 ## Navegador
 
-Acesse o [Mergulho C no GitHub Pages](https://jonathanhenriques.github.io/simulados-piscina-c/). A página abre direto no editor. **Treino** permite escolher o tema e o exercício e mostra o tempo decorrido, sem limite. Em **Simular exame**, escolha até qual lista vai o conteúdo ou use o catálogo completo. A prova tem cinco horas e sorteia 10 exercícios em dificuldade crescente, incluindo três desafios extras sobre o conteúdo escolhido.
+Acesse o [Mergulho C no GitHub Pages](https://jonathanhenriques.github.io/simulados-piscina-c/). A página abre direto no editor. **Treino** permite escolher o tema e o exercício e mostra o tempo decorrido, sem limite. Em **Simular exame**, escolha até qual tema vai o conteúdo ou use o catálogo completo. A prova tem cinco horas e sorteia 10 exercícios em dificuldade crescente, incluindo três desafios extras sobre o conteúdo escolhido.
 
 Nos dois modos, escreva ou cole código e consulte **Ver solução**. Use **Compilar** para verificar o arquivo C e **Validar** para rodar os testes. Após a aprovação, use **Próximo exercício** para avançar. O terminal mostra os diagnósticos do Clang com links para a linha e a coluna no editor. Em telas largas, arraste o divisor para ajustar a largura dos painéis.
 
@@ -14,11 +14,11 @@ A aba guarda os rascunhos enquanto estiver aberta e retoma a sessão se a págin
 
 Compartilhe a pasta `simulado-piscina-c`. Depois de extrair ou copiar a pasta, entre nela e rode `./exameshell`. Se o arquivo vier sem permissão de execução, use `sh ./exameshell`. O simulador roda direto da pasta e usa Python 3.10 ou mais recente, GCC, binutils e Git. [Instalação e primeiros passos](LEIA-ME.txt)
 
-No menu, escolha **1. Exame** e indique até qual lista vai o conteúdo, de `0` (C00) a `13` (C13). Digite `14` para uma prova só com exercícios do tema **Fora das listas** ou `todos` para usar o catálogo completo. São dez exercícios sorteados em dificuldade crescente, com pelo menos dois fáceis no começo. Para as listas e o catálogo completo, três exercícios são desafios extras dentro do conteúdo escolhido. A prova dura cinco horas e vale dez pontos por acerto. Em **2. Treino**, pratique sem limite de tempo. O treino tradicional sorteia cinco fáceis, quatro médios e um avançado. Em **Escolher temas**, um tema rende quatro exercícios. Com dois a cinco temas, são dois exercícios por tema.
+No menu, escolha **1. Exame** e indique até qual tema vai o conteúdo, de `0` a `13`. Digite `14` para uma prova só com exercícios do tema **Fora dos temas** ou `todos` para usar o catálogo completo. São dez exercícios sorteados em dificuldade crescente, com pelo menos dois fáceis no começo. Para os temas e o catálogo completo, três exercícios são desafios extras dentro do conteúdo escolhido. A prova dura cinco horas e vale dez pontos por acerto. Em **2. Treino**, pratique sem limite de tempo. O treino tradicional sorteia cinco fáceis, quatro médios e um avançado. Em **Escolher temas**, um tema rende quatro exercícios. Com dois a cinco temas, são dois exercícios por tema.
 
 As pastas `subjects/`, `rendu/` e `traces/` ficam juntas em `Documentos/Simulados/p01/`. Digite `subject`, `rendu` ou `trace` no prompt `exam>` para abrir uma nova janela de terminal na pasta correspondente.
 
-Use `./exameshell --exame` para escolher a lista ou indique-a na linha de comando, como em `./exameshell --exame C03`. O comando `./exameshell --treino` aceita um tema, lista ou exercício, como em `./exameshell --treino ponteiros` ou `./exameshell --treino C03`. No treino, use `dica` para revelar uma pista por vez e `solucao` para ver o código no terminal. No exame, esses comandos aparecem na revisão após o resultado final. A prova e o treino já criam um repositório em `rendu/`. Teste a compilação com o comando mostrado no terminal. O `grademe` corrige o último commit enviado com `git push` ao remoto local da sessão.
+Use `./exameshell --exame` para escolher o tema ou indique-o na linha de comando, como em `./exameshell --exame 3`. O comando `./exameshell --treino` aceita o número de um tema, um atalho ou o nome de um exercício, como em `./exameshell --treino ponteiros` ou `./exameshell --treino draw_meter`. No treino, use `dica` para revelar uma pista por vez e `solucao` para ver o código no terminal. No exame, esses comandos aparecem na revisão após o resultado final. A prova e o treino já criam um repositório em `rendu/`. Teste a compilação com o comando mostrado no terminal. O `grademe` corrige o último commit enviado com `git push` ao remoto local da sessão.
 
 Para chamar `exameshell` de qualquer pasta, crie um atalho em `~/.local/bin`. O terminal procura pelo comando nas pastas do `PATH`. Os passos estão no [guia de uso](docs/GUIA.md#no-linux).
 
@@ -32,7 +32,7 @@ Para montar o pacote, use um host x86-64 com Ubuntu 24.04 ou Linux Mint 22, as f
 python3 -B scripts/empacotar_linux.py /tmp/mergulho-c-linux-x86_64.tar.gz
 ```
 
-[Guia de uso](docs/GUIA.md) · [Exercícios do Linux](docs/EXERCICIOS-LINUX.md) · [Cobertura do catálogo do navegador](docs/COBERTURA-42-EXAM.md) · [Contribuir](docs/CONTRIBUINDO.md) · [Publicação](docs/PUBLICACAO.md)
+[Guia de uso](docs/GUIA.md) · [Exercícios do Linux](docs/EXERCICIOS-LINUX.md) · [Catálogo de desafios](EXERCICIOS.md) · [Contribuir](docs/CONTRIBUINDO.md) · [Publicação](docs/PUBLICACAO.md)
 
 Licença [Apache 2.0](LICENSE). Avisos de atribuição em [NOTICE](NOTICE).
 

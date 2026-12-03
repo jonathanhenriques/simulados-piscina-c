@@ -2,14 +2,14 @@
 
 ## No navegador
 
-1. Em **Treino**, escolha o tema e o exercício. O cronômetro mostra o tempo no exercício e recomeça ao trocar. Em **Simular exame**, escolha até qual lista quer praticar ou use o catálogo completo. São dez exercícios sorteados em dificuldade crescente, com três desafios fora das listas que usam o conteúdo escolhido. O prazo de cinco horas começa em **Começar prova** e continua correndo ao voltar ao treino ou recarregar a aba.
+1. Em **Treino**, escolha o tema e o exercício. O cronômetro mostra o tempo no exercício e recomeça ao trocar. Em **Simular exame**, escolha até qual tema quer praticar ou use o catálogo completo. São dez exercícios sorteados em dificuldade crescente, com três desafios extras que usam o conteúdo escolhido. O prazo de cinco horas começa em **Começar prova** e continua correndo ao voltar ao treino ou recarregar a aba.
 2. Complete o código inicial ou cole sua entrega do editor de sua preferência. O arquivo fica identificado acima do editor. Com os painéis lado a lado, use **Largura dos painéis**, arraste o divisor vertical ou pressione as setas com um desses controles em foco. Um clique duplo restaura a largura inicial.
 3. Clique em **Compilar** para conferir o código ou em **Validar** para rodar os testes. No primeiro uso, o navegador baixa cerca de 27 MB e avisa quando começa a compilar. Clique em `arquivo.c:linha:coluna` no terminal para ir até o ponto indicado. A aba **Trace** mostra os detalhes.
 4. No treino, abra **Ver dica** para revelar uma pista por vez ou **Ver solução** para consultar o código de referência. Clique em **Pular exercício** para avançar antes da aprovação. Depois de validar com sucesso, clique em **Próximo exercício**. A correção fecha ao aprovar os dez exercícios, chegar ao fim do prazo ou escolher **Encerrar exame**. O exame em andamento mantém os rascunhos na aba ao recarregar. Quando termina, a revisão libera as dicas e soluções até você sair do exame ou recarregar a página. O navegador descarta a sessão salva do exame assim que a revisão começa.
 
 ## No Linux
 
-1. Na raiz do projeto, rode `./exameshell`. Em **1. Exame**, escolha até qual lista quer praticar, de `0` (C00) a `13` (C13). Digite `14` para fazer uma prova só com exercícios fora das listas ou `todos` para usar o catálogo completo. São 10 exercícios em cinco horas. Para passar o recorte direto, use, por exemplo, `./exameshell --exame C03`. Em **2. Treino**, pratique sem limite de tempo. No **Treino tradicional**, são 10 exercícios. Em **Escolher temas**, informe um número para sortear quatro exercícios ou de dois a cinco números separados por vírgulas para sortear dois de cada tema.
+1. Na raiz do projeto, rode `./exameshell`. Em **1. Exame**, escolha até qual tema quer praticar, de `0` a `13`. Digite `14` para fazer uma prova só com exercícios fora dos temas ou `todos` para usar o catálogo completo. São 10 exercícios em cinco horas. Para passar o recorte direto, use, por exemplo, `./exameshell --exame 3`. Em **2. Treino**, pratique sem limite de tempo. No **Treino tradicional**, são 10 exercícios. Em **Escolher temas**, informe um número para sortear quatro exercícios ou de dois a cinco números separados por vírgulas para sortear dois de cada tema.
 2. Abra o arquivo `subject.<exercício>.txt` na pasta indicada pelo terminal. Ele informa o nome do exercício, os arquivos esperados, as funções permitidas e traz exemplos.
 3. Crie a subpasta de entrega em `rendu/` com o nome do exercício e salve nela o arquivo indicado. Use o comando com `cc -Wall -Wextra -Werror` mostrado no terminal e só envie a entrega se a compilação terminar sem erros. Para testar uma função sem `main`, use a opção `-c`. O corretor fornece a `main` de teste. Exercícios de programa pedem a `main` na entrega. Se o exercício trouxer um cabeçalho, copie o anexo de `subjects/` para compilar manualmente.
 4. Envie os arquivos pelo Git conforme a sequência abaixo. Volte ao simulador, digite `grademe` e confirme com `s`. A espera simulada é de cinco segundos. O terminal mostra **Sucesso** ou **Falha** e indica o caminho do trace. Após a aprovação, pressione Enter para avançar.
@@ -78,24 +78,6 @@ Para usar a localização em português, se disponível no sistema, rode `LANGUA
 
 ## Exercícios e soluções do Linux
 
-Veja os nomes, a dificuldade e os níveis de sorteio no [catálogo do Linux](EXERCICIOS-LINUX.md).
-
-- `ft_somente_digitos` e `ft_inverter_caixa` praticam argumentos de linha de comando e caracteres.
-- `ft_contar_vogais`, `ft_prefixo_ate_ponto`, `ft_ultimo_indice` e `ft_remover_espacos` praticam strings e ponteiros.
-- `ft_primeira_linha` e `ft_copiar_prefixo` praticam leitura da entrada padrão e alocação de memória, respectivamente.
-
-Os exercícios pedem tarefas como escrever caracteres, percorrer strings, manipular ponteiros e comparar ou copiar texto. A prova começa com pelo menos dois exercícios fáceis e avança em dificuldade. A opção `14` sorteia dez exercícios do tema **Fora das listas**. As demais sorteiam sete exercícios das listas e três desafios extras compatíveis com o conteúdo escolhido. O treino tradicional sorteia cinco fáceis, quatro médios e um avançado.
-
-A tabela mostra os exercícios inspirados diretamente nas listas C00 a C06, com os dois últimos itens de cada lista excluídos.
-
-| Lista | Itens dos PDFs usados | Exercícios |
-| --- | --- | ---: |
-| C00 | 00 a 06 | 7 |
-| C01 | 00 a 06 | 7 |
-| C02 | 00 a 10 | 11 |
-| C03 | 00 a 03 | 4 |
-| C04 | 00 a 03 | 4 |
-| C05 | 00 a 06 | 7 |
-| C06 | 00 a 01 | 2 |
+O [catálogo](EXERCICIOS-LINUX.md) apresenta a ordem dos temas do Mergulho C e a dificuldade de cada desafio. Os exames começam com pelo menos dois exercícios fáceis. Os recortes por tema sorteiam sete desafios dos temas escolhidos e três extras compatíveis. A opção `14` sorteia dez do grupo **Fora dos temas**. O treino tradicional sorteia cinco fáceis, quatro médios e um avançado.
 
 Cada exercício tem uma solução verificada. Use `solucao` no treino ou durante a revisão de um exame encerrado. Os arquivos ficam em `solucoes/`, fora de `rendu/`. Com `--solucoes`, o simulador copia o gabarito ao liberar cada exercício no treino, ou ao terminar o exame para os exercícios alcançados.

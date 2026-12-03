@@ -10,8 +10,7 @@ from unittest.mock import patch
 
 from piscina.__main__ import normalizar_recorte, sortear_temas
 from piscina.catalogo import (
-    BANCO, ESTUDO, EXAMES, GRUPOS_TERMINAL, MODULOS,
-    PERFIS, PROVA_LOCAL, PROVA_VARIADOS, RECORTES_PROVA, TREINO_LIVRE, grupos_do_perfil,
+    BANCO, GRUPOS_TERMINAL, PROVA_LOCAL, PROVA_VARIADOS, RECORTES_PROVA, TREINO_LIVRE, grupos_do_perfil,
 )
 from piscina.corretor import SEPARADOR_TEXTO, corrigir
 from piscina.entrega_git import corrigir_enviado, executar_git, iniciar_git
@@ -114,21 +113,9 @@ class SessaoTest(unittest.TestCase):
         ).stdout
 
     def test_catalogo_e_sorteio(self):
-        self.assertEqual(len(MODULOS), 14)
-        self.assertTrue(all(len(exercicios) >= 2 for _, exercicios in MODULOS.values()))
-        self.assertEqual({n for _, nomes in MODULOS.values() for n in nomes}, set(ESTUDO))
-        self.assertEqual(set(BANCO), set(ESTUDO) | set(EXAMES))
-        self.assertEqual({n for perfil in PERFIS for grupo in grupos_do_perfil(perfil) for n in grupo}, set(EXAMES))
+        self.assertEqual(len(ORDEM_PRATICA), 15)
+        self.assertEqual(len(BANCO_LINUX), 63)
         self.assertEqual(PROVA_LOCAL[1], 300)
-        for perfil in PERFIS:
-            pontos = perfil[2]
-            grupos = grupos_do_perfil(perfil)
-            niveis = len(grupos)
-            for _ in range(25):
-                ordem = sortear(perfil)
-                self.assertEqual(len(set(ordem)), niveis)
-                self.assertTrue(all(n in grupos[i] for i, n in enumerate(ordem)))
-            self.assertGreaterEqual(niveis * pontos, 100)
         self.assertEqual(set(NIVEIS), set(BANCO_LINUX))
         self.assertEqual(sum(len(grupo.split()) for grupo in GRUPOS_TERMINAL), len(BANCO_LINUX))
         for _ in range(25):
@@ -138,23 +125,18 @@ class SessaoTest(unittest.TestCase):
                 [DIFICULDADES_LINUX[nome] for nome in sorteados],
                 ["Fácil"] * 5 + ["Médio"] * 4 + ["Avançado"],
             )
-        self.assertEqual(ORDEM_PRATICA["C00"][:5], (
-            "ft_putchar", "ft_print_alphabet", "ft_print_reverse_alphabet",
-            "ft_print_numbers", "ft_is_negative",
-        ))
-        self.assertEqual(ORDEM_PRATICA["C08"][:6], (
-            "ft.h", "ft_boolean.h", "ft_abs.h", "ft_point.h",
-            "ft_strs_to_tab", "ft_show_tab",
-        ))
+        self.assertIn("draw_meter", ORDEM_PRATICA["C00"])
+        self.assertIn("sensor_band.h", ORDEM_PRATICA["C11"])
+        self.assertEqual({p.parent.name for p in Path("piscina/gabaritos").glob("*/*")}, set(BANCO_LINUX))
 
     def test_abre_exame_e_cria_pastas_diretamente_na_raiz(self):
         output = self.terminal("1\n15\n3\n\n")
         self.assertIn("Comandos da prova", output)
-        self.assertIn("Digite de 0 a 13 para escolher uma lista, 14 para Fora das listas ou todos.", output)
+        self.assertIn("Digite de 0 a 13 para escolher um tema, 14 para Fora dos temas ou todos.", output)
         for numero in range(14):
-            self.assertIn(f"{numero:2}. C{numero:02} ·", output)
-        self.assertIn("14. Fora das listas", output)
-        self.assertIn("Conteúdo da prova  Até C03", output)
+            self.assertIn(f"{numero:2}. {TEMAS[f'c{numero:02}'][0]}", output)
+        self.assertIn("14. Fora dos temas", output)
+        self.assertIn("Conteúdo da prova  Até Dígitos e frações", output)
         self.assertIn("Nível 0", output)
         self.assertNotIn("Escolha uma opção", output)
         self.assertIn("Exercícios concluídos  0/10", output)
@@ -170,8 +152,8 @@ class SessaoTest(unittest.TestCase):
         self.assertEqual(DIFICULDADES_UNIFICADAS[enunciado.parent.name], "easy")
         self.assertTrue(enunciado.is_file())
         self.assertEqual(enunciado.name, f"subject.{enunciado.parent.name}.txt")
-        self.assertNotIn("Expected files", output)
-        self.assertIn("Expected files   :", enunciado.read_text())
+        self.assertNotIn("Arquivos da entrega", output)
+        self.assertIn("Arquivos da entrega:", enunciado.read_text())
         self.assertIn(f"0: {enunciado.parent.name} por 10 pontos possíveis (Atual)", output)
         self.assertIn(
             "\n    Comandos\n    status: Progresso e tempo / grademe: Submeter exercício\n"
@@ -249,17 +231,17 @@ class SessaoTest(unittest.TestCase):
                     self.assertEqual(dificuldades[:2], [0, 0])
                     self.assertEqual(dificuldades, sorted(dificuldades))
         listas, extras = RECORTES_PROVA["C03"]
-        self.assertNotIn("ft_atoi", listas)
-        self.assertIn("common_prefix", extras)
-        self.assertNotIn("brainfuck", extras)
+        self.assertIn("sum_digits", listas)
+        self.assertIn("short_label", extras)
+        self.assertNotIn("copy_without_digits", extras)
         primeira = sortear_prova("C00")
         segunda = sortear_prova("C00", primeira)
         self.assertEqual(len(set(segunda)), 10)
-        self.assertEqual(len(set(primeira) & set(segunda)), 5)
+        self.assertEqual(len(set(primeira) & set(segunda)), 8)
 
     def test_exame_fora_das_listas_usa_apenas_variados(self):
         output = self.terminal("1\n14\n\nfinish\ns\n")
-        self.assertIn("Conteúdo da prova  Fora das listas", output)
+        self.assertIn("Conteúdo da prova  Fora dos temas", output)
         arquivo = self.pasta / ".ultimos-sorteios.json"
         fila = json.loads(arquivo.read_text())[PROVA_LOCAL[0]]
         listas, extras = RECORTES_PROVA["all"]
@@ -295,12 +277,12 @@ class SessaoTest(unittest.TestCase):
         preparar(pasta, programa)
         preparar(pasta, funcao)
         texto = caminho_enunciado(pasta, programa).read_text()
-        self.assertIn("Assignment name  : wave_line", texto)
-        self.assertIn("Expected files   : wave_line.c", texto)
-        self.assertIn("Allowed functions: write", texto)
+        self.assertIn("Exercício: wave_line", texto)
+        self.assertIn("Arquivos da entrega: wave_line.c", texto)
+        self.assertIn("Funções externas permitidas: write", texto)
         self.assertIn("Entrega de programa. Inclua main.", texto)
         self.assertNotIn("declarada da seguinte forma", texto)
-        self.assertIn("$> ./wave_line | cat -e\n~.~.~$", texto)
+        self.assertIn('$ ./wave_line\nSaída: "~.~.~\\n"', texto)
 
         texto = caminho_enunciado(pasta, funcao).read_text()
         self.assertIn(f"{funcao.prototipo};", texto)
@@ -347,9 +329,9 @@ class SessaoTest(unittest.TestCase):
         self.assertEqual(len(TEMAS), 15)
         output = self.terminal("2\n2\n\nfinish\ns\n", "--treino")
         self.assertIn("Como você quer treinar?", output)
-        self.assertLess(output.index("15. Fora das listas"), output.index("1. C00"))
+        self.assertLess(output.index("15. Fora dos temas"), output.index("1. Primeiras saídas"))
         self.assertIn("Exercícios resolvidos  0/4", output)
-        self.assertIn("Modo escolhido  Treino · C01 · Ponteiros e valores", output)
+        self.assertIn("Modo escolhido  Treino · Texto no próprio vetor", output)
         enunciado, = self.pasta.glob("t01/subjects/*/subject.*.txt")
         self.assertIn(enunciado.parent.name, TEMAS["c01"][1])
         saida_dif = self.terminal("3\n3\n\nfinish\ns\n", "--treino")
@@ -362,7 +344,7 @@ class SessaoTest(unittest.TestCase):
         self.assertIn("Escolha até 5 temas diferentes por sessão.", output)
         self.assertIn("Use apenas números da lista, separados por vírgulas.", output)
         self.assertIn("Exercícios resolvidos  0/6", output)
-        self.assertIn("Temas escolhidos  C00 · Saída e laços, C03 · Comparação e junção, C05 · Laços e recursão", output)
+        self.assertIn("Temas escolhidos  Primeiras saídas, Dígitos e frações, Janelas e rotações", output)
         temas = list(TEMAS.values())[:5]
         sorteados = sortear_temas(temas)
         self.assertEqual(len(set(sorteados)), 10)
@@ -398,7 +380,7 @@ class SessaoTest(unittest.TestCase):
                 self.assertIn("Exercícios resolvidos  0/1", depois)
 
     def test_dicas_progressivas_e_solucoes_depois_do_exame(self):
-        treino = self.terminal("\ndica\n\ndica\n\nfinish\ns\n", "--treino", "ft_strlen")
+        treino = self.terminal("\ndica\n\ndica\n\nfinish\ns\n", "--treino", "clamp_value")
         self.assertLess(treino.index("Dica 1 de 2"), treino.index("Dica 2 de 2"))
         subject, = (self.pasta / "t01" / "subjects").glob("*/subject.*.txt")
         self.assertIn("Funções externas permitidas: nenhuma", subject.read_text())

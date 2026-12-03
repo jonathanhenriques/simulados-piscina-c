@@ -32,17 +32,9 @@ async function checkCases(exercise, sources) {
 test("the workspace catalog exports eligible exercises without legacy exam modes", () => {
   assert.equal(introductory.length, 3);
   assert.equal(catalog.modules.length, 15);
-  assert.deepEqual(catalog.modules[0].name, { pt: "Fora das listas", en: "Outside the lists" });
-  assert.equal(Object.keys(catalog.referenceCoverage).length, 123);
-  assert.equal(new Set(Object.values(catalog.referenceCoverage)).size, 123);
-  assert.equal(catalog.referenceCoverage.fizzbuzz, "fizzbuzz");
-  assert.equal(catalog.referenceCoverage.rot13, "rot13");
-  assert.equal(catalog.referenceCoverage.ft_swap, "ft_swap");
-  assert.deepEqual(exercises.fizzbuzz.files, ["fizzbuzz.c"]);
-  const output = exercises.fizzbuzz.cases[0].out.trimEnd().split("\n");
-  assert.equal(output.length, 100);
-  assert.equal(output[14], "fizzbuzz");
-  assert.equal(exercises.rot13.cases[0].out, "Abc Xy-z!\n");
+  assert.deepEqual(catalog.modules[0].name, { pt: "Fora dos temas", en: "Beyond the topics" });
+  assert.equal(Object.keys(exercises).length, 63);
+  assert.equal("referenceCoverage" in catalog, false);
   for (const item of Object.values(exercises)) {
     assert.ok(item.subject.pt.includes(item.name));
     assert.ok(item.subject.en.includes(item.name));
@@ -52,8 +44,8 @@ test("the workspace catalog exports eligible exercises without legacy exam modes
     assert.equal(item.hints.en.length, 2);
     assert.ok(item.cases.length);
   }
-  assert.match(exercises.fizzbuzz.subject.pt, /fizzbuzz\$\n\[continua\]/);
-  assert.match(exercises.ft_strlen.practiceSubject.pt, /Funções externas permitidas: nenhuma/);
+  assert.match(exercises.draw_meter.subject.pt, /Valores de teste: "3"/);
+  assert.match(exercises.common_prefix.practiceSubject.pt, /Funções externas permitidas: nenhuma/);
   assert.match(exercises.count_stdin_lines.subject.pt, /Entrada padrão \(stdin\)/);
 });
 
@@ -76,9 +68,8 @@ test("each scope draws seven eligible list exercises and three extra challenges"
     }
   }
   const early = catalog.exam.scopes.find(({ id }) => id === "C03");
-  assert.ok(early.extras.includes("common_prefix"));
-  assert.ok(early.extras.includes("compress_neighbors"));
-  assert.ok(!early.extras.includes("brainfuck"));
+  assert.ok(early.extras.includes("short_label"));
+  assert.ok(early.extras.includes("repeat_marks"));
   assert.ok(!early.extras.includes("copy_without_digits"));
 });
 
@@ -118,12 +109,12 @@ test("next exercise follows the list and wraps to pending exam exercises", () =>
 
 test("renamed exercises preserve drafts under their current file and function names", () => {
   const before = {
-    eco_pulso: { "eco_pulso.c": "int main(void) { return 0; }" },
-    trocar_meios_bytes_e_inverter: { "trocar_meios_bytes_e_inverter.c": "int trocar_meios_bytes_e_inverter(int n);" },
+    linha_de_onda: { "linha_de_onda.c": "int main(void) { return 0; }" },
+    troca_de_nibbles_iguais: { "troca_de_nibbles_iguais.c": "int troca_de_nibbles_iguais(int n);" },
   };
   assert.deepEqual(migrateDrafts(before, catalog.renamedExercises), {
-    fizzbuzz: { "fizzbuzz.c": "int main(void) { return 0; }" },
-    swap_bits: { "swap_bits.c": "int swap_bits(int n);" },
+    wave_line: { "wave_line.c": "int main(void) { return 0; }" },
+    swap_equal_nibbles: { "swap_equal_nibbles.c": "int swap_equal_nibbles(int n);" },
   });
 });
 
@@ -197,7 +188,7 @@ test("quick practice prefills its function and compiles the named file with real
 });
 
 test("header-only exercises accept a header for compilation and grading", async () => {
-  const exercise = exercises["ft_abs.h"];
+  const exercise = exercises["sensor_band.h"];
   const file = exercise.files[0];
   assert.equal(submission(exercise, {}, limits.bytes).kind, "missing");
   const { sources } = submission(exercise, exercise.solution, limits.bytes);
@@ -208,9 +199,7 @@ test("header-only exercises accept a header for compilation and grading", async 
 
 test("each workspace reference solution passes the browser grader cases", async () => {
   const names = new Set([...introductory, ...catalog.modules.flatMap(({ group }) => group)]);
-  for (const referringExercise of Object.values(catalog.referenceCoverage)) {
-    assert.ok(names.has(referringExercise), referringExercise);
-  }
+  assert.deepEqual(names, new Set(Object.keys(exercises)));
   for (const name of names) {
     const exercise = exercises[name];
     const reference = exercise.solution;
@@ -238,10 +227,10 @@ test("grading identifies missing files, source coordinates and forbidden functio
     "wave_line.c": '#include <stdio.h>\nint main(void) { puts("~.~.~"); }',
   });
   assert.deepEqual(forbidden, { kind: "forbidden", forbidden: ["puts"] });
-  const fizzbuzz = await compileC(toolchain, exercises.fizzbuzz, {
-    "fizzbuzz.c": '#include <stdio.h>\nint main(void) { return printf("%d\\n", 1); }',
+  const beacon = await compileC(toolchain, exercises.beacon_line, {
+    "beacon_line.c": '#include <stdio.h>\nint main(void) { return printf("%d\\n", 1); }',
   });
-  assert.deepEqual(fizzbuzz, { kind: "forbidden", forbidden: ["printf"] });
+  assert.deepEqual(beacon, { kind: "forbidden", forbidden: ["printf"] });
 });
 
 test("the trace identifies a missing final newline only with guidance", () => {

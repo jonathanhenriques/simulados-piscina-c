@@ -96,7 +96,10 @@ export function createQuickPractice(catalog, { saved, save, escape, showDialog }
     save(snapshot);
   }
 
-  const scopeName = (id) => id && id !== "all" ? t("examUpTo", { id }) : t("examAll");
+  const scopeName = (id) => {
+    const topic = catalog.modules.find((module) => module.id === id);
+    return topic ? t("examUpTo", { topic: topic.name[language] }) : t("examAll");
+  };
 
   function advanceTarget(action) {
     const excluded = action === "next" && inExam() ? state.exam.approved : [];
@@ -204,7 +207,7 @@ export function createQuickPractice(catalog, { saved, save, escape, showDialog }
             <select id="quick-theme"${disabled}>
               <option value="">${t("quickAll")}</option>
               ${catalog.modules.filter(({ id }) => themes.get(id).length).map(({ id, name }) =>
-                `<option value="${escape(id)}"${id === state.theme ? " selected" : ""}>${escape(id === "VARIADOS" ? name[language] : `${id} · ${name[language]}`)}</option>`).join("")}
+                `<option value="${escape(id)}"${id === state.theme ? " selected" : ""}>${escape(name[language])}</option>`).join("")}
             </select>
           </label>
           <label class="quick-theme">${t("quickDifficulty")}

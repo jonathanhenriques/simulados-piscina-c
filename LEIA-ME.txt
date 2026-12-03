@@ -20,8 +20,8 @@ pasta e execute:
 
 Se vier sem permissão de execução, abra com sh ./exameshell.
 
-1. Exame. Escolha até qual lista quer praticar, de 0 (C00) a 13 (C13),
-   digite 14 para exercícios fora das listas ou todos para o catálogo
+1. Exame. Escolha até qual tema quer praticar, de 0 a 13,
+   digite 14 para exercícios fora dos temas ou todos para o catálogo
    completo. São dez exercícios em cinco horas, com nota.
 2. Treino. Pratique sem limite de tempo. No treino tradicional, são
    dez exercícios variados. Para treinar por tema, separe os números
@@ -29,8 +29,8 @@ Se vier sem permissão de execução, abra com sh ./exameshell.
    temas, são dois exercícios por tema.
 
 O exame começa com pelo menos dois exercícios fáceis. A opção 14
-sorteia apenas exercícios de Variados. As demais incluem três
-desafios extras compatíveis com a lista escolhida.
+sorteia apenas exercícios fora dos temas. As demais incluem três
+desafios extras compatíveis com o tema escolhido.
 O treino tradicional sorteia cinco fáceis, quatro médios e um avançado.
 
 3. Resolva e envie

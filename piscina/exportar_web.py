@@ -4,7 +4,6 @@ import sys
 
 from .catalogo import PROVA_EXTRAS, PROVA_LOCAL, PROVA_QUANTIDADE, RECORTES_PROVA
 from .corretor import LIMITE_BYTES, LIMITE_EXECUCAO, montar_driver
-from .desafios_web import COBERTURA
 from .dicas import dicas_para
 from .preferencias import GUIA
 from .unificado import (
@@ -71,7 +70,6 @@ def exportar():
         ],
         "introductory": [NOMES_INGLES.get(n, n) for n in GUIA],
         "renamedExercises": RENOMEADOS,
-        "referenceCoverage": {ref: NOMES_INGLES.get(atual, atual) for ref, atual in COBERTURA.items()},
         "limits": {"bytes": LIMITE_BYTES, "seconds": LIMITE_EXECUCAO},
     }
 

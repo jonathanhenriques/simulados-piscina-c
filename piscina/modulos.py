@@ -110,8 +110,8 @@ funcao("duplicar_invertido",
     ''',
     [(("rua",), "aur"), (("a b",), "b a"), (("x",), "x"), (("",), "")], permitidas=("malloc",))
 funcao("faixa_par",
-    "Aloque um vetor com os inteiros pares no intervalo fechado [a, b] em ordem crescente. Escreva a quantidade em tamanho. Se o intervalo estiver vazio, se não houver pares ou se a alocação falhar, escreva zero e devolva NULL. O teste mostra a quantidade seguida dos elementos.",
-    "Allocate an array containing the even integers in [a, b] in ascending order, and write the count to length. For an empty range, no even numbers, or allocation failure, write zero and return NULL. The grader prints the count then the elements.",
+    "Aloque um vetor com os inteiros pares no intervalo fechado [a, b] em ordem crescente. Escreva a quantidade em tamanho. Se o intervalo estiver vazio, se não houver pares ou se a alocação falhar, escreva zero e devolva NULL. Os extremos vão de -1000 a 1000. O teste mostra a quantidade seguida dos elementos.",
+    "Allocate an array containing the even integers in [a, b] in ascending order, and write the count to length. For an empty range, no even numbers, or allocation failure, write zero and return NULL. The endpoints are between -1000 and 1000. The grader prints the count then the elements.",
     "int *faixa_par(int a, int b, int *tamanho)",
     '''
     int n = -1;
@@ -237,19 +237,42 @@ funcao("somar_arvore",
     [(("0",), "0"), (("1",), "-2"), (("2",), "12"), (("3",), "15")], anexo=NO)
 
 
-MODULOS = {
-    "C00": ("Saída e laços", ("barras_em_tres_linhas", "desenhar_degraus")),
-    "C01": ("Ponteiros e valores", ("limitar_valor", "deslocar_tres")),
-    "C02": ("Edição de cadeias", ("apagar_tracos", "mascarar_digitos")),
-    "C03": ("Comparação e junção", ("prefixo_comum", "juntar_limitado")),
-    "C04": ("Cadeias e números", ("digito_final", "somar_digitos")),
-    "C05": ("Laços e recursão", ("somar_ate_limite", "caminhos_degraus")),
-    "C06": ("Argumentos da linha de comando", ("iniciais_dos_argumentos", "separadores_de_argumentos")),
-    "C07": ("Alocação de memória", ("duplicar_invertido", "faixa_par")),
-    "C08": ("Estruturas e cabeçalhos", ("quadrante_ponto", "mover_ponto")),
-    "C09": ("Compilação separada em C", ("relatorio_de_pares", "painel_de_sinais")),
-    "C10": ("Entrada e saída", ("contar_linhas_stdin", "normalizar_tabs_stdin")),
-    "C11": ("Ponteiros para funções", ("contar_com_filtro", "combinar_valores")),
-    "C12": ("Listas ligadas", ("contar_pares_lista", "ultima_ocorrencia_lista")),
-    "C13": ("Árvores binárias", ("contar_folhas", "somar_arvore")),
+# A ordem dos temas organiza os conteúdos deste projeto.
+TEMAS_AUTORAIS = (
+    ("Primeiras saídas", "First outputs", (
+        "beacon_line", "three_line_bars", "draw_meter", "draw_bridge",
+        "mark_spacing", "draw_stairs", "lamp_cycle", "print_tally",
+    )),
+    ("Texto no próprio vetor", "Editing text in place", (
+        "strip_hyphens", "mask_digits", "largest_block", "count_words",
+        "count_case_switches", "compress_neighbors",
+    )),
+    ("Programas com argumentos", "Programs with arguments", (
+        "arg_initials", "arg_separators", "read_even_positions", "split_commas",
+        "sign_ranges", "interleave_strings",
+    )),
+    ("Dígitos e frações", "Digits and fractions", ("last_digit", "sum_digits", "reduce_fraction")),
+    ("Valores por endereço", "Values through pointers", ("clamp_value", "rotate_three")),
+    ("Janelas e rotações", "Windows and rotations", ("shift_array_left", "max_window_sum")),
+    ("Busca e junção de textos", "Text search and joining", ("common_prefix", "index_after", "join_within_capacity")),
+    ("Contagem e recursão", "Counting and recursion", ("sum_up_to_limit", "stair_paths")),
+    ("Leitura de bits", "Reading bits", ("common_bits", "swap_equal_nibbles")),
+    ("Leitura de fluxos", "Reading streams", ("count_stdin_lines", "normalize_stdin_tabs")),
+    ("Criação de vetores", "Allocating arrays", ("reverse_copy", "even_range")),
+    ("Tipos e interfaces C", "C types and interfaces", (
+        "point_quadrant", "move_point", "sensor_band.h", "even_report", "sign_panel",
+    )),
+    ("Callbacks", "Callbacks", ("count_with_filter", "combine_values")),
+    ("Nós e árvores", "Nodes and trees", (
+        "list_count_even", "list_last_occurrence", "list_sum_until", "count_leaves", "sum_tree",
+    )),
+)
+
+EXTRAS_POR_TEMA = {
+    "C00": ("wave_line", "print_double_band", "print_gate", "countdown_marks"),
+    "C01": ("swap_extremes",),
+    "C02": ("short_label", "between_uppercase", "two_borders", "repeat_marks", "count_matching_signs"),
+    "C05": ("second_distinct",),
+    "C06": ("balance_parentheses",),
+    "C10": ("copy_without_digits",),
 }

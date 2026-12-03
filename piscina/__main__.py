@@ -366,7 +366,7 @@ def jogar(pasta, sessao, remoto, *, com_solucoes=False):
             tentativas = sum(t["nivel"] == sessao.resolvidos + 1 for t in sessao.tentativas)
             mostrar_status(pasta, sessao, exercicio, tentativas)
             while True:
-                comando = ler_entrada(colorir("exam> ", "amarelo"), sessao.prazo).lower()
+                comando = ler_entrada(colorir("mergulho> ", "amarelo"), sessao.prazo).lower()
                 if comando in {"dica", "solucao", "solução"} and not sessao.treino:
                     escrever("Dicas e soluções ficam disponíveis na revisão, após o exame.")
                     continue
@@ -492,7 +492,7 @@ def normalizar_recorte(valor):
     codigo = valor.strip().upper()
     if codigo in {"TODOS", "ALL"}:
         return "all"
-    if codigo in {"14", "VARIADOS", "FORA DAS LISTAS"}:
+    if codigo in {"14", "VARIADOS", "FORA DAS LISTAS", "FORA DOS TEMAS"}:
         return PROVA_VARIADOS
     if codigo.isdecimal():
         codigo = f"C{codigo.zfill(2)}"
@@ -501,22 +501,22 @@ def normalizar_recorte(valor):
 
 def rotulo_recorte(codigo):
     if codigo == PROVA_VARIADOS:
-        return "Fora das listas"
-    return "Catálogo completo" if codigo == "all" else f"Até {codigo}"
+        return "Fora dos temas"
+    return "Catálogo completo" if codigo == "all" else f"Até {TEMAS[codigo.lower()][0]}"
 
 
 def escolher_recorte():
-    escrever("\nAté qual lista você quer praticar?\n")
+    escrever("\nAté qual tema você quer praticar?\n")
     for codigo, titulo, _, _ in MODULOS_UNIFICADOS:
         if codigo in RECORTES_PROVA:
-            escrever(f"  {int(codigo[1:]):2}. {codigo} · {titulo}")
-    escrever("  14. Fora das listas")
+            escrever(f"  {int(codigo[1:]):2}. {titulo}")
+    escrever("  14. Fora dos temas")
     escrever("  todos · Catálogo completo\n")
     while True:
         recorte = normalizar_recorte(ler_entrada(colorir("Conteúdo da prova >>> ", "amarelo")))
         if recorte:
             return recorte
-        escrever("Digite de 0 a 13 para escolher uma lista, 14 para Fora das listas ou todos.")
+        escrever("Digite de 0 a 13 para escolher um tema, 14 para Fora dos temas ou todos.")
 
 
 def sortear_temas(temas, dificuldade=None):
@@ -575,6 +575,8 @@ def _resolver_tema(valor):
     if not valor:
         return None
     baixo = valor.lower()
+    if baixo.isdecimal():
+        baixo = f"c{int(baixo):02d}"
     if baixo in ALIASES_TEMAS:
         baixo = ALIASES_TEMAS[baixo]
     if baixo in TEMAS:
@@ -625,24 +627,24 @@ def main():
     parser.add_argument("--workspace", type=Path, metavar="PASTA", help="pasta para as provas (padrão: Documentos/Simulados)")
     modo = parser.add_mutually_exclusive_group()
     modo.add_argument("--treino", nargs="?", const="", metavar="EXERCÍCIO")
-    modo.add_argument("--exame", nargs="?", const="", metavar="LISTA")
+    modo.add_argument("--exame", nargs="?", const="", metavar="TEMA")
     parser.add_argument("--dificuldade", metavar="NÍVEL", help="filtra o treino por facil, medio ou avancado")
     parser.add_argument("--solucoes", action="store_true")
     parser.add_argument("--git", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
     if args.help:
-        print("Uso: exameshell [--exame [LISTA] | --treino [MÓDULO OU EXERCÍCIO]] [--dificuldade facil|medio|avancado] [--solucoes] [--workspace PASTA]")
+        print("Uso: exameshell [--exame [TEMA] | --treino [TEMA OU EXERCÍCIO]] [--dificuldade facil|medio|avancado] [--solucoes] [--workspace PASTA]")
         print("Sem opções, escolha 1 para Exame ou 2 para Treino. Use os argumentos para abrir diretamente.")
-        print("Use --exame 3 ou --exame C03 para praticar até C03.")
-        print("Use --exame 14 para exercícios fora das listas ou --exame todos para o catálogo completo.")
-        print("Use --treino [C00..C13, fora-das-listas ou EXERCÍCIO] e opcionalmente --dificuldade.")
+        print("Use --exame 3 para praticar até o tema Dígitos e frações.")
+        print("Use --exame 14 para exercícios fora dos temas ou --exame todos para o catálogo completo.")
+        print("Use --treino [0..13, fora-dos-temas ou EXERCÍCIO] e opcionalmente --dificuldade.")
         print("Use --solucoes para salvar soluções no treino ou depois do exame. As pastas ficam em Documentos/Simulados.")
         return
     if not sys.platform.startswith("linux"):
         parser.exit(1, "Esta versão do simulador requer Linux.\n")
     recorte = normalizar_recorte(args.exame) if args.exame else None
     if args.exame and recorte is None:
-        parser.error("Conteúdo da prova inválido. Use 0 a 13, 14 (Fora das listas), C00 a C13 ou todos.")
+        parser.error("Conteúdo da prova inválido. Use 0 a 13, 14 (Fora dos temas) ou todos.")
     dificuldade_cli = None
     if args.dificuldade:
         dificuldade_cli = MAPA_DIFICULDADE_CLI.get(args.dificuldade.strip().lower())

@@ -1,7 +1,6 @@
-Simulado da Piscina em C
+Mergulho C
 
-O catálogo público contém exercícios, enunciados, anexos e casos de teste
-desenvolvidos para este simulador a partir de conceitos de programação em C.
-A organização, a interface e o corretor da edição Linux são do projeto.
-
-A distribuição usa a licença Apache 2.0. Consulte LICENSE.
+Projeto independente de treino de programação em C.
+Os desafios desta edição, seus exemplos e testes integram o catálogo do projeto.
+Os avisos das dependências acompanham cada distribuição.
+O código do projeto é distribuído sob a licença Apache 2.0. Consulte LICENSE.
