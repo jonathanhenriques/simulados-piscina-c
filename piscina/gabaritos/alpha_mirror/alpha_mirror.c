@@ -2,20 +2,19 @@
 
 int	main(int argc, char **argv)
 {
-	char	*s;
-	char	c;
+	const char	*texto;
+	char		letra;
 
 	if (argc == 2)
 	{
-		s = argv[1];
-		while (*s)
+		texto = argv[1];
+		while (*texto)
 		{
-			if (((*s) >= 'a') && ((*s) <= 'z'))
-				c = 'z' - ((*s) - 'a');
-			else
-				c = *s;
-			write(1, &c, 1);
-			++s;
+			letra = *texto;
+			if (letra >= 'a' && letra <= 'z')
+				letra = 'z' - (letra - 'a');
+			write(1, &letra, 1);
+			texto++;
 		}
 	}
 	write(1, "\n", 1);

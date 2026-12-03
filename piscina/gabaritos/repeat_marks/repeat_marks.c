@@ -2,25 +2,25 @@
 
 int	main(int argc, char **argv)
 {
-	const char	*p;
-	int			i;
+	const char	*digito;
+	int			quantidade;
 
 	if (argc != 2)
 	{
 		write(1, "\n", 1);
 		return (0);
 	}
-	p = argv[1];
-	while (*p)
+	digito = argv[1];
+	while (*digito)
 	{
-		i = 0;
-		while (i < ((*p) - '0'))
+		quantidade = *digito - '0';
+		while (quantidade > 0)
 		{
 			write(1, "*", 1);
-			i++;
+			quantidade--;
 		}
 		write(1, "\n", 1);
-		p++;
+		digito++;
 	}
 	return (0);
 }

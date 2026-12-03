@@ -1,19 +1,14 @@
 int	ft_strncmp(const char *a, const char *b, unsigned int n)
 {
-	unsigned int	i;
-
-	i = 0;
-	while (i < n)
+	while (n > 0 && *a && *a == *b)
 	{
-		if (a[i] != b[i])
-		{
-			if (((unsigned char)a[i]) < ((unsigned char)b[i]))
-				return (-1);
-			return (1);
-		}
-		if (!a[i])
-			break ;
-		++i;
+		a++;
+		b++;
+		n--;
 	}
-	return (0);
+	if (n == 0 || *a == *b)
+		return (0);
+	if ((unsigned char)*a < (unsigned char)*b)
+		return (-1);
+	return (1);
 }

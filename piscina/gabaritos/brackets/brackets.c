@@ -1,42 +1,44 @@
 #include <unistd.h>
 
-int	main(int argc, char **argv)
+static int	encaixa(const char *texto)
 {
-	int		i;
 	char	pilha[200];
 	int		topo;
-	int		correto;
-	char	*s;
-	char	abrir;
+
+	topo = 0;
+	while (*texto)
+	{
+		if (*texto == '(')
+			pilha[topo++] = ')';
+		else if (*texto == '[')
+			pilha[topo++] = ']';
+		else if (*texto == '<')
+			pilha[topo++] = '>';
+		else if (*texto == ')' || *texto == ']' || *texto == '>')
+		{
+			if (topo == 0)
+				return (0);
+			topo--;
+			if (pilha[topo] != *texto)
+				return (0);
+		}
+		texto++;
+	}
+	return (topo == 0);
+}
+
+int	main(int argc, char **argv)
+{
+	int	i;
 
 	i = 1;
 	while (i < argc)
 	{
-		topo = 0;
-		correto = 1;
-		s = argv[i];
-		while ((*s) && correto)
-		{
-			if ((((*s) == '(') || ((*s) == '[')) || ((*s) == '<'))
-				pilha[topo++] = *s;
-			else if ((((*s) == ')') || ((*s) == ']')) || ((*s) == '>'))
-			{
-				if ((*s) == ')')
-					abrir = '(';
-				else if ((*s) == ']')
-					abrir = '[';
-				else
-					abrir = '<';
-				if ((!topo) || (pilha[--topo] != abrir))
-					correto = 0;
-			}
-			++s;
-		}
-		if (correto && (!topo))
+		if (encaixa(argv[i]))
 			write(1, "ok\n", 3);
 		else
 			write(1, "erro\n", 5);
-		++i;
+		i++;
 	}
 	return (0);
 }

@@ -1,23 +1,13 @@
 #include <unistd.h>
 
-static size_t	comprimento(const char *s)
-{
-	size_t	n;
-
-	n = 0;
-	while (s[n])
-		n++;
-	return (n);
-}
-
 static int	comparar(const char *a, const char *b)
 {
-	while ((*a) && ((*a) == (*b)))
+	while (*a && *a == *b)
 	{
 		a++;
 		b++;
 	}
-	return (((unsigned char)(*a)) - ((unsigned char)(*b)));
+	return ((unsigned char)*a - (unsigned char)*b);
 }
 
 static void	ordenar(int argc, char **argv)
@@ -31,7 +21,7 @@ static void	ordenar(int argc, char **argv)
 	{
 		item = argv[i];
 		j = i;
-		while ((j > 1) && (comparar(argv[j - 1], item) < 0))
+		while (j > 1 && comparar(argv[j - 1], item) < 0)
 		{
 			argv[j] = argv[j - 1];
 			j--;
@@ -43,14 +33,17 @@ static void	ordenar(int argc, char **argv)
 
 int	main(int argc, char **argv)
 {
-	int	i;
+	int			i;
+	const char	*texto;
 
 	ordenar(argc, argv);
 	i = 1;
 	while (i < argc)
 	{
+		texto = argv[i];
 		write(1, "#", 1);
-		write(1, argv[i], comprimento(argv[i]));
+		while (*texto)
+			write(1, texto++, 1);
 		write(1, "\n", 1);
 		i++;
 	}

@@ -2,28 +2,25 @@
 
 void	ft_putnbr(int valor)
 {
-	unsigned int	n;
-	char			buf[16];
-	int				i;
-	char			c;
+	long long	numero;
+	long long	divisor;
+	char		digito;
 
-	if (valor < 0)
-		n = 0u - ((unsigned int)valor);
-	else
-		n = (unsigned int)valor;
-	i = 0;
-	while (1)
+	numero = valor;
+	if (numero < 0)
 	{
-		buf[i++] = '0' + (n % 10);
-		n /= 10;
-		if (!n)
-			break ;
+		write(1, "-", 1);
+		numero = -numero;
 	}
-	if (valor < 0)
-		c = '-';
 	else
-		c = '+';
-	write(1, &c, 1);
-	while (i)
-		write(1, &buf[--i], 1);
+		write(1, "+", 1);
+	divisor = 1;
+	while (numero / divisor >= 10)
+		divisor *= 10;
+	while (divisor > 0)
+	{
+		digito = '0' + (numero / divisor) % 10;
+		write(1, &digito, 1);
+		divisor /= 10;
+	}
 }

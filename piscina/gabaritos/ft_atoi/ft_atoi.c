@@ -1,19 +1,20 @@
 int	ft_atoi(const char *str)
 {
-	int		sinal;
-	long	n;
+	int			sinal;
+	long long	numero;
 
-	while (((*str) == ' ') || (((*str) >= 9) && ((*str) <= 13)))
+	while (*str == ' ' || (*str >= '\t' && *str <= '\r'))
 		str++;
 	sinal = 1;
-	if (((*str) == '+') || ((*str) == '-'))
+	if (*str == '-')
+		sinal = -1;
+	if (*str == '+' || *str == '-')
+		str++;
+	numero = 0;
+	while (*str >= '0' && *str <= '9')
 	{
-		if ((*str) == '-')
-			sinal = -1;
+		numero = numero * 10 + (*str - '0');
 		str++;
 	}
-	n = 0;
-	while (((*str) >= '0') && ((*str) <= '9'))
-		n = ((n * 10) + (*(str++))) - '0';
-	return ((int)(n * sinal));
+	return (numero * sinal);
 }

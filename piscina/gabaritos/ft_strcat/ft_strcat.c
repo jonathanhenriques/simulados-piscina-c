@@ -1,13 +1,20 @@
 void	ft_strcat(char *destino, const char *origem)
 {
-	int	precisa_hifen;
+	char	*inicio;
 
-	precisa_hifen = (*destino) && (*origem);
+	inicio = destino;
 	while (*destino)
 		destino++;
-	if (precisa_hifen)
-		*(destino++) = '-';
+	if (destino != inicio && *origem)
+	{
+		*destino = '-';
+		destino++;
+	}
 	while (*origem)
-		*(destino++) = *(origem++);
+	{
+		*destino = *origem;
+		destino++;
+		origem++;
+	}
 	*destino = '\0';
 }

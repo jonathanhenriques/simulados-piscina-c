@@ -2,18 +2,21 @@
 
 int	main(int argc, char **argv)
 {
-	int			indice;
+	int			i;
 	const char	*texto;
 
-	indice = 1;
-	while (indice < argc)
+	i = 1;
+	while (i < argc)
 	{
-		texto = argv[indice];
+		texto = argv[i];
 		write(1, "> ", 2);
 		while (*texto)
-			write(1, texto++, 1);
+		{
+			write(1, texto, 1);
+			texto++;
+		}
 		write(1, "\n", 1);
-		indice++;
+		i++;
 	}
 	return (0);
 }

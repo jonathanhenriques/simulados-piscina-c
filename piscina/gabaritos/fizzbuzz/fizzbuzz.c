@@ -1,30 +1,35 @@
 #include <unistd.h>
 
-static void	escrever_natural(unsigned int n)
+static void	escrever_ate_99(int n)
 {
 	char	digito;
 
 	if (n >= 10)
-		escrever_natural(n / 10);
-	digito = '0' + (n % 10);
+	{
+		digito = '0' + n / 10;
+		write(1, &digito, 1);
+	}
+	digito = '0' + n % 10;
 	write(1, &digito, 1);
+	write(1, "\n", 1);
 }
 
 int	main(void)
 {
-	unsigned int	i;
+	int	n;
 
-	i = 1;
-	while (i <= 100)
+	n = 1;
+	while (n <= 100)
 	{
-		if ((i % 3) == 0)
-			write(1, "fizz", 4);
-		if ((i % 5) == 0)
-			write(1, "buzz", 4);
-		if ((i % 3) && (i % 5))
-			escrever_natural(i);
-		write(1, "\n", 1);
-		i++;
+		if (n % 15 == 0)
+			write(1, "fizzbuzz\n", 9);
+		else if (n % 3 == 0)
+			write(1, "fizz\n", 5);
+		else if (n % 5 == 0)
+			write(1, "buzz\n", 5);
+		else
+			escrever_ate_99(n);
+		n++;
 	}
 	return (0);
 }

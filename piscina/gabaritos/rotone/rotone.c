@@ -2,24 +2,21 @@
 
 int	main(int argc, char **argv)
 {
-	char	*s;
-	char	c;
-	char	base;
+	const char	*texto;
+	char		letra;
 
 	if (argc == 2)
 	{
-		s = argv[1];
-		while (*s)
+		texto = argv[1];
+		while (*texto)
 		{
-			c = *s;
-			if ((c >= 'A') && (c <= 'Z'))
-				base = 'A';
-			else
-				base = 'a';
-			if ((c >= base) && (c <= (base + 25)))
-				c = base + (((c - base) + 1) % 26);
-			write(1, &c, 1);
-			++s;
+			letra = *texto;
+			if (letra >= 'A' && letra <= 'Z')
+				letra = 'A' + (letra - 'A' + 1) % 26;
+			else if (letra >= 'a' && letra <= 'z')
+				letra = 'a' + (letra - 'a' + 1) % 26;
+			write(1, &letra, 1);
+			texto++;
 		}
 	}
 	write(1, "\n", 1);

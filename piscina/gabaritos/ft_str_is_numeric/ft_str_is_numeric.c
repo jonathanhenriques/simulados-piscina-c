@@ -2,7 +2,7 @@ int	ft_str_is_numeric(const char *texto)
 {
 	while (*texto)
 	{
-		if ((((*texto) < '0') || ((*texto) > '9')) || (((*texto) - '0') % 2))
+		if (*texto < '0' || *texto > '9' || (*texto - '0') % 2 != 0)
 			return (0);
 		texto++;
 	}

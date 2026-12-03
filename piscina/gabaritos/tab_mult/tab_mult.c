@@ -1,47 +1,39 @@
 #include <unistd.h>
 
-static int	ler_inteiro(const char *s)
+static int	ler_inteiro(const char *texto)
 {
-	int				negativo;
-	unsigned int	n;
+	int			sinal;
+	long long	numero;
 
-	while (((*s) == ' ') || (((*s) >= '\t') && ((*s) <= '\r')))
-		s++;
-	negativo = (*s) == '-';
-	if (((*s) == '-') || ((*s) == '+'))
-		s++;
-	n = 0;
-	while (((*s) >= '0') && ((*s) <= '9'))
+	while (*texto == ' ' || (*texto >= '\t' && *texto <= '\r'))
+		texto++;
+	sinal = 1;
+	if (*texto == '-')
+		sinal = -1;
+	if (*texto == '+' || *texto == '-')
+		texto++;
+	numero = 0;
+	while (*texto >= '0' && *texto <= '9')
 	{
-		n = (n * 10) + ((*s) - '0');
-		s++;
+		numero = 10 * numero + (*texto - '0');
+		texto++;
 	}
-	if (negativo)
-		n = 0u - n;
-	return ((int)n);
+	return (numero * sinal);
 }
 
-static void	escrever_natural(unsigned int n)
+static void	escrever_inteiro(long long n)
 {
 	char	digito;
 
-	if (n >= 10)
-		escrever_natural(n / 10);
-	digito = '0' + (n % 10);
-	write(1, &digito, 1);
-}
-
-static void	escrever_inteiro(int n)
-{
-	unsigned int	valor;
-
-	valor = (unsigned int)n;
 	if (n < 0)
 	{
 		write(1, "-", 1);
-		valor = 0u - valor;
+		n = -n;
 	}
-	escrever_natural(valor);
+	if (n >= 10)
+		escrever_inteiro(n / 10);
+	digito = '0' + n % 10;
+	write(1, &digito, 1);
 }
 
 int	main(int argc, char **argv)
@@ -50,21 +42,21 @@ int	main(int argc, char **argv)
 	int	i;
 
 	if (argc != 2)
-		write(1, "\n", 1);
-	else
 	{
-		n = ler_inteiro(argv[1]);
-		i = 2;
-		while (i <= 8)
-		{
-			escrever_inteiro(i);
-			write(1, " x ", 3);
-			escrever_inteiro(n);
-			write(1, " = ", 3);
-			escrever_inteiro(i * n);
-			write(1, "\n", 1);
-			i += 2;
-		}
+		write(1, "\n", 1);
+		return (0);
+	}
+	n = ler_inteiro(argv[1]);
+	i = 2;
+	while (i <= 8)
+	{
+		escrever_inteiro(i);
+		write(1, " x ", 3);
+		escrever_inteiro(n);
+		write(1, " = ", 3);
+		escrever_inteiro(i * n);
+		write(1, "\n", 1);
+		i += 2;
 	}
 	return (0);
 }

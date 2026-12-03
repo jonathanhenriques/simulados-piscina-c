@@ -1,26 +1,17 @@
 #include <unistd.h>
 
-static size_t	comprimento(const char *s)
-{
-	size_t	n;
-
-	n = 0;
-	while (s[n])
-		n++;
-	return (n);
-}
-
 int	main(int argc, char **argv)
 {
-	int	i;
+	const char	*texto;
 
-	i = argc - 1;
-	while (i > 0)
+	while (argc > 1)
 	{
+		argc--;
+		texto = argv[argc];
 		write(1, "#", 1);
-		write(1, argv[i], comprimento(argv[i]));
+		while (*texto)
+			write(1, texto++, 1);
 		write(1, "\n", 1);
-		--i;
 	}
 	return (0);
 }

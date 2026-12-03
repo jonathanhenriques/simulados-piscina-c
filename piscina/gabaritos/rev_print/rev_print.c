@@ -2,19 +2,17 @@
 
 int	main(int argc, char **argv)
 {
-	const char	*inicio;
-	const char	*fim;
+	size_t	tamanho;
 
 	if (argc == 2)
 	{
-		inicio = argv[1];
-		fim = inicio;
-		while ((*fim) != '\0')
-			fim++;
-		while (fim != inicio)
+		tamanho = 0;
+		while (argv[1][tamanho])
+			tamanho++;
+		while (tamanho > 0)
 		{
-			fim--;
-			write(1, fim, 1);
+			tamanho--;
+			write(1, &argv[1][tamanho], 1);
 		}
 	}
 	write(1, "\n", 1);

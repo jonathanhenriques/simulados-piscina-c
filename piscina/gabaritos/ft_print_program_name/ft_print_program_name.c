@@ -2,21 +2,20 @@
 
 int	main(int argc, char **argv)
 {
+	const char	*nome;
 	const char	*p;
-	char		*q;
 
-	p = argv[0];
 	(void)argc;
-	q = argv[0];
-	while (*q)
+	nome = argv[0];
+	p = nome;
+	while (*p)
 	{
-		if ((*q) == '/')
-			p = q + 1;
-		q++;
+		if (*p == '/')
+			nome = p + 1;
+		p++;
 	}
 	write(1, "Programa ", 9);
-	while (*p)
-		write(1, p++, 1);
+	write(1, nome, p - nome);
 	write(1, "\n", 1);
 	return (0);
 }

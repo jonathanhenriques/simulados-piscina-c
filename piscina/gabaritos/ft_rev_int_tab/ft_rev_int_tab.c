@@ -1,15 +1,19 @@
 void	ft_rev_int_tab(int *v, unsigned int n)
 {
-	unsigned int	i;
-	unsigned int	j;
+	unsigned int	inicio;
+	unsigned int	fim;
 	int				tmp;
 
-	i = n / 2;
-	j = n;
-	while ((i < j) && (i < (--j)))
+	if (n < 2)
+		return ;
+	inicio = n / 2;
+	fim = n - 1;
+	while (inicio < fim)
 	{
-		tmp = v[i];
-		v[i++] = v[j];
-		v[j] = tmp;
+		tmp = v[inicio];
+		v[inicio] = v[fim];
+		v[fim] = tmp;
+		inicio++;
+		fim--;
 	}
 }

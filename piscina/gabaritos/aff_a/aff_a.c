@@ -2,23 +2,15 @@
 
 int	main(int argc, char **argv)
 {
-	const char	*s;
+	const char	*texto;
 
-	if (argc != 2)
-	{
-		write(1, "a\n", 2);
-		return (0);
-	}
-	s = argv[1];
-	while (*s)
-	{
-		if ((*s) == 'a')
-		{
-			write(1, "a\n", 2);
-			return (0);
-		}
-		++s;
-	}
+	texto = "a";
+	if (argc == 2)
+		texto = argv[1];
+	while (*texto && *texto != 'a')
+		texto++;
+	if (*texto == 'a')
+		write(1, "a", 1);
 	write(1, "\n", 1);
 	return (0);
 }

@@ -1,10 +1,13 @@
 int	ft_str_is_uppercase(const char *texto)
 {
-	if (!(*texto))
+	char	c;
+
+	if (!*texto)
 		return (0);
 	while (*texto)
 	{
-		if (!((((*texto) >= 'A') && ((*texto) <= 'Z')) || (((*texto) >= '0') && ((*texto) <= '9'))))
+		c = *texto;
+		if (!(c >= 'A' && c <= 'Z') && !(c >= '0' && c <= '9'))
 			return (0);
 		texto++;
 	}

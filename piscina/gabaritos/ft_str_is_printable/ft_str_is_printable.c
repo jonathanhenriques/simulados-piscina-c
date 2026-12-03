@@ -2,9 +2,9 @@ int	ft_str_is_printable(const char *texto)
 {
 	while (*texto)
 	{
-		if ((((unsigned char)(*texto)) < 33) || (((unsigned char)(*texto)) > 126))
+		if (*texto < '!' || *texto > '~')
 			return (0);
-		++texto;
+		texto++;
 	}
 	return (1);
 }

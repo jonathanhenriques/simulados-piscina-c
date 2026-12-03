@@ -1,11 +1,17 @@
 void	ft_strncpy(char *destino, const char *origem, unsigned int largura)
 {
-	while (largura--)
+	unsigned int	i;
+
+	i = 0;
+	while (i < largura && origem[i])
 	{
-		if (*origem)
-			*(destino++) = *(origem++);
-		else
-			*(destino++) = '.';
+		destino[i] = origem[i];
+		i++;
 	}
-	*destino = 0;
+	while (i < largura)
+	{
+		destino[i] = '.';
+		i++;
+	}
+	destino[i] = '\0';
 }

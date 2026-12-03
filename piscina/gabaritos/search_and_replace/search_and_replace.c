@@ -2,20 +2,20 @@
 
 int	main(int argc, char **argv)
 {
-	const char	*p;
+	const char	*texto;
 	char		byte;
 
-	if (((((argc == 4) && argv[2][0]) && (!argv[2][1])) && argv[3][0]) && (!argv[3][1]))
+	if (argc == 4 && argv[2][0] && !argv[2][1]
+		&& argv[3][0] && !argv[3][1])
 	{
-		p = argv[1];
-		while (*p)
+		texto = argv[1];
+		while (*texto)
 		{
-			if ((*p) == argv[2][0])
+			byte = *texto;
+			if (byte == argv[2][0])
 				byte = argv[3][0];
-			else
-				byte = *p;
 			write(1, &byte, 1);
-			++p;
+			texto++;
 		}
 	}
 	write(1, "\n", 1);

@@ -1,21 +1,23 @@
+static unsigned char	minuscula(unsigned char c)
+{
+	if (c >= 'A' && c <= 'Z')
+		return (c + 'a' - 'A');
+	return (c);
+}
+
 int	ft_strcmp(const char *a, const char *b)
 {
-	unsigned char	x;
-	unsigned char	y;
+	int	diferenca;
 
-	while (1)
+	while (*a && minuscula(*a) == minuscula(*b))
 	{
-		x = *a;
-		y = *b;
-		if ((x >= 'A') && (x <= 'Z'))
-			x += 'a' - 'A';
-		if ((y >= 'A') && (y <= 'Z'))
-			y += 'a' - 'A';
-		if (x != y)
-			return ((x > y) - (y > x));
-		if (!x)
-			return (0);
 		a++;
 		b++;
 	}
+	diferenca = minuscula(*a) - minuscula(*b);
+	if (diferenca < 0)
+		return (-1);
+	if (diferenca > 0)
+		return (1);
+	return (0);
 }
