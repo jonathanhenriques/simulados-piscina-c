@@ -44,7 +44,7 @@ Se `~/.local/bin` estiver no `PATH`, digite `exameshell` de qualquer pasta. Para
 - **Falha durante a execução.** Reproduza o caso indicado. Para um erro de segmentação, comece pelos ponteiros e pelos limites dos vetores. Para tempo excedido, verifique condições de parada e a atualização das variáveis de controle.
 - **Função fora da lista.** Veja o nome da chamada e compare com as funções autorizadas no enunciado.
 
-Uma falha mantém o nível e o exercício, e uma aprovação libera o próximo. O corretor usa `-Wall -Wextra -Werror`. Avisos como variável não usada reprovam na compilação. O simulador não roda a Norminette nem verifica tamanho de funções, comprimento das linhas ou quantidade de variáveis.
+Uma falha mantém o nível e o exercício, e uma aprovação libera o próximo. O corretor usa `-Wall -Wextra -Werror`. Avisos como variável não usada reprovam na compilação. Os gabaritos da web e do Linux compartilham o mesmo código, usam `while` para laços e seguem as permissões do enunciado. A validação usa a compilação, as funções externas permitidas e os testes do exercício. Ela não aplica os limites de formatação da Norminette.
 
 ## Arquivos e prazo no Linux
 

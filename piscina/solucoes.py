@@ -1,10 +1,5 @@
 """Arquivos de referência para os exercícios do terminal."""
-from pathlib import Path
-
 from .unificado import SOLUCOES_UNIFICADAS
-
-
-PASTA_FONTES = Path(__file__).with_name("solucoes_linux")
 
 
 def arquivos_esperados(exercicio):
@@ -12,12 +7,7 @@ def arquivos_esperados(exercicio):
 
 
 def obter_solucao(exercicio):
-    if exercicio.nome in SOLUCOES_UNIFICADAS:
-        return SOLUCOES_UNIFICADAS[exercicio.nome]
-    arquivos = arquivos_esperados(exercicio)
-    if all((PASTA_FONTES / nome).is_file() for nome in arquivos):
-        return {nome: (PASTA_FONTES / nome).read_text(encoding="utf-8") for nome in arquivos}
-    return None
+    return SOLUCOES_UNIFICADAS.get(exercicio.nome)
 
 
 def tem_solucao(exercicio):

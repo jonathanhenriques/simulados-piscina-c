@@ -1,7 +1,6 @@
 import { sourceLocation } from "./compile-c.js";
 import { checkCompilation, grade } from "./grader.js";
 import { translate } from "./i18n.js";
-import solutions from "./quick-solutions.json" with { type: "json" };
 import { approveExamExercise, createExam, examFinished, migrateDrafts, nextExercise, remaining, restoreExam, sessionToSave } from "./state.js";
 import { describe } from "./trace.js";
 
@@ -34,7 +33,7 @@ function pickRandom(list, exclude) {
 }
 
 export function createQuickPractice(catalog, { saved, save, escape, showDialog }) {
-  const solutionFor = (name) => catalog.exercises[name]?.solution ?? solutions[name];
+  const solutionFor = (name) => catalog.exercises[name]?.solution;
   const all = [...new Set([...catalog.introductory, ...catalog.modules.flatMap((module) => module.group)])]
     .filter((name) => solutionFor(name));
   const themes = new Map([["", all], ...catalog.modules.map(({ id, group }) =>

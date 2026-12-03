@@ -48,8 +48,7 @@
         ],
         "a\n"
       ]
-    ],
-    "solucao": "#include <unistd.h>\n\nint main(int argc, char **argv)\n{\n    if (argc != 2) {\n        write(1, \"a\\n\", 2);\n        return 0;\n    }\n    for (const char *s = argv[1]; *s; ++s) {\n        if (*s == 'a') {\n            write(1, \"a\\n\", 2);\n            return 0;\n        }\n    }\n    write(1, \"\\n\", 1);\n    return 0;\n}\n"
+    ]
   },
   {
     "origens": [
@@ -90,8 +89,7 @@
         [],
         "\n"
       ]
-    ],
-    "solucao": "#include <unistd.h>\n\nint main(int argc, char **argv)\n{\n    if (argc > 1) {\n        const char *texto = argv[argc - 1];\n\n        while (*texto != '\\0') {\n            write(1, texto, 1);\n            texto++;\n        }\n    }\n    write(1, \"\\n\", 1);\n    return 0;\n}\n"
+    ]
   },
   {
     "origens": [
@@ -129,8 +127,7 @@
         [],
         "\n"
       ]
-    ],
-    "solucao": "#include <unistd.h>\n\nint main(int argc, char **argv)\n{\n    if (argc == 2) {\n        const char *word = argv[1];\n        while (*word == ' ' || *word == '\\t')\n            ++word;\n        const char *end = word;\n        while (*end && *end != ' ' && *end != '\\t')\n            ++end;\n        write(1, word, (size_t)(end - word));\n    }\n    write(1, \"\\n\", 1);\n    return 0;\n}\n"
+    ]
   },
   {
     "origens": [
@@ -174,8 +171,7 @@
         ],
         "0"
       ]
-    ],
-    "solucao": "int ft_atoi(const char *str)\n{\n    while (*str == ' ' || (*str >= 9 && *str <= 13))\n        str++;\n    int sinal = 1;\n    if (*str == '+' || *str == '-') {\n        if (*str == '-')\n            sinal = -1;\n        str++;\n    }\n    long n = 0;\n    while (*str >= '0' && *str <= '9')\n        n = n * 10 + *str++ - '0';\n    return (int)(n * sinal);\n}\n"
+    ]
   },
   {
     "origens": [
@@ -195,8 +191,7 @@
         [],
         "543210"
       ]
-    ],
-    "solucao": "#include <unistd.h>\n\nvoid contagem_de_cinco(void)\n{\n    char digito = '5';\n\n    while (digito >= '0') {\n        write(1, &digito, 1);\n        digito--;\n    }\n}\n"
+    ]
   },
   {
     "origens": [
@@ -228,8 +223,7 @@
         ],
         "0 0"
       ]
-    ],
-    "solucao": "void dividir_por_dez(int n, int *dezenas, int *unidades)\n{\n    *dezenas = n / 10;\n    *unidades = n % 10;\n}\n"
+    ]
   },
   {
     "origens": [
@@ -267,8 +261,7 @@
         ],
         "-1"
       ]
-    ],
-    "solucao": "int sequencia_dois_e_tres(int indice)\n{\n    if (indice < 0)\n        return -1;\n    int a = 2, b = 3;\n    while (indice--) {\n        int t = a;\n        a = b;\n        b += t;\n    }\n    return a;\n}\n"
+    ]
   },
   {
     "origens": [
@@ -294,8 +287,7 @@
         ],
         "10"
       ]
-    ],
-    "solucao": "void definir_dez(int *valor)\n{\n    *valor = 10;\n}\n"
+    ]
   },
   {
     "origens": [
@@ -339,8 +331,7 @@
         ],
         "0"
       ]
-    ],
-    "solucao": "int eh_composto(int n)\n{\n    for (int i = 2; i <= n / i; i++)\n        if (n % i == 0)\n            return 1;\n    return 0;\n}\n"
+    ]
   },
   {
     "origens": [
@@ -378,8 +369,7 @@
         ],
         "0"
       ]
-    ],
-    "solucao": "int produto_dos_impares(int n)\n{\n    if (n < 0)\n        return 0;\n    int r = 1;\n    for (int i = 1; i <= n; i += 2)\n        r *= i;\n    return r;\n}\n"
+    ]
   },
   {
     "origens": [
@@ -421,8 +411,7 @@
         ],
         "0"
       ]
-    ],
-    "solucao": "int potencia_iterativa_mais_um(int base, int expoente)\n{\n    if (expoente < 0)\n        return 0;\n    int r = 1;\n    while (expoente--)\n        r *= base;\n    return r + 1;\n}\n"
+    ]
   },
   {
     "origens": [
@@ -442,8 +431,7 @@
         [],
         "acegikmoqsuwy"
       ]
-    ],
-    "solucao": "#include <unistd.h>\n\nvoid alfabeto_de_dois_em_dois(void)\n{\n    for (char c = 'a'; c <= 'z'; c += 2)\n        write(1, &c, 1);\n}\n"
+    ]
   },
   {
     "origens": [
@@ -463,8 +451,7 @@
         [],
         "02468"
       ]
-    ],
-    "solucao": "#include <unistd.h>\n\nvoid mostrar_digitos_pares(void)\n{\n    for (char c = '0'; c <= '9'; c += 2)\n        write(1, &c, 1);\n}\n"
+    ]
   },
   {
     "origens": [
@@ -498,8 +485,7 @@
         [],
         ""
       ]
-    ],
-    "solucao": "#include <unistd.h>\n\nint main(int argc, char **argv)\n{\n    int indice;\n\n    for (indice = 1; indice < argc; indice++) {\n        const char *texto = argv[indice];\n\n        write(1, \"> \", 2);\n        while (*texto)\n            write(1, texto++, 1);\n        write(1, \"\\n\", 1);\n    }\n    return 0;\n}\n"
+    ]
   },
   {
     "origens": [
@@ -525,8 +511,7 @@
         ],
         "Programa identificar_programa\n"
       ]
-    ],
-    "solucao": "#include <unistd.h>\n\nint main(int argc, char **argv)\n{\n    const char *p = argv[0];\n    (void)argc;\n    for (char *q = argv[0]; *q; q++)\n        if (*q == '/')\n            p = q + 1;\n    write(1, \"Programa \", 9);\n    while (*p)\n        write(1, p++, 1);\n    write(1, \"\\n\", 1);\n    return 0;\n}\n"
+    ]
   },
   {
     "origens": [
@@ -546,8 +531,7 @@
         [],
         "ZYXWVUTSRQPONMLKJIHGFEDCBA"
       ]
-    ],
-    "solucao": "#include <unistd.h>\n\nvoid alfabeto_reverso_maiusculo(void)\n{\n    for (char c = 'Z'; c >= 'A'; c--)\n        write(1, &c, 1);\n}\n"
+    ]
   },
   {
     "origens": [
@@ -587,8 +571,7 @@
         ],
         "-2147483648"
       ]
-    ],
-    "solucao": "#include <unistd.h>\n\nvoid mostrar_inteiro_com_sinal(int valor)\n{\n    unsigned n = valor < 0 ? 0u - (unsigned)valor : (unsigned)valor;\n    char buf[16];\n    int i = 0;\n    do {\n        buf[i++] = '0' + n % 10;\n        n /= 10;\n    } while (n);\n    char c = valor < 0 ? '-' : '+';\n    write(1, &c, 1);\n    while (i)\n        write(1, &buf[--i], 1);\n}\n"
+    ]
   },
   {
     "origens": [
@@ -622,8 +605,7 @@
         ],
         "|a b|"
       ]
-    ],
-    "solucao": "#include <unistd.h>\n\nvoid mostrar_texto_entre_barras(const char *texto)\n{\n    write(1, \"|\", 1);\n    while (*texto)\n        write(1, texto++, 1);\n    write(1, \"|\", 1);\n}\n"
+    ]
   },
   {
     "origens": [
@@ -661,8 +643,7 @@
         ],
         "0"
       ]
-    ],
-    "solucao": "int produto_dos_pares_recursivo(int n)\n{\n    if (n < 0)\n        return 0;\n    if (n < 2)\n        return 1;\n    if (n % 2)\n        n--;\n    return n * produto_dos_pares_recursivo(n - 2);\n}\n"
+    ]
   },
   {
     "origens": [
@@ -700,8 +681,7 @@
         ],
         "0"
       ]
-    ],
-    "solucao": "int potencia_recursiva_de_tres(int expoente)\n{\n    if (expoente < 0)\n        return 0;\n    if (expoente == 0)\n        return 1;\n    return 3 * potencia_recursiva_de_tres(expoente - 1);\n}\n"
+    ]
   },
   {
     "origens": [
@@ -745,8 +725,7 @@
         ],
         "46340"
       ]
-    ],
-    "solucao": "int raiz_inteira_inferior(int n)\n{\n    if (n < 0)\n        return -1;\n    int i = 1;\n    while (i <= n / i)\n        i++;\n    return i - 1;\n}\n"
+    ]
   },
   {
     "origens": [
@@ -784,8 +763,7 @@
         ],
         "1"
       ]
-    ],
-    "solucao": "int so_letras_ou_traco(const char *texto)\n{\n    if (!*texto)\n        return 0;\n    for (; *texto; texto++) {\n        char c = *texto;\n        if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '-'))\n            return 0;\n    }\n    return 1;\n}\n"
+    ]
   },
   {
     "origens": [
@@ -823,8 +801,7 @@
         ],
         "1"
       ]
-    ],
-    "solucao": "int minusculas_ou_espacos(const char *texto)\n{\n    for (; *texto; texto++)\n        if ((*texto < 'a' || *texto > 'z') && *texto != ' ')\n            return 0;\n    return 1;\n}\n"
+    ]
   },
   {
     "origens": [
@@ -862,8 +839,7 @@
         ],
         "1"
       ]
-    ],
-    "solucao": "int so_digitos_pares(const char *texto)\n{\n    for (; *texto; texto++)\n        if (*texto < '0' || *texto > '9' || (*texto - '0') % 2)\n            return 0;\n    return 1;\n}\n"
+    ]
   },
   {
     "origens": [
@@ -901,8 +877,7 @@
         ],
         "1"
       ]
-    ],
-    "solucao": "int maiusculas_ou_digitos(const char *texto)\n{\n    if (!*texto)\n        return 0;\n    for (; *texto; texto++)\n        if (!((*texto >= 'A' && *texto <= 'Z') || (*texto >= '0' && *texto <= '9')))\n            return 0;\n    return 1;\n}\n"
+    ]
   },
   {
     "origens": [
@@ -934,8 +909,7 @@
         ],
         ""
       ]
-    ],
-    "solucao": "void titular_por_hifen(char *texto)\n{\n    int inicio = 1;\n    for (; *texto; texto++) {\n        if (inicio && *texto >= 'a' && *texto <= 'z')\n            *texto += 'A' - 'a';\n        if (!inicio && *texto >= 'A' && *texto <= 'Z')\n            *texto += 'a' - 'A';\n        inicio = *texto == '-';\n    }\n}\n"
+    ]
   },
   {
     "origens": [
@@ -977,8 +951,7 @@
         ],
         ""
       ]
-    ],
-    "solucao": "void juntar_com_hifen(char *destino, const char *origem)\n{\n    int precisa_hifen = *destino && *origem;\n\n    while (*destino)\n        destino++;\n    if (precisa_hifen)\n        *destino++ = '-';\n    while (*origem)\n        *destino++ = *origem++;\n    *destino = '\\0';\n}\n"
+    ]
   },
   {
     "origens": [
@@ -1020,8 +993,7 @@
         ],
         "0"
       ]
-    ],
-    "solucao": "int comparar_sem_caixa(const char *a, const char *b)\n{\n    for (;; a++, b++) {\n        unsigned char x = *a, y = *b;\n        if (x >= 'A' && x <= 'Z')\n            x += 'a' - 'A';\n        if (y >= 'A' && y <= 'Z')\n            y += 'a' - 'A';\n        if (x != y)\n            return (x > y) - (y > x);\n        if (!x)\n            return 0;\n    }\n}\n"
+    ]
   },
   {
     "origens": [
@@ -1053,8 +1025,7 @@
         ],
         "DIA CLARO"
       ]
-    ],
-    "solucao": "char *copiar_em_maiusculas(char *destino, const char *origem)\n{\n    char *saida = destino;\n\n    while (*origem) {\n        char letra = *origem++;\n\n        if (letra >= 'a' && letra <= 'z')\n            letra = letra - 'a' + 'A';\n        *saida++ = letra;\n    }\n    *saida = '\\0';\n    return destino;\n}\n"
+    ]
   },
   {
     "origens": [
@@ -1096,8 +1067,7 @@
         ],
         "2|"
       ]
-    ],
-    "solucao": "unsigned int copiar_com_marcador(char *destino, const char *origem, unsigned int capacidade)\n{\n    unsigned n = 0;\n    while (origem[n])\n        n++;\n    if (capacidade) {\n        unsigned i = 0;\n        while (i < n && i + 1 < capacidade) {\n            destino[i] = origem[i];\n            i++;\n        }\n        if (i && i < n)\n            destino[i - 1] = '~';\n        destino[i] = 0;\n    }\n    return n;\n}\n"
+    ]
   },
   {
     "origens": [
@@ -1129,8 +1099,7 @@
         ],
         "0"
       ]
-    ],
-    "solucao": "int ft_strlen(char *str)\n{\n    int total = 0;\n\n    while (str[total] != '\\0')\n        total++;\n    return total;\n}\n"
+    ]
   },
   {
     "origens": [
@@ -1162,8 +1131,7 @@
         ],
         "-lua"
       ]
-    ],
-    "solucao": "void minusculas_apos_traco(char *texto)\n{\n    while (*texto && *texto != '-')\n        texto++;\n    for (; *texto; texto++)\n        if (*texto >= 'A' && *texto <= 'Z')\n            *texto += 'a' - 'A';\n}\n"
+    ]
   },
   {
     "origens": [
@@ -1201,8 +1169,7 @@
         ],
         "X"
       ]
-    ],
-    "solucao": "void juntar_so_digitos(char *destino, const char *origem, unsigned int limite)\n{\n    while (*destino)\n        destino++;\n    while (limite && *origem) {\n        if (*origem >= '0' && *origem <= '9') {\n            *destino++ = *origem;\n            limite--;\n        }\n        origem++;\n    }\n    *destino = 0;\n}\n"
+    ]
   },
   {
     "origens": [
@@ -1244,8 +1211,7 @@
         ],
         ""
       ]
-    ],
-    "solucao": "void copiar_e_completar(char *destino, const char *origem, unsigned int largura)\n{\n    while (largura--) {\n        *destino++ = *origem ? *origem++ : '.';\n    }\n    *destino = 0;\n}\n"
+    ]
   },
   {
     "origens": [
@@ -1291,8 +1257,7 @@
         ],
         "sol"
       ]
-    ],
-    "solucao": "void substituir_caractere(char *texto, char antigo, char novo)\n{\n    while (*texto != '\\0') {\n        if (*texto == antigo)\n            *texto = novo;\n        texto++;\n    }\n}\n"
+    ]
   },
   {
     "origens": [
@@ -1330,8 +1295,7 @@
         ],
         ""
       ]
-    ],
-    "solucao": "void maiusculas_ate_ponto(char *texto)\n{\n    for (; *texto && *texto != '.'; texto++)\n        if (*texto >= 'a' && *texto <= 'z')\n            *texto += 'A' - 'a';\n}\n"
+    ]
   },
   {
     "origens": [
@@ -1374,8 +1338,7 @@
         ],
         "6 2"
       ]
-    ],
-    "solucao": "void ft_swap(int *a, int *b)\n{\n    int temporario = *a;\n\n    *a = *b;\n    *b = temporario;\n}\n"
+    ]
   },
   {
     "origens": [
@@ -1410,8 +1373,7 @@
         ],
         "0 7"
       ]
-    ],
-    "solucao": "void dividir_no_proprio_par(int *valor, int *divisor)\n{\n    int n = *valor;\n    int d = *divisor;\n    *valor = n / d;\n    *divisor = n % d;\n}\n"
+    ]
   },
   {
     "origens": [
@@ -1437,8 +1399,7 @@
         ],
         "100"
       ]
-    ],
-    "solucao": "void definir_cem_profundo(int **endereco)\n{\n    **endereco = 100;\n}\n"
+    ]
   },
   {
     "origens": [
@@ -1458,8 +1419,7 @@
         [],
         "ZyXwVuTsRqPoNmLkJiHgFeDcBa"
       ]
-    ],
-    "solucao": "#include <unistd.h>\n\nvoid alfabeto_reverso_alternado(void)\n{\n    char letra = 'z';\n    int maiuscula = 1;\n\n    while (letra >= 'a') {\n        char saida = letra;\n\n        if (maiuscula)\n            saida = letra - 'a' + 'A';\n        write(1, &saida, 1);\n        maiuscula = !maiuscula;\n        letra--;\n    }\n}\n"
+    ]
   },
   {
     "origens": [
@@ -1504,8 +1464,7 @@
         ],
         "\n"
       ]
-    ],
-    "solucao": "#include <unistd.h>\n\nint main(int argc, char **argv)\n{\n    if (argc == 2) {\n        const char *inicio = argv[1];\n        const char *fim = inicio;\n\n        while (*fim != '\\0')\n            fim++;\n        while (fim != inicio) {\n            fim--;\n            write(1, fim, 1);\n        }\n    }\n    write(1, \"\\n\", 1);\n    return 0;\n}\n"
+    ]
   },
   {
     "origens": [
@@ -1543,8 +1502,7 @@
         ],
         "0"
       ]
-    ],
-    "solucao": "unsigned char reverse_bits(unsigned char valor)\n{\n    unsigned char reverso = 0;\n    for (unsigned i = 0; i < 8; ++i) {\n        reverso = (unsigned char)((reverso << 1) | (valor & 1));\n        valor >>= 1;\n    }\n    return reverso;\n}\n"
+    ]
   },
   {
     "origens": [
@@ -1582,7 +1540,6 @@
         [],
         "\n"
       ]
-    ],
-    "solucao": "#include <unistd.h>\n\nint main(int argc, char **argv)\n{\n    const char *texto;\n    char letra;\n\n    if (argc == 2) {\n        texto = argv[1];\n        while (*texto) {\n            letra = *texto++;\n            if (letra >= 'A' && letra <= 'Z')\n                letra = letra - 'A' + 'a';\n            else if (letra >= 'a' && letra <= 'z')\n                letra = letra - 'a' + 'A';\n            write(1, &letra, 1);\n        }\n    }\n    write(1, \"\\n\", 1);\n    return 0;\n}\n"
+    ]
   }
 ]

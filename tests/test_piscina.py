@@ -85,16 +85,8 @@ class CorrecaoTest(unittest.TestCase):
         self.assertIn("montar o executável", resultado.titulo)
 
         composto = BANCO["relatorio_de_pares"]
-        (self.pasta / "main.c").write_text(r'''#include "par.h"
-#include <stdio.h>
-#include <stdlib.h>
-int main(int argc, char **argv) {
-    int count = 0;
-    for (int i = 1; i < argc; ++i) count += eh_par(atoi(argv[i]));
-    printf("%d\n", count);
-    return 0;
-}
-''')
+        gabarito = obter_solucao(BANCO_LINUX["even_report"])
+        (self.pasta / "main.c").write_text(gabarito["main.c"])
         (self.pasta / "par.h").write_text("int eh_par(int n);")
         faltou = corrigir(composto, self.pasta)
         self.assertIn("par.c", faltou.detalhe)
@@ -381,13 +373,8 @@ class SessaoTest(unittest.TestCase):
     def test_solucoes_cobrem_banco(self):
         self.assertTrue(all(tem_solucao(exercicio) for exercicio in BANCO_LINUX.values()))
         pasta, _ = criar(self.pasta, "Treino de C", ["wave_line"])
-        amostra = (
-            "ft_strlen", "ft_swap", "first_word",
-            "ft_range", "count_with_filter", "sign_panel", "ft_abs.h", "ft_strs_to_tab",
-        )
-        for nome in amostra:
+        for nome, exercicio in BANCO_LINUX.items():
             with self.subTest(exercicio=nome):
-                exercicio = BANCO_LINUX[nome]
                 arquivo = copiar_solucao(pasta, exercicio)
                 resultado = corrigir(exercicio, arquivo.parent)
                 self.assertTrue(resultado.passou, resultado.texto())
@@ -464,11 +451,8 @@ class SessaoTest(unittest.TestCase):
         resultado = corrigir(stdin, entrega)
         self.assertFalse(resultado.passou)
         self.assertIn(r'Entrada padrão  "a\nb\nc"', resultado.detalhe)
-        (entrega / stdin.arquivo).write_text(
-            '#include <unistd.h>\n#include <stdio.h>\nint main(void) { char c;'
-            ' int n = 0; while (read(0, &c, 1) == 1) n += c == 10;'
-            ' printf("%d\\n", n); }'
-        )
+        fonte = obter_solucao(BANCO_LINUX["count_stdin_lines"])["count_stdin_lines.c"]
+        (entrega / stdin.arquivo).write_text(fonte)
         self.assertTrue(corrigir(stdin, entrega).passou)
 
 

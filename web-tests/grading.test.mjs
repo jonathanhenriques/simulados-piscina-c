@@ -5,7 +5,6 @@ import * as toolchain from "@yowasp/clang";
 import { compileC, matches, sourceLocation } from "../web/compile-c.js";
 import { submission } from "../web/grader.js";
 import { starterCode } from "../web/quick.js";
-import solutions from "../web/quick-solutions.json" with { type: "json" };
 import { translate } from "../web/i18n.js";
 import { runC } from "../web/run-c.js";
 import { approveExamExercise, createExam, examFinished, migrateDrafts, nextExercise, remaining, restoreExam, sessionToSave } from "../web/state.js";
@@ -19,7 +18,7 @@ const exercise = exercises.wave_line;
 
 async function checkCases(exercise, sources) {
   const result = await compileC(toolchain, exercise, sources);
-  assert.equal(result.kind, "built", result.raw);
+  assert.equal(result.kind, "built", `${exercise.name}: ${result.raw ?? result.forbidden?.join(", ") ?? result.kind}`);
   const module = await WebAssembly.compile(result.wasm);
   for (const item of exercise.cases) {
     const output = runC(module, [exercise.name, ...item.args], item.stdin, limits.bytes);
@@ -149,12 +148,21 @@ int main(void) {
   });
   await checkCases(exercises.even_report, {
     "main.c": String.raw`#include "par.h"
-#include <stdio.h>
-#include <stdlib.h>
+#include <unistd.h>
+static void print_count(unsigned n) {
+    char digit = '0' + n % 10;
+    if (n >= 10) print_count(n / 10);
+    write(1, &digit, 1);
+}
 int main(int argc, char **argv) {
-    int pairs = 0;
-    for (int i = 1; i < argc; ++i) pairs += eh_par(atoi(argv[i]));
-    printf("%d\n", pairs);
+    unsigned pairs = 0;
+    for (int i = 1; i < argc; ++i) {
+        char *last = argv[i];
+        while (last[1]) ++last;
+        pairs += eh_par(*last - '0');
+    }
+    print_count(pairs);
+    write(1, "\n", 1);
 }`,
     "par.h": "int eh_par(int n);",
     "par.c": "int eh_par(int n) { return n % 2 == 0; }",
@@ -191,9 +199,15 @@ test("each workspace reference solution passes the browser grader cases", async 
     assert.ok(names.has(referringExercise), referringExercise);
   }
   for (const name of names) {
-    const reference = exercises[name].solution ?? solutions[name];
+    const exercise = exercises[name];
+    const reference = exercise.solution;
     assert.ok(reference, name);
-    await checkCases(exercises[name], reference);
+    assert.deepEqual(Object.keys(reference), exercise.files);
+    for (const [file, source] of Object.entries(reference)) {
+      const code = source.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, "");
+      assert.doesNotMatch(code, /\b(?:for|do|switch|case|goto)\b|\?/, `${name}/${file}`);
+    }
+    await checkCases(exercise, reference);
   }
 });
 
@@ -208,9 +222,13 @@ test("grading identifies missing files, source coordinates and forbidden functio
   assert.equal(location.line, 2);
   assert.ok(location.column > 1);
   const forbidden = await compileC(toolchain, exercise, {
-    "linha_de_onda.c": '#include <stdio.h>\nint main(void) { puts("~.~.~"); }',
+    "wave_line.c": '#include <stdio.h>\nint main(void) { puts("~.~.~"); }',
   });
   assert.deepEqual(forbidden, { kind: "forbidden", forbidden: ["puts"] });
+  const fizzbuzz = await compileC(toolchain, exercises.fizzbuzz, {
+    "fizzbuzz.c": '#include <stdio.h>\nint main(void) { return printf("%d\\n", 1); }',
+  });
+  assert.deepEqual(fizzbuzz, { kind: "forbidden", forbidden: ["printf"] });
 });
 
 test("the trace identifies a missing newline in either language", () => {

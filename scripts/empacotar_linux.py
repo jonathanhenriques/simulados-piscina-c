@@ -136,7 +136,7 @@ def montar_pacote(pasta):
     atalho.chmod(0o755)
     copiar(RAIZ / "scripts/linux-portatil/COMECE-AQUI.txt", pasta / "COMECE-AQUI.txt")
     copiar(RAIZ / "scripts/linux-portatil/LEIA-ME.txt", pasta / "docs/LINUX-PORTATIL.txt")
-    for nome in ("LICENSE", "NOTICE", "docs/EXERCICIOS-LINUX.md", "docs/GUIA.md", "web/quick-solutions.json"):
+    for nome in ("LICENSE", "NOTICE", "docs/EXERCICIOS-LINUX.md", "docs/GUIA.md"):
         copiar(RAIZ / nome, pasta / nome)
     shutil.copytree(RAIZ / "piscina", pasta / "piscina",
                     ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))

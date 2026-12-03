@@ -1,13 +1,12 @@
 """Catálogo unificado (Web e Terminal Linux) com nomes em inglês, ordem dos PDFs e dificuldades."""
 from dataclasses import replace
-import json
 from pathlib import Path
 import re
 import shlex
 
 from .banco import Caso, FORMATOS_DE_TESTE
 from .corretor import SEPARADOR_TEXTO, esperado_visivel
-from .desafios_web import BANCO_WEB, COBERTURA, SOLUCOES_WEB, TEMAS_WEB
+from .desafios_web import BANCO_WEB, COBERTURA, TEMAS_WEB
 from .modulos import BANCO as ESTUDO, MODULOS
 from .banco import BANCO as PROPRIOS
 
@@ -234,26 +233,8 @@ def dificuldade_de(nome):
     return "medium"
 
 
-def _carregar_solucoes_base():
-    raiz = Path(__file__).resolve().parent.parent
-    caminho_rapidas = raiz / "web" / "quick-solutions.json"
-    rapidas = json.loads(caminho_rapidas.read_text(encoding="utf-8")) if caminho_rapidas.is_file() else {}
-    pasta_linux = Path(__file__).with_name("solucoes_linux")
-    return rapidas, pasta_linux
-
-
-def _adaptar_solucao(solucao, antigo, novo):
-    if not solucao or antigo == novo:
-        return solucao
-    convertida = {}
-    for arquivo, codigo in solucao.items():
-        novo_arquivo = f"{novo}.c" if arquivo == f"{antigo}.c" else arquivo
-        convertida[novo_arquivo] = substituir_nome(codigo, antigo, novo)
-    return convertida
-
-
 def _construir_catalogo():
-    rapidas, pasta_linux = _carregar_solucoes_base()
+    gabaritos = Path(__file__).with_name("gabaritos")
     brutos = {**PROPRIOS, **ESTUDO, **BANCO_WEB}
     exercicios = {}
     solucoes = {}
@@ -272,7 +253,7 @@ def _construir_catalogo():
             )
             for caso in ex.casos
         )
-        exercicios[novo] = replace(
+        ex = replace(
             ex,
             nome=novo,
             pt=substituir_nome(ex.pt, nome, novo),
@@ -281,17 +262,12 @@ def _construir_catalogo():
             corpo_teste=substituir_nome(ex.corpo_teste, nome, novo),
             casos=casos,
         )
-        ref = SOLUCOES_WEB.get(nome) or rapidas.get(nome) or rapidas.get(novo)
-        if ref:
-            solucoes[novo] = _adaptar_solucao(ref, nome, novo)
-        else:
-            arq_linux = pasta_linux / f"ft_{nome}.c"
-            if arq_linux.is_file():
-                codigo = arq_linux.read_text(encoding="utf-8")
-                codigo = substituir_nome(codigo, f"ft_{nome}", novo)
-                if ex.anexo:
-                    codigo = codigo.replace(f"ft_{ex.anexo[0]}", ex.anexo[0])
-                solucoes[novo] = {f"{novo}.c": codigo}
+        exercicios[novo] = ex
+        arquivos = ex.obrigatorios if ex.varios_arquivos else (ex.arquivo,)
+        solucoes[novo] = {
+            arquivo: (gabaritos / novo / arquivo).read_text(encoding="utf-8")
+            for arquivo in arquivos
+        }
 
     grupos = {codigo: [] for codigo, _ in MODULOS.items()}
     pertencentes = set()

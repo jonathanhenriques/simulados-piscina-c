@@ -148,18 +148,18 @@ programa("relatorio_de_pares",
     "Seu programa recebe inteiros válidos e mostra quantos são pares, seguido de uma quebra. Entregue main.c com o programa, par.c com int eh_par(int n) e par.h com sua declaração. Use essa função para verificar cada argumento.",
     "Print how many input integers are even, then a newline. Submit main.c for the program, par.c implementing int eh_par(int n), and par.h declaring it. Use the function for every argument.",
     [(("2", "6", "-3", "0"), "3\n"), (("-8", "1"), "1\n"), ((), "0\n")],
-    permitidas=("atoi", "printf", "write"), varios=True, obrigatorios=("main.c", "par.c", "par.h"))
+    permitidas=("write",), varios=True, obrigatorios=("main.c", "par.c", "par.h"))
 programa("painel_de_sinais",
     "Mostre um caractere por inteiro recebido. Use + para positivo, - para negativo e 0 para zero. Termine com quebra de linha. Entregue main.c, sinal.c com char sinal(int n) e sinal.h com a declaração. Use a função para cada argumento.",
     "Print one character per input integer. Use + for positive, - for negative, and 0 for zero. End with a newline. Submit main.c, sinal.c implementing char sinal(int n), and sinal.h declaring it. Use the function for every argument.",
     [(("5", "-2", "0", "1"), "+-0+\n"), (("-2", "-3"), "--\n"), ((), "\n")],
-    permitidas=("atoi", "printf", "write"), varios=True, obrigatorios=("main.c", "sinal.c", "sinal.h"))
+    permitidas=("write",), varios=True, obrigatorios=("main.c", "sinal.c", "sinal.h"))
 
 programa("contar_linhas_stdin",
     "Leia a entrada padrão até o fim e conte quantas vezes aparece o byte de quebra de linha. Imprima a contagem e uma quebra de linha. Uma última linha sem quebra não acrescenta à contagem.",
     "Read standard input to EOF and count newline bytes. Print the count and a newline. A final unterminated line adds nothing to the count.",
     [((), "2\n", "a\nb\nc"), ((), "0\n", ""), ((), "0\n", "sem quebra"), ((), "3\n", "\n\n\n"), ((), "900\n", "x" * 8192 + "\n" * 900)],
-    permitidas=("read", "write", "printf"))
+    permitidas=("read", "write"))
 programa("normalizar_tabs_stdin",
     "Copie a entrada padrão para a saída padrão até o fim. Substitua cada byte de tabulação por dois espaços. Preserve todos os outros bytes, inclusive as quebras de linha.",
     "Copy standard input to standard output until EOF. Replace each tab byte with two spaces. Preserve every other byte, including newlines.",

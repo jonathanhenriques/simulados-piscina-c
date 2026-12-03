@@ -125,7 +125,7 @@ programa("faixas_de_sinal",
     "Receba inteiros decimais que cabem em int. Para cada argumento, escreva P se for positivo, N se for negativo ou Z se for zero. Escreva as letras sem separadores e termine com quebra de linha.",
     "Read decimal integers that fit an int. Emit P for positive, N for negative, and Z for zero. Write the letters without separators and end with a newline.",
     [(("7", "-9", "0"), "PNZ\n"), (("-0", "+1"), "ZP\n"), ((), "\n")],
-    permitidas=("atoi", "write"))
+    permitidas=("write",))
 programa("intercalar_textos",
     """Escreva um programa que receba dois textos pela linha de comando.
 O nome do programa não é um dos textos. Cada texto pode estar vazio e
@@ -163,7 +163,7 @@ programa("contar_sinais_iguais",
     "Each argument is a valid decimal integer. Count adjacent pairs in the same sign class, treating zero as its own class. Print the count and a newline.",
     [(("1", "2", "0", "0", "-1", "-2"), "3\n"), (("2", "0", "-2"), "0\n"),
      (("-4", "-3", "-2"), "2\n"), (("7",), "0\n"), ((), "0\n")],
-    permitidas=("atoi", "printf"))
+    permitidas=("write",))
 programa("repetir_marcas",
     "Com um argumento formado por dígitos de 0 a 9, escreva, para cada dígito, essa quantidade de asteriscos e uma quebra de linha. Um zero produz uma linha vazia. Sem exatamente um argumento, escreva só uma quebra. Uma cadeia vazia produz saída vazia.",
     "With one argument containing only decimal digits, print that many asterisks and a newline per digit. Zero yields an empty line. With the wrong argument count, print one newline. An empty string yields empty output.",
