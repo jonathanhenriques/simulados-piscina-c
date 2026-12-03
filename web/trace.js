@@ -31,6 +31,14 @@ export function describe(result, exercise, t, language, { guidance = true } = {}
       break;
     }
     case "prepareError":
+      title = t("prepareError");
+      if (result.code === "unsupported") lines.push(t("prepareUnsupported"));
+      else if (result.code === "http") lines.push(t("prepareHttp", result));
+      else if (result.code === "integrity") lines.push(t("prepareIntegrity", result));
+      else if (result.code === "timeout") lines.push(t("prepareStalled", result));
+      else if (result.code === "network") lines.push(t("prepareNetwork", result));
+      else if (result.raw) lines.push(result.raw.slice(0, 500));
+      break;
     case "prepareTimeout":
     case "compileTimeout":
       title = t(result.kind);

@@ -118,6 +118,9 @@ dialog::backdrop { background: #101c36a0; }
 .quick-terminal .quick-report[data-tone="error"] { --report-ink: #ffaaa8; }
 .quick-report strong, .quick-location { color: var(--report-ink); }
 .quick-report pre { margin: 4px 0 0; font: .8rem/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.quick-download { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 9px; margin-top: 5px; font-size: .8rem; }
+.quick-download progress { width: min(150px, 100%); accent-color: var(--primary); }
+.quick-terminal .quick-download progress { accent-color: var(--terminal-green); }
 .quick-location { display: block; margin-top: 3px; padding: 4px 0; border: 0; background: transparent; font: .82rem var(--mono); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
 .quick-instructions { margin: 10px 0; color: var(--muted); font-size: .86rem; }
 .quick-actions { gap: 6px; }

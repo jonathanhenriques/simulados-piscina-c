@@ -1,28 +1,36 @@
 import { compileC } from "./compile-c.js";
+import { compilerFetch } from "./compiler-assets.js";
 
 const get = globalThis.fetch.bind(globalThis);
 let compiler;
 async function loadCompiler() {
   if (!compiler) {
-    // Assets are compressed explicitly so they remain small on a static host.
-    globalThis.fetch = async (value, options) => {
-      const url = new URL(value instanceof Request ? value.url : value, self.location.href);
-      if (!/\/(?:llvm\.core\d*\.wasm|llvm-resources\.tar)$/.test(url.pathname)) {
-        return get(value, options);
-      }
-      const kind = url.pathname.endsWith(".wasm") ? "application/wasm" : "application/octet-stream";
-      url.pathname += ".gz";
-      const response = await get(url, options);
-      if (!response.ok) throw new Error(`Compiler asset unavailable (HTTP ${response.status})`);
-      const stream = response.body.pipeThrough(new DecompressionStream("gzip"));
-      return new Response(stream, { headers: { "content-type": kind } });
-    };
-    compiler = import("./toolchain/bundle.js").then(async (toolchain) => {
-      await toolchain.runLLVM(null, {}, { fetchProgress() {} });
-      return toolchain;
-    });
+    compiler = prepare();
   }
   return compiler;
+}
+
+async function prepare() {
+  if (!globalThis.WebAssembly || !globalThis.DecompressionStream || !globalThis.crypto?.subtle) {
+    throw Object.assign(new Error("Unsupported compiler environment"), { code: "unsupported" });
+  }
+  globalThis.fetch = compilerFetch(get, self.location.href, __COMPILER_FILES__, (event) => self.postMessage(event));
+  const bundle = new URL("./toolchain/bundle.js", self.location.href);
+  bundle.searchParams.set("v", __COMPILER_BUNDLE_VERSION__);
+  let toolchain;
+  try {
+    toolchain = await import(bundle.href);
+  } catch {
+    self.postMessage({ kind: "bundleRetry" });
+    bundle.searchParams.set("retry", Date.now());
+    try {
+      toolchain = await import(bundle.href);
+    } catch (error) {
+      throw Object.assign(error, { code: "network", file: "bundle.js" });
+    }
+  }
+  await toolchain.runLLVM(null, {}, { fetchProgress() {} });
+  return toolchain;
 }
 
 self.onmessage = async ({ data: { exercise, sources, onlyFile } }) => {
@@ -30,7 +38,7 @@ self.onmessage = async ({ data: { exercise, sources, onlyFile } }) => {
   try {
     toolchain = await loadCompiler();
   } catch (error) {
-    self.postMessage({ kind: "prepareError", raw: error.message });
+    self.postMessage({ kind: "prepareError", code: error.code, file: error.file, status: error.status, raw: error.message });
     return;
   }
   try {

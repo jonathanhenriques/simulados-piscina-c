@@ -1,7 +1,7 @@
 import { build } from "esbuild";
 import { createHash } from "node:crypto";
 import { spawn } from "node:child_process";
-import { mkdir, readFile, readdir, rm, stat, writeFile, copyFile } from "node:fs/promises";
+import { mkdir, readFile, readdir, stat, writeFile, copyFile } from "node:fs/promises";
 import { gzip } from "node:zlib";
 import { promisify } from "node:util";
 import { join } from "node:path";
@@ -23,25 +23,26 @@ const [catalog] = await Promise.all([new Response(exporter.stdout).text(), expor
 await writeFile(join(dist, "catalog.json"), catalog);
 const assets = ["index.html", "style.css", "icon-192.png"];
 await Promise.all(assets.map((file) => copyFile(join("web", file), join(dist, file))));
-const entryPoints = ["web/app.js", "web/run.worker.js", "web/compile.worker.js"];
-await build({
-  entryPoints, outdir: dist, bundle: true, format: "esm", platform: "browser",
-  target: ["es2022"], external: ["./toolchain/bundle.js"], legalComments: "eof",
-});
 const allAssets = await readdir(toolchain);
-const existingToolchain = new Set(await readdir(join(dist, "toolchain")));
-const lockStat = await stat("package-lock.json");
+const compressedFiles = allAssets.filter((file) => /\.(?:wasm|tar)$/.test(file)).sort();
 const bundlePath = join(dist, "toolchain/bundle.js");
-const bundleStat = existingToolchain.has("bundle.js") ? await stat(bundlePath) : null;
-const reuseToolchain = bundleStat && bundleStat.mtimeMs >= lockStat.mtimeMs;
-if (!reuseToolchain) {
-  await copyFile(join(toolchain, "bundle.js"), bundlePath);
-  for (const file of allAssets.filter((file) => /\.(?:wasm|tar)$/.test(file))) {
-    const original = await readFile(join(toolchain, file));
-    const compressed = await pack(original, { level: 6 });
-    await writeFile(join(dist, "toolchain", file + ".gz"), compressed);
-  }
+const digest = (data) => createHash("sha256").update(data).digest("hex");
+await copyFile(join(toolchain, "bundle.js"), bundlePath);
+const bundleVersion = digest(await readFile(bundlePath)).slice(0, 16);
+const compilerFiles = {};
+for (const file of compressedFiles) {
+  const data = await pack(await readFile(join(toolchain, file)), { level: 6 });
+  await writeFile(join(dist, "toolchain", file + ".gz"), data);
+  compilerFiles[file] = { bytes: data.length, sha256: digest(data) };
 }
+await build({
+  entryPoints: ["web/app.js", "web/run.worker.js", "web/compile.worker.js"],
+  outdir: dist, bundle: true, format: "esm", platform: "browser", target: ["es2022"], legalComments: "eof",
+  define: {
+    __COMPILER_FILES__: JSON.stringify(compilerFiles),
+    __COMPILER_BUNDLE_VERSION__: JSON.stringify(bundleVersion),
+  },
+});
 const licenses = [
   ["LICENSE", "Projeto.txt"],
   ["NOTICE", "NOTICE.txt"],
@@ -58,6 +59,7 @@ hash.update(await readFile("package-lock.json"));
 const version = hash.digest("hex").slice(0, 16);
 const versioned = new Set(["app.js", "catalog.json", "style.css", "compile.worker.js", "run.worker.js"]);
 const cached = assets.map((file) => versioned.has(file) ? `${file}?v=${version}` : file);
+cached.push(`toolchain/bundle.js?v=${bundleVersion}`);
 const index = await readFile(join(dist, "index.html"), "utf8");
 await writeFile(join(dist, "index.html"), index.replaceAll("__VERSION__", version));
 const worker = (await readFile("web/sw.js", "utf8"))

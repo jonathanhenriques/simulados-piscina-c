@@ -160,10 +160,17 @@ export function createQuickPractice(catalog, { saved, save, escape, showDialog }
 
   function reportMarkup(entry, detail = false) {
     if (!entry) return "";
-    const { tone, title, location } = entry;
+    const { tone, title, location, download } = entry;
     const message = detail ? entry.message : entry.terminalMessage ?? entry.message;
+    const mb = (bytes) => (bytes / 1_000_000).toLocaleString(language === "en" ? "en" : "pt-BR", {
+      minimumFractionDigits: 1, maximumFractionDigits: 1,
+    });
     return `<div class="quick-report" data-tone="${tone}">
       <strong>${escape(title)}</strong>
+      ${download ? `<div class="quick-download">
+        <progress aria-label="${escape(title)}" value="${download.loaded}" max="${download.total}"></progress>
+        <span>${t("compilerProgress", { loaded: mb(download.loaded), total: mb(download.total) })}</span>
+      </div>` : ""}
       ${location && fileList().includes(location.file) ? `<button type="button" class="quick-location" data-quick-action="error">
         ${escape(`${location.file}:${location.line}:${location.column}`)}
       </button>` : ""}
@@ -457,7 +464,10 @@ export function createQuickPractice(catalog, { saved, save, escape, showDialog }
     const current = exercise();
     const sources = Object.fromEntries(current.files.map((name) => [name, codeFor(name)]));
     const command = file ? compileCommand(file) : "grademe";
-    const progress = (key) => updateReport("neutral", t(key), `$ ${command}`);
+    const progress = (key, download) => {
+      report = { tone: "neutral", title: t(key, download), message: `$ ${command}`, download };
+      paintReport();
+    };
     if (exam) timedValidation = new AbortController();
     busy = true;
     render();

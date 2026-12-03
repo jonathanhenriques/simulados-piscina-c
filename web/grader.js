@@ -53,15 +53,23 @@ function compile(exercise, sources, progress, signal, onlyFile) {
     };
     progress("gradeWaiting");
     watch(600, "prepareTimeout");
+    let preparing = true;
     compiler.onmessage = ({ data }) => {
       if (data.kind === "ready") {
+        preparing = false;
         progress("compiling");
         watch(45, "compileTimeout");
+      } else if (data.kind === "download") {
+        progress(data.retry ? "compilerDownloadRetry" : "compilerDownload", data);
+      } else if (data.kind === "bundleRetry") {
+        progress("compilerBundleRetry");
       } else {
         done(data, data.kind === "internal" || data.kind === "prepareError");
       }
     };
-    compiler.onerror = (error) => done({ kind: "internal", raw: error.message }, true);
+    compiler.onerror = (error) => done(preparing
+      ? { kind: "prepareError", code: "network", file: "compile.worker.js", raw: error.message }
+      : { kind: "internal", raw: error.message }, true);
     compiler.postMessage({ exercise, sources, onlyFile });
   });
 }
