@@ -17,8 +17,9 @@ from .catalogo import (
 )
 from .dicas import dicas_para
 from .exercicios_linux import (
-    ALIASES_TEMAS, BANCO_LINUX, DIFICULDADES_LINUX, MODULO_DO_EXERCICIO,
-    NIVEIS, ORDEM_PRATICA, TEMAS, resolver_exercicio_linux,
+    ALIASES_TEMAS, ASSUNTOS_TREINO, BANCO_LINUX, CONTEXTOS_TREINO,
+    DIFICULDADES_LINUX, MODULO_DO_EXERCICIO, NIVEIS, ORDEM_PRATICA, TEMAS,
+    filtrar_treino, resolver_assunto, resolver_exercicio_linux,
 )
 from .entrega_git import corrigir_enviado, iniciar_git
 from .sessao import (
@@ -588,6 +589,31 @@ def _resolver_tema(valor):
     return None
 
 
+def escolher_filtros():
+    def escolher(rotulo, opcoes):
+        escrever(f"\n{rotulo}")
+        escrever("  Enter · Todos")
+        numeros = {}
+        for numero, (codigo, titulo) in enumerate(opcoes, 1):
+            numeros[str(numero)] = codigo
+            escrever(f"  {numero:2}. {titulo}")
+        while True:
+            escolha = ler_entrada(colorir("Sua escolha >>> ", "amarelo"))
+            if not escolha or escolha in numeros:
+                return numeros.get(escolha)
+            escrever("Digite um número da lista ou pressione Enter.")
+
+    contexto = escolher("Contextos C00–C13", ((codigo, titulo) for codigo, (titulo, _) in CONTEXTOS_TREINO.items()))
+    assunto = escolher("Assuntos", ((codigo, titulo) for codigo, (titulo, _) in ASSUNTOS_TREINO.items()
+                                   if filtrar_treino(contexto, codigo)[1]))
+    dificuldade = escolher("Dificuldades", ((codigo, ROTULO_DIFICULDADE[codigo])
+                                             for codigo in ("easy", "medium", "hard")
+                                             if filtrar_treino(contexto, assunto, codigo)[1]))
+    if not any((contexto, assunto, dificuldade)):
+        return TREINO_LIVRE[0], None
+    return filtrar_treino(contexto, assunto, dificuldade)
+
+
 def escolher_treino(valor, dificuldade=None):
     tema_resolvido = _resolver_tema(valor)
     if tema_resolvido:
@@ -603,8 +629,9 @@ def escolher_treino(valor, dificuldade=None):
         escrever("\n" + colorir("Como você quer treinar?", "ciano") + "\n")
         tipo = perguntar_opcao((
             ("Treino tradicional", "Dez exercícios de temas variados, do fácil ao avançado."),
-            ("Escolher temas (C00–C13)", "Um módulo rende quatro exercícios. Com dois a cinco módulos, são dois por módulo."),
+            ("Escolher temas do Mergulho C", "Um módulo rende quatro exercícios. Com dois a cinco módulos, são dois por módulo."),
             ("Filtrar por dificuldade", "Dez exercícios filtrados por Fácil, Médio ou Avançado."),
+            ("Filtrar por contexto e assunto", "Pratique por contexto C00–C13, assunto ou dificuldade."),
         ))
         if tipo == "1":
             return TREINO_LIVRE[0], None
@@ -613,6 +640,8 @@ def escolher_treino(valor, dificuldade=None):
             rotulo = ROTULO_DIFICULDADE[nivel]
             escrever(f"\nDificuldade escolhida  {colorir(rotulo, 'ciano')}")
             return f"Treino · {rotulo}", sortear_por_dificuldade(nivel)
+        if tipo == "4":
+            return escolher_filtros()
         temas = escolher_temas()
 
     titulo = ", ".join(tema for tema, _ in temas)
@@ -630,6 +659,8 @@ def main():
     modo.add_argument("--treino", nargs="?", const="", metavar="EXERCÍCIO")
     modo.add_argument("--exame", nargs="?", const="", metavar="TEMA")
     parser.add_argument("--dificuldade", metavar="NÍVEL", help="filtra o treino por facil, medio ou avancado")
+    parser.add_argument("--contexto", metavar="C00–C13", help="seleciona um contexto de treino")
+    parser.add_argument("--assunto", metavar="ASSUNTO", help="filtra por assunto, como ponteiros, listas ou recursao")
     parser.add_argument("--solucoes", action="store_true")
     parser.add_argument("--git", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
@@ -640,6 +671,7 @@ def main():
         print("Use --exame 14 para exercícios fora dos temas ou --exame todos para o catálogo completo.")
         print("Use --treino [0..13, fora-dos-temas ou EXERCÍCIO] e opcionalmente --dificuldade.")
         print('Para abrir pelo título, use --treino "Buscar marcador".')
+        print("Para combinar filtros de treino, use --contexto C01 --assunto ponteiros --dificuldade facil.")
         print("Use --solucoes para salvar soluções no treino ou depois do exame. As pastas ficam em Documentos/Simulados.")
         return
     if not sys.platform.startswith("linux"):
@@ -653,6 +685,19 @@ def main():
         if not dificuldade_cli:
             parser.exit(2, f"Dificuldade desconhecida: {args.dificuldade}. Use facil, medio ou avancado.\n")
     valor_treino = args.treino.strip() if args.treino else None
+    treino_filtrado = None
+    if args.contexto is not None or args.assunto is not None:
+        if args.exame is not None or valor_treino:
+            parser.error("Use --contexto e --assunto com --treino sem valor ou diretamente.")
+        contexto = args.contexto.strip().upper() if args.contexto is not None else None
+        if contexto is not None and contexto not in CONTEXTOS_TREINO:
+            parser.error("Contexto inválido. Escolha de C00 a C13.")
+        assunto = resolver_assunto(args.assunto) if args.assunto is not None else None
+        if args.assunto is not None and assunto is None:
+            parser.error(f"Assunto inválido. Escolha entre {', '.join(ASSUNTOS_TREINO)}.")
+        treino_filtrado = filtrar_treino(contexto, assunto, dificuldade_cli)
+        if not treino_filtrado[1]:
+            parser.error("Nenhum exercício coincide com os filtros escolhidos.")
     if valor_treino and resolver_exercicio_linux(valor_treino) is None and _resolver_tema(valor_treino) is None:
         parser.exit(2, f"Exercício desconhecido: {args.treino}. Confira o nome no catálogo ou no guia Linux.\n")
     faltam = [nome for nome in ("gcc", "nm", "git") if not shutil.which(nome)]
@@ -664,7 +709,7 @@ def main():
         raiz.mkdir(parents=True, exist_ok=True)
         escrever(colorir(NOME_PROJETO, "ciano") + "\n")
         exame = args.exame is not None
-        if not exame and args.treino is None:
+        if not exame and args.treino is None and treino_filtrado is None:
             exame = perguntar_opcao((
                 ("Exame", f"Simulação de {colorir('5 horas', 'verde')} com 10 exercícios e nota."),
                 ("Treino", f"Pratique {colorir('sem limite de tempo', 'verde')}, com lista sorteada ou por temas."),
@@ -677,7 +722,7 @@ def main():
             resumo = (f"A prova tem {duracao} e {PROVA_QUANTIDADE} exercícios sorteados.\n"
                       f"Conteúdo da prova  {rotulo_recorte(recorte)}")
         else:
-            nome_treino, selecionados = escolher_treino(valor_treino, dificuldade=dificuldade_cli)
+            nome_treino, selecionados = treino_filtrado or escolher_treino(valor_treino, dificuldade=dificuldade_cli)
             perfil = TREINO_LIVRE if selecionados is None else None
             total = len(grupos_do_perfil(perfil)) if perfil else len(selecionados)
             quantidade = "1 exercício" if total == 1 else f"{total} exercícios"

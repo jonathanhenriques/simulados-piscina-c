@@ -36,22 +36,24 @@ export function createQuickPractice(catalog, { saved, save, escape, showDialog }
   const solutionFor = (name) => catalog.exercises[name]?.solution;
   const all = [...new Set([...catalog.introductory, ...catalog.modules.flatMap((module) => module.group)])]
     .filter((name) => solutionFor(name));
-  const themes = new Map([["", all], ...catalog.modules.map(({ id, group }) =>
-    [id, group.filter((name) => all.includes(name))])]);
+  const contexts = catalog.contexts;
+  const themes = new Map([["", all], ...[...contexts, ...catalog.modules].map(({ id, group }) => [id, group])]);
+  const topics = new Map(catalog.topics.map(({ id, group }) => [id, new Set(group)]));
+  const difficulties = ["easy", "medium", "hard"];
+  const filteredGroup = (themeId, topicId, diff) => themes.get(themeId).filter((name) =>
+    (!topicId || topics.get(topicId)?.has(name)) && (!diff || catalog.exercises[name].difficulty === diff));
   const theme = themes.has(saved?.theme) ? saved.theme : "";
-  const difficulty = ["easy", "medium", "hard"].includes(saved?.difficulty) ? saved.difficulty : "";
-  const filteredGroup = (themeId, diff) => themes.get(themeId).filter(
-    (name) => !diff || catalog.exercises[name]?.difficulty === diff,
-  );
-  const group = filteredGroup(theme, difficulty);
-  const pool = group.length ? group : themes.get(theme);
+  const topic = filteredGroup(theme, saved?.topic).length ? saved?.topic ?? "" : "";
+  const difficulty = difficulties.includes(saved?.difficulty) && filteredGroup(theme, topic, saved.difficulty).length
+    ? saved.difficulty : "";
+  const pool = filteredGroup(theme, topic, difficulty);
   const renamed = catalog.renamedExercises;
   const lastExercise = renamed[saved?.exercise] ?? saved?.exercise;
-  const initial = pool.includes(lastExercise) ? lastExercise : pickRandom(pool);
+  const initial = pool.includes(lastExercise) ? lastExercise : theme.startsWith("context-") ? pool[0] : pickRandom(pool);
   const restored = restoreExam(saved?.exam, all, renamed);
   const exam = restored && !examFinished(restored) ? restored : null;
   const state = {
-    theme, difficulty: group.length ? difficulty : "", exercise: initial,
+    theme, topic, difficulty, exercise: initial,
     drafts: migrateDrafts(saved?.drafts, renamed),
     mode: saved?.mode === "exam" && exam ? "exam" : "practice",
     exam,
@@ -79,11 +81,7 @@ export function createQuickPractice(catalog, { saved, save, escape, showDialog }
   const exercise = () => catalog.exercises[currentName()];
   const exerciseTitle = (name) => catalog.exercises[name].title?.[language] ?? name;
   const drafts = () => inExam() ? state.exam.drafts : state.drafts;
-  const exerciseNames = () => {
-    if (inExam()) return state.exam.queue;
-    const matches = filteredGroup(state.theme, state.difficulty);
-    return matches.length ? matches : themes.get(state.theme);
-  };
+  const exerciseNames = () => inExam() ? state.exam.queue : filteredGroup(state.theme, state.topic, state.difficulty);
   const diffLabel = (level) => t(level === "easy" ? "diffEasy" : level === "hard" ? "diffHard" : "diffMedium");
   const fileList = () => [...exercise().files, ...(exercise().attachment ? [exercise().attachment[0]] : [])];
   const codeFor = (file) => drafts()[currentName()]?.[file] ?? starterCode(exercise(), file, t("quickBody"));
@@ -198,30 +196,39 @@ export function createQuickPractice(catalog, { saved, save, escape, showDialog }
     const examEnd = state.exam && examFinished(state.exam);
     const activeExam = state.exam && !examEnd;
     const examAction = state.exam && !exam ? (examEnd ? "examReview" : "examResume") : "examStart";
+    const inContext = state.theme.startsWith("context-");
+    const options = (items, selected) => items.map(({ id, name }) =>
+      `<option value="${escape(id)}"${id === selected ? " selected" : ""}>${escape(name[language])}</option>`).join("");
     container.innerHTML = `<section class="quick-workspace" aria-label="Mergulho C">
         <div class="quick-controls">
           <div class="quick-modes" role="group" aria-label="${t("mode")}">
             <button type="button" data-quick-action="mode" data-value="practice" aria-pressed="${!exam}"${disabled}>${t("practice")}</button>
             <button type="button" data-quick-action="mode" data-value="exam" aria-pressed="${Boolean(exam && activeExam)}"${disabled}>${t(examAction)}</button>
           </div>
-          ${exam ? "" : `<label class="quick-theme">${t("quickTheme")}
+          ${exam ? "" : `<label class="quick-theme">${t("quickPath")}
             <select id="quick-theme"${disabled}>
               <option value="">${t("quickAll")}</option>
-              ${catalog.modules.filter(({ id }) => themes.get(id).length).map(({ id, name }) =>
-                `<option value="${escape(id)}"${id === state.theme ? " selected" : ""}>${escape(name[language])}</option>`).join("")}
+              <optgroup label="${t("quickContexts")}">${options(contexts, state.theme)}</optgroup>
+              <optgroup label="${t("quickThemes")}">${options(catalog.modules, state.theme)}</optgroup>
+            </select>
+          </label>
+          <label class="quick-theme">${t("quickTopic")}
+            <select id="quick-topic"${disabled}>
+              <option value="">${t("quickAllTopics")}</option>
+              ${options(catalog.topics.filter(({ id }) => filteredGroup(state.theme, id).length), state.topic)}
             </select>
           </label>
           <label class="quick-theme">${t("quickDifficulty")}
             <select id="quick-difficulty"${disabled}>
               <option value="">${t("quickAllDifficulties")}</option>
-              ${["easy", "medium", "hard"].filter((level) => filteredGroup(state.theme, level).length).map((level) =>
+              ${difficulties.filter((level) => filteredGroup(state.theme, state.topic, level).length).map((level) =>
                 `<option value="${level}"${level === state.difficulty ? " selected" : ""}>${escape(diffLabel(level))}</option>`).join("")}
             </select>
           </label>`}
           <label class="quick-theme">${t("quickExercise")}
             <select id="quick-exercise-choice" title="${escape(exerciseTitle(currentName()))}"${disabled}>
               ${exerciseNames().map((name, i) => `<option value="${escape(name)}"${name === currentName() ? " selected" : ""}>
-                ${exam ? `${i + 1}/${exam.queue.length} · ` : ""}${escape(exerciseTitle(name))} · ${escape(diffLabel(catalog.exercises[name]?.difficulty))}${exam?.approved.includes(name) ? " ✓" : ""}</option>`).join("")}
+                ${exam ? `${i + 1}/${exam.queue.length} · ` : inContext ? `${i + 1}. ` : ""}${escape(exerciseTitle(name))} · ${escape(diffLabel(catalog.exercises[name]?.difficulty))}${exam?.approved.includes(name) ? " ✓" : ""}</option>`).join("")}
             </select>
           </label>
           <div class="quick-timer"><span>${t(exam ? "examTime" : "quickElapsed")}</span><strong id="quick-clock" role="timer"></strong></div>
@@ -347,11 +354,10 @@ export function createQuickPractice(catalog, { saved, save, escape, showDialog }
     render();
   }
 
-  function choose(name, theme) {
+  function choose(name) {
     if (inExam()) state.exam.current = name;
     else {
       state.exercise = name;
-      state.theme = theme;
       state.startedAt = Date.now();
     }
     resetView();
@@ -560,6 +566,7 @@ export function createQuickPractice(catalog, { saved, save, escape, showDialog }
     confirmDialog(`<h2 id="modal-title">${t("quickResetTitle")}</h2>
       <p>${t("quickResetBody")}</p>`, t("quickResetConfirm"), () => {
       state.theme = "";
+      state.topic = "";
       state.difficulty = "";
       state.mode = "practice";
       state.exam = null;
@@ -588,7 +595,7 @@ export function createQuickPractice(catalog, { saved, save, escape, showDialog }
     else if (action === "skip" || action === "next") {
       const next = advanceTarget(action);
       if (busy || !next) return;
-      choose(next, state.theme);
+      choose(next);
       container.querySelector("#quick-code").focus();
     } else if (action === "file") {
       selectedFile = value;
@@ -645,16 +652,20 @@ export function createQuickPractice(catalog, { saved, save, escape, showDialog }
       }, true);
       container.addEventListener("change", (event) => {
         const { id, value } = event.target;
-        if (id === "quick-theme") {
-          const matches = filteredGroup(value, state.difficulty);
-          if (!matches.length) state.difficulty = "";
-          choose((matches[0] ?? themes.get(value)[0]), value);
-        } else if (id === "quick-difficulty") {
-          state.difficulty = value;
-          const matches = filteredGroup(state.theme, value);
-          choose((matches.includes(currentName()) ? currentName() : matches[0]), state.theme);
-        } else if (id === "quick-exercise-choice") choose(value, state.theme);
-        else return;
+        if (id === "quick-exercise-choice") choose(value);
+        else {
+          const filter = { "quick-theme": "theme", "quick-topic": "topic", "quick-difficulty": "difficulty" }[id];
+          if (!filter) return;
+          state[filter] = value;
+          if (!filteredGroup(state.theme, state.topic).length) state.topic = "";
+          if (!filteredGroup(state.theme, state.topic, state.difficulty).length) state.difficulty = "";
+          const matches = exerciseNames();
+          if (filter === "theme" || !matches.includes(currentName())) choose(matches[0]);
+          else {
+            persist();
+            render();
+          }
+        }
         container.querySelector(`#${id}`).focus();
       });
       container.addEventListener("submit", (event) => {

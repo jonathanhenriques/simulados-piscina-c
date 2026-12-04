@@ -5,6 +5,7 @@ import sys
 from .catalogo import PROVA_EXTRAS, PROVA_LOCAL, PROVA_QUANTIDADE, RECORTES_PROVA
 from .corretor import LIMITE_BYTES, LIMITE_EXECUCAO, montar_driver
 from .dicas import dicas_para
+from .percursos import ASSUNTOS, CONTEXTOS
 from .preferencias import GUIA
 from .titulos import titulo_exercicio
 from .unificado import (
@@ -69,6 +70,14 @@ def exportar():
             for codigo, tema_pt, tema_en, grupo in sorted(
                 MODULOS_UNIFICADOS, key=lambda modulo: modulo[0] != "VARIADOS"
             )
+        ],
+        "contexts": [
+            {"id": f"context-{codigo}", "name": {"pt": f"{codigo} · {pt}", "en": f"{codigo} · {en}"}, "group": grupo}
+            for codigo, pt, en, grupo in CONTEXTOS
+        ],
+        "topics": [
+            {"id": codigo, "name": {"pt": pt, "en": en}, "group": grupo}
+            for codigo, pt, en, grupo in ASSUNTOS
         ],
         "introductory": [NOMES_INGLES.get(n, n) for n in GUIA],
         "renamedExercises": RENOMEADOS,

@@ -4,7 +4,9 @@ Projeto independente de treino de C com desafios próprios, disponível no termi
 
 ## Navegador
 
-Acesse o [Mergulho C no GitHub Pages](https://jonathanhenriques.github.io/simulados-piscina-c/). A página abre direto no editor. **Treino** permite escolher o tema e o exercício e mostra o tempo decorrido, sem limite. Em **Simular exame**, escolha até qual tema vai o conteúdo ou use o catálogo completo. A prova tem cinco horas e sorteia 10 exercícios em dificuldade crescente, incluindo três desafios extras sobre o conteúdo escolhido.
+Acesse o [Mergulho C no GitHub Pages](https://jonathanhenriques.github.io/simulados-piscina-c/). A página abre direto no editor. Em **Treino**, use **Percurso** para escolher um contexto C00–C13 ou um tema do Mergulho C. Combine com **Assunto** e **Dificuldade** ou filtre apenas pelo que quer estudar. Os contextos organizam desafios próprios por competências em uma ordem sugerida. A quantidade de desafios e a cobertura variam. O C09 cobre entregas com vários arquivos e o C10 cobre entrada e saída pelo terminal. O cronômetro do treino mostra o tempo decorrido, sem limite.
+
+Em **Simular exame**, escolha até qual tema vai o conteúdo ou use o catálogo completo. A prova tem cinco horas e sorteia 10 exercícios em dificuldade crescente, incluindo três desafios extras sobre o conteúdo escolhido.
 
 Nos dois modos, escreva ou cole código e consulte **Ver solução**. Use **Compilar** para verificar o arquivo C e **Validar** para rodar os testes. Após a aprovação, use **Próximo exercício** para avançar. O terminal mostra os diagnósticos do Clang com links para a linha e a coluna no editor. Em telas largas, arraste o divisor para ajustar a largura dos painéis.
 
@@ -19,6 +21,8 @@ No menu, escolha **1. Exame** e indique até qual tema vai o conteúdo, de `0` a
 As pastas `subjects/`, `rendu/` e `traces/` ficam juntas em `Documentos/Simulados/p01/`. Digite `subject`, `rendu` ou `trace` no prompt `exam>` para abrir uma nova janela de terminal na pasta correspondente.
 
 Use `./exameshell --exame` para escolher o tema ou indique-o na linha de comando, como em `./exameshell --exame 3`. O comando `./exameshell --treino` aceita o número de um tema, um atalho ou o nome de um exercício, como em `./exameshell --treino ponteiros` ou `./exameshell --treino draw_meter`. No treino, use `dica` para revelar uma pista por vez e `solucao` para ver o código no terminal. No exame, esses comandos aparecem na revisão após o resultado final. A prova e o treino já criam um repositório em `rendu/`. Teste a compilação com o comando mostrado no terminal. O `grademe` corrige o último commit enviado com `git push` ao remoto local da sessão.
+
+No menu de treino, escolha **4. Filtrar por contexto e assunto**. Pressione Enter para deixar uma etapa aberta a todas as opções. Você também pode abrir direto com `./exameshell --contexto C01 --assunto ponteiros --dificuldade facil` ou `./exameshell --assunto recursao`.
 
 Para chamar `exameshell` de qualquer pasta, crie um atalho em `~/.local/bin`. O terminal procura pelo comando nas pastas do `PATH`. Os passos estão no [guia de uso](docs/GUIA.md#no-linux).
 

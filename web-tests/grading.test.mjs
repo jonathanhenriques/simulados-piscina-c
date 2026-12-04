@@ -54,6 +54,22 @@ test("the workspace catalog exports eligible exercises without legacy exam modes
   assert.deepEqual(exercises.spot_marker.cases.slice(0, 2).map(({ out }) => out), ["sinal\n", "limpo\n"]);
 });
 
+test("practice contexts and topics reference the same original challenges", () => {
+  assert.deepEqual(catalog.contexts.map(({ id }) => id), Array.from(
+    { length: 14 }, (_, i) => `context-C${String(i).padStart(2, "0")}`,
+  ));
+  const pointers = catalog.topics.find(({ id }) => id === "ponteiros");
+  const recursion = catalog.topics.find(({ id }) => id === "recursao");
+  assert.deepEqual(catalog.contexts[1].group.slice(0, 3), ["clamp_value", "order_two_bounds", "assign_to_boxes"]);
+  assert.ok(catalog.contexts[1].group.slice(0, 3).every((name) => pointers.group.includes(name)));
+  assert.ok(recursion.group.includes("drop_sum_by_three") && recursion.group.includes("sum_tree"));
+  for (const { group } of [...catalog.contexts, ...catalog.topics]) {
+    assert.equal(new Set(group).size, group.length);
+    assert.ok(group.every((name) => exercises[name]?.solution));
+  }
+  assert.equal(new Set(catalog.topics.flatMap(({ group }) => group)).size, Object.keys(exercises).length);
+});
+
 test("each scope draws seven eligible list exercises and three extra challenges", () => {
   const rank = { easy: 0, medium: 1, hard: 2 };
   const lists = catalog.modules.filter(({ id }) => id !== "VARIADOS");

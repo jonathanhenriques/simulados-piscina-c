@@ -2,6 +2,7 @@
 from unicodedata import combining, normalize
 
 from .catalogo import GRUPOS_TERMINAL
+from .percursos import ASSUNTOS, CONTEXTOS
 from .titulos import TITULOS_PT
 from .unificado import (
     DIFICULDADES_UNIFICADAS, EXERCICIOS_UNIFICADOS, MODULO_DO_EXERCICIO,
@@ -14,6 +15,12 @@ ORDEM_PRATICA = {codigo: grupo for codigo, _, _, grupo in MODULOS_UNIFICADOS}
 TEMAS = {
     codigo.lower(): (tema_pt, grupo)
     for codigo, tema_pt, _, grupo in MODULOS_UNIFICADOS
+}
+CONTEXTOS_TREINO = {
+    codigo: (f"{codigo} · {titulo}", grupo) for codigo, titulo, _, grupo in CONTEXTOS
+}
+ASSUNTOS_TREINO = {
+    codigo: (titulo, grupo) for codigo, titulo, _, grupo in ASSUNTOS
 }
 ALIASES_TEMAS = {
     "fora-dos-temas": "variados",
@@ -43,6 +50,27 @@ DIFICULDADES_LINUX = {
 def normalizar_titulo(texto):
     sem_acentos = "".join(c for c in normalize("NFD", texto.casefold()) if not combining(c))
     return " ".join(sem_acentos.split())
+
+
+def resolver_assunto(chave):
+    chave = normalizar_titulo(chave)
+    if chave in ASSUNTOS_TREINO:
+        return chave
+    return next((codigo for codigo, (titulo, _) in ASSUNTOS_TREINO.items()
+                 if normalizar_titulo(titulo) == chave), None)
+
+
+def filtrar_treino(contexto=None, assunto=None, dificuldade=None):
+    titulo, candidatos = CONTEXTOS_TREINO[contexto] if contexto else ("", NIVEIS)
+    if assunto:
+        rotulo, grupo = ASSUNTOS_TREINO[assunto]
+        titulo = f"{titulo} · {rotulo}" if titulo else rotulo
+        candidatos = [nome for nome in candidatos if nome in grupo]
+    if dificuldade:
+        rotulo = ROTULO_DIFICULDADE[dificuldade]
+        titulo = f"{titulo} · {rotulo}" if titulo else rotulo
+        candidatos = [nome for nome in candidatos if DIFICULDADES_UNIFICADAS[nome] == dificuldade]
+    return f"Treino · {titulo}" if titulo else "Treino", list(candidatos)
 
 
 EXERCICIOS_POR_TITULO = {
