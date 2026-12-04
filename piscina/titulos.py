@@ -1,4 +1,5 @@
 """Títulos de leitura para o catálogo, separados dos identificadores em C."""
+from .modelos import COLECOES
 
 TITULOS_PT = {
     "beacon_line": "Aviso de farol ativo",
@@ -137,5 +138,9 @@ TITULOS_PT = {
 }
 
 
+
+TITULOS_MODELOS = {nome: titulo for lista in COLECOES for nome, titulo in lista.titulos.items()}
+
+
 def titulo_exercicio(nome, idioma="pt"):
-    return TITULOS_PT.get(nome, nome) if idioma == "pt" else nome
+    return TITULOS_MODELOS.get(nome, TITULOS_PT.get(nome, nome)) if idioma == "pt" else nome

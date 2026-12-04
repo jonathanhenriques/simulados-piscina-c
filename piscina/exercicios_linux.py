@@ -3,7 +3,7 @@ from unicodedata import combining, normalize
 
 from .catalogo import GRUPOS_TERMINAL
 from .percursos import ASSUNTOS, CONTEXTOS
-from .titulos import TITULOS_PT
+from .titulos import TITULOS_MODELOS, TITULOS_PT
 from .unificado import (
     DIFICULDADES_UNIFICADAS, EXERCICIOS_UNIFICADOS, MODULO_DO_EXERCICIO,
     MODULOS_UNIFICADOS, RENOMEADOS, ROTULO_DIFICULDADE,
@@ -17,7 +17,7 @@ TEMAS = {
     for codigo, tema_pt, _, grupo in MODULOS_UNIFICADOS
 }
 CONTEXTOS_TREINO = {
-    codigo: (f"{codigo} · {titulo}", grupo) for codigo, titulo, _, grupo in CONTEXTOS
+    codigo: (titulo, grupo) for codigo, titulo, _, grupo in CONTEXTOS
 }
 ASSUNTOS_TREINO = {
     codigo: (titulo, grupo) for codigo, titulo, _, grupo in ASSUNTOS
@@ -74,7 +74,7 @@ def filtrar_treino(contexto=None, assunto=None, dificuldade=None):
 
 
 EXERCICIOS_POR_TITULO = {
-    normalizar_titulo(titulo): nome for nome, titulo in TITULOS_PT.items()
+    normalizar_titulo(titulo): nome for titulos in (TITULOS_PT, TITULOS_MODELOS) for nome, titulo in titulos.items()
 }
 
 

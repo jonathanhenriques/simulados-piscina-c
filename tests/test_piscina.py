@@ -5,24 +5,26 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stdout
+from io import StringIO
 from pathlib import Path
 from unittest.mock import patch
 
-from piscina.__main__ import normalizar_recorte, sortear_temas
+from piscina.__main__ import mostrar_status, normalizar_recorte, revisar, sortear_temas
 from piscina.catalogo import (
-    BANCO, GRUPOS_TERMINAL, PROVA_LOCAL, PROVA_VARIADOS, RECORTES_PROVA, TREINO_LIVRE, grupos_do_perfil,
+    BANCO, GRUPOS_TERMINAL, PROVA_LOCAL, PROVA_POR_DIFICULDADE, PROVA_VARIADOS, RECORTES_PROVA, TREINO_LIVRE, grupos_do_perfil,
 )
 from piscina.corretor import SEPARADOR_TEXTO, corrigir
 from piscina.entrega_git import corrigir_enviado, executar_git, iniciar_git
 from piscina.exercicios_linux import (
     BANCO_LINUX, DIFICULDADES_LINUX, EXERCICIOS_POR_TITULO, NIVEIS, ORDEM_PRATICA, TEMAS,
-    resolver_exercicio_linux,
+    filtrar_treino, resolver_exercicio_linux,
 )
 from piscina.idioma import idioma
 from piscina.novos_desafios import DESAFIOS_NOVOS, EXTRAS_NOVOS, NOVOS_POR_TEMA
 from piscina.titulos import titulo_exercicio
 from piscina.sessao import caminho_enunciado, criar, preparar, sortear, sortear_prova
-from piscina.unificado import DIFICULDADES_UNIFICADAS
+from piscina.unificado import DIFICULDADES_UNIFICADAS, MODELOS
 from piscina.solucoes import arquivos_esperados, copiar_solucao, obter_solucao, tem_solucao
 
 
@@ -120,7 +122,7 @@ class SessaoTest(unittest.TestCase):
     def test_catalogo_e_sorteio(self):
         self.assertEqual(len(ORDEM_PRATICA), 15)
         self.assertEqual(len(DESAFIOS_NOVOS), 70)
-        self.assertEqual(len(BANCO_LINUX), 133)
+        self.assertEqual(len(BANCO_LINUX), 277)
         self.assertEqual(set(EXERCICIOS_POR_TITULO.values()), set(BANCO_LINUX))
         for i in range(14):
             tema = f"C{i:02d}"
@@ -131,29 +133,39 @@ class SessaoTest(unittest.TestCase):
         for _ in range(25):
             sorteados = sortear(TREINO_LIVRE)
             self.assertEqual(len(set(sorteados)), 10)
-            self.assertEqual(
-                [DIFICULDADES_LINUX[nome] for nome in sorteados],
-                ["Fácil"] * 5 + ["Médio"] * 4 + ["Avançado"],
-            )
+            niveis = [DIFICULDADES_LINUX[nome] for nome in sorteados]
+            self.assertEqual(niveis[:5], ["Fácil"] * 5)
+            self.assertEqual(niveis[5:], ["Médio"] * 4 + ["Difícil"])
         self.assertIn("draw_meter", ORDEM_PRATICA["C00"])
         self.assertIn("sensor_band.h", ORDEM_PRATICA["C11"])
-        self.assertEqual({p.parent.name for p in Path("piscina/gabaritos").glob("*/*")}, set(BANCO_LINUX))
+        self.assertEqual({p.parent.name for p in Path("piscina/gabaritos").glob("*/*")},
+                         {nome for grupo in ORDEM_PRATICA.values() for nome in grupo})
+
+    def test_modelos_e_assuntos_de_entrada(self):
+        self.assertEqual([len(grupo) for _, grupo in MODELOS], [18, 18, 26, 12, 12, 18, 8, 12, 12])
+        titulo, nomes = filtrar_treino("C00")
+        self.assertIn("Modelo lista C00", titulo)
+        self.assertEqual(nomes[:3], ["show_char", "show_alphabet", "show_reverse_alphabet"])
+        for prefixo in ("ponteiros", "listas"):
+            for numero in (1, 2):
+                _, nomes = filtrar_treino(assunto=f"{prefixo}-{numero}")
+                self.assertTrue(nomes)
+                self.assertEqual({DIFICULDADES_UNIFICADAS[nome] for nome in nomes}, {"easy"})
 
     def test_abre_exame_e_cria_pastas_diretamente_na_raiz(self):
-        output = self.terminal("1\n15\n3\n\n")
-        self.assertIn("Comandos da prova", output)
-        self.assertIn("Digite de 0 a 13 para escolher um tema, 14 para Fora dos temas ou todos.", output)
-        for numero in range(14):
-            self.assertIn(f"{numero:2}. {TEMAS[f'c{numero:02}'][0]}", output)
-        self.assertIn("14. Fora dos temas", output)
-        self.assertIn("Conteúdo da prova  Até Dígitos e frações", output)
-        self.assertIn("Nível 0", output)
-        self.assertNotIn("Escolha uma opção", output)
-        self.assertIn("Exercícios concluídos  0/10", output)
-        self.assertIn("A prova tem 5 horas e 10 exercícios sorteados.", output)
+        output = self.terminal("1\n")
+        self.assertIn("10 exercícios · 5 horas · 10 pontos por acerto", output)
+        self.assertNotIn("exercícios fáceis", output)
+        self.assertNotIn("Conteúdo da prova >>>", output)
+        self.assertNotIn("Pressione Enter para começar.", output)
+        self.assertIn("Conteúdo da prova  Catálogo completo", output)
+        self.assertIn("Exercícios resolvidos  0/10", output)
+        self.assertIn("Sua nota atual é 0/100.", output)
+        self.assertIn("A prova termina em", output)
         self.assertIn("Restam 5 h 00 min 00 s.", output)
         self.assertTrue(output.rstrip().endswith("Mergulho C · Criado com  ❤️  por Jonathan"))
-        abertura = output[:output.index("Pressione Enter para começar.")]
+        self.assertTrue(output.endswith("Jonathan\n\n\n\n"))
+        abertura = output[:output.index("Mergulho C · Exame")]
         self.assertNotIn("editor", abertura)
         self.assertNotIn("Criado com", abertura)
         pasta, = self.pasta.glob("p[0-9]*")
@@ -163,53 +175,102 @@ class SessaoTest(unittest.TestCase):
         self.assertTrue(enunciado.is_file())
         self.assertEqual(enunciado.name, f"subject.{enunciado.parent.name}.txt")
         self.assertNotIn("Arquivos da entrega", output)
-        self.assertIn("Arquivos da entrega:", enunciado.read_text())
-        self.assertIn(f"0: {titulo_exercicio(enunciado.parent.name)} por 10 pontos possíveis (Atual)", output)
-        self.assertIn(
-            "\n    Comandos\n    status: Progresso e tempo / grademe: Submeter exercício\n"
-            "    finish: Encerrar\n"
-            "    Abrir terminal  rendu: rendu/ / trace: traces/ / subject: subjects/", output,
-        )
-        self.assertIn("Resultado de cada correção, com os detalhes do acerto ou da falha.", output)
+        self.assertIn("Arquivos esperados:", enunciado.read_text())
+        self.assertIn(f"Exercício atual  {titulo_exercicio(enunciado.parent.name)}", output)
+        self.assertNotIn("pular    Avançar com falha", output)
+        self.assertNotIn("Pulados", output)
+        self.assertIn("Abrir novo terminal", output)
+        self.assertIn("subject  Enunciados e anexos", output)
+        self.assertIn("rendu    Repositório de entrega", output)
+        self.assertIn("trace    Resultados das correções", output)
+        self.assertIn(f"Enunciado  {enunciado}", output)
+        self.assertIn(f"Entrega    {pasta / 'rendu' / enunciado.parent.name}/", output)
+        self.assertIn(f"Correções  {pasta / 'traces'}/", output)
+        self.assertNotIn("\n      git push\n", output)
+        self.assertLess(output.index("Restam"), output.index("Comandos"))
+        self.assertLess(output.index("Comandos"), output.index("mergulho>"))
         rendu = pasta / "rendu"
         self.assertEqual([arq.name for arq in rendu.iterdir()], [".git"])
         self.assertIn(b"main", executar_git(rendu, "status").stdout)
         self.assertTrue((pasta / ".entregas.git").is_dir())
-        passos = ("git add .", 'git commit -m "Entrega do exercício"', "git status", "git ls-files", "git push")
-        indices = [output.index(f"\n      {passo}\n") for passo in passos]
-        self.assertEqual(indices, sorted(indices))
         self.assertFalse((pasta / ".sessao.json").exists())
 
     def test_treino_abre_sem_menu_e_registra_falha_e_trace(self):
         conteudo = "\ngrademe\nn\ngrademe\ns\n\nstatus\nfinish\ns\n"
         output = self.terminal(conteudo, "--treino", "linha_de_onda")
         pasta, = self.pasta.glob("t[0-9]*")
-        self.assertIn("Treino de C · Em andamento", output)
+        self.assertIn("Mergulho C · Treino", output)
         self.assertNotIn("Tempo restante", output)
         self.assertIn("Tempo decorrido", output)
         self.assertNotIn("Nota", output)
-        self.assertEqual(output.count("Aguarde a conclusão da correção"), 1)
-        self.assertNotIn("Certo.", output)
+        self.assertEqual(output.count("Corrigindo a entrega"), 1)
+        abertura, _, confirmacao = output.partition("Antes de continuar")
+        self.assertNotIn("\n      git push\n", abertura)
+        passos = ("git status", "git add -- wave_line/", 'git commit -m "Entrega do exercício"',
+                  "git status", "git ls-files -- wave_line/", "git push")
+        indices = []
+        for passo in passos:
+            indices.append(confirmacao.index(f"\n      {passo}\n", indices[-1] + 1 if indices else 0))
+        self.assertEqual(indices, sorted(indices))
+        self.assertLess(indices[-1], confirmacao.index("Tem certeza? [s/y/N]"))
         falha = output.index("\n    >>> Falha <<<\n")
-        self.assertIn("Pressione Enter para continuar", output[falha:])
-        self.assertIn("0: Linha de ondas (Falha)", output[falha:])
-        self.assertIn("1: Linha de ondas (Atual)", output[falha:])
+        self.assertIn("Aperte Enter para continuar", output[falha:])
+        self.assertIn("0. wave_line · Falha", output[falha:])
         self.assertNotIn("Nenhuma entrega enviada pelo Git", output)
         self.assertIn("Treino de C · Encerrada", output)
-        self.assertIn("Resumo do desempenho", output)
-        self.assertIn("Modo escolhido  Treino de C", output)
         self.assertIn("Tempo utilizado", output)
-        self.assertIn("Nível 0: Linha de ondas · Pendente · Falhas 1", output)
+        self.assertIn("1. Linha de ondas · Pendente · Falhas 1", output)
         trace, = (pasta / "traces").iterdir()
         self.assertEqual(trace.name, "0-0_wave_line.trace")
         self.assertIn("Nenhuma entrega enviada pelo Git", trace.read_text())
         self.assertIn(f"\n{SEPARADOR_TEXTO}\n", trace.read_text())
 
+    def test_historico_do_exame_agrupa_tentativas_por_nivel(self):
+        pasta, sessao = criar(self.pasta, "Prova de C", ["show_char", "set_to_ten"], pontos=10, minutos=300)
+        sessao.registrar_tentativa()
+        sessao.registrar_tentativa(passou=True)
+        with redirect_stdout(StringIO()) as saida:
+            mostrar_status(pasta, sessao, BANCO_LINUX["set_to_ten"])
+        texto = saida.getvalue()
+        esperado = (
+            "Você está no nível 1.", "Sua nota atual é 10/100.", "Nível 0",
+            "0. show_char · 10 pontos possíveis · Falha", "1. show_char · 10 pontos obtidos · Sucesso",
+            "Nível 1", "0. set_to_ten · 10 pontos possíveis · Atual", "Exercício atual  Guardar 10 por ponteiro",
+            f"Entrega    {pasta / 'rendu' / 'set_to_ten'}/", "A prova termina em", "Comandos",
+        )
+        posicoes = [texto.index(trecho) for trecho in esperado]
+        self.assertEqual(posicoes, sorted(posicoes))
+
+    def test_exame_recusa_pular_sem_avancar_nem_registrar_falha(self):
+        output = self.terminal("1\npular\nstatus\nfinish\ns\n")
+        self.assertIn("No exame, resolva o exercício atual para avançar.", output)
+        self.assertNotIn("Pular e registrar uma falha?", output)
+        self.assertNotIn("Você está no nível 1.", output)
+        self.assertIn("Nota final  0/100", output)
+        self.assertIn("Tentativas  0 · Falhas  0", output)
+        self.assertFalse(list(self.pasta.glob("p01/traces/*.trace")))
+
+    def test_pular_no_treino_registra_falha_e_avanca(self):
+        output = self.terminal("pular\nn\npular\ny\nfinish\ns\n", "--treino", "C01")
+        self.assertIn("pular    Avançar com falha", output)
+        self.assertIn("Você está no nível 1.", output)
+        self.assertIn("Exercício atual  Guardar 21 por dois ponteiros", output)
+        self.assertIn("Tentativas  1 · Falhas  1", output)
+        self.assertIn("1. Guardar 10 por ponteiro · Pulado · Falhas 1", output)
+        trace, = self.pasta.glob("t01/traces/*.trace")
+        self.assertEqual(trace.name, "0-0_set_to_ten.trace")
+        self.assertIn("$> pular", trace.read_text())
+        self.assertIn("vale zero pontos", trace.read_text())
+
+        treino = self.terminal("pular\ns\n", "--treino", "show_char")
+        self.assertIn("Treino de C · Concluída", treino)
+        self.assertIn("Exercícios resolvidos  0/1  ·  Pulados  1", treino)
+
     def test_nova_execucao_abre_outra_pasta_sem_retoma(self):
         self.terminal("\n", "--exame", "todos")
         arquivo = self.pasta / ".ultimos-sorteios.json"
         primeira = json.loads(arquivo.read_text())[PROVA_LOCAL[0]]
-        output = self.terminal("1\ntodos\n\nfinish\ns\n")
+        output = self.terminal("1\nfinish\ns\n")
         segunda = json.loads(arquivo.read_text())[PROVA_LOCAL[0]]
         self.assertTrue(set(primeira).isdisjoint(segunda))
         self.assertEqual(len(segunda), 10)
@@ -229,12 +290,16 @@ class SessaoTest(unittest.TestCase):
         self.assertEqual(normalizar_recorte("Variados"), PROVA_VARIADOS)
         for invalido in ("", "-1", "15"):
             self.assertIsNone(normalizar_recorte(invalido))
-        rank = {"easy": 0, "medium": 1, "hard": 2}
+        rank = {nivel: i for i, nivel in enumerate(PROVA_POR_DIFICULDADE)}
+        sequencia = [nivel for nivel, n in PROVA_POR_DIFICULDADE.items() for _ in range(n)]
         for recorte, (listas, extras) in RECORTES_PROVA.items():
             with self.subTest(recorte=recorte):
                 for _ in range(15):
                     fila = sortear_prova(recorte)
                     self.assertEqual(len(set(fila)), 10)
+                    if recorte == "all":
+                        self.assertEqual([DIFICULDADES_UNIFICADAS[nome] for nome in fila], sequencia)
+                        continue
                     self.assertEqual(sum(nome in listas for nome in fila), 7)
                     self.assertEqual(sum(nome in extras for nome in fila), 3)
                     dificuldades = [rank[DIFICULDADES_UNIFICADAS[nome]] for nome in fila]
@@ -252,7 +317,7 @@ class SessaoTest(unittest.TestCase):
         self.assertEqual(len(set(primeira) & set(segunda)), inevitaveis)
 
     def test_exame_fora_das_listas_usa_apenas_variados(self):
-        output = self.terminal("1\n14\n\nfinish\ns\n")
+        output = self.terminal("\nfinish\ns\n", "--exame", "14")
         self.assertIn("Conteúdo da prova  Fora dos temas", output)
         arquivo = self.pasta / ".ultimos-sorteios.json"
         fila = json.loads(arquivo.read_text())[PROVA_LOCAL[0]]
@@ -262,7 +327,7 @@ class SessaoTest(unittest.TestCase):
         self.assertTrue(set(fila).isdisjoint(listas))
         niveis = [DIFICULDADES_UNIFICADAS[nome] for nome in fila]
         self.assertEqual(niveis[:2], ["easy", "easy"])
-        self.assertEqual(niveis, sorted(niveis, key=("easy", "medium", "hard").index))
+        self.assertEqual(niveis, sorted(niveis, key=tuple(PROVA_POR_DIFICULDADE).index))
 
     def test_treino_sem_tema_sorteia_dez_e_menu_tem_dois_modos(self):
         output = self.terminal("2\n1\n\nfinish\ns\n")
@@ -289,16 +354,17 @@ class SessaoTest(unittest.TestCase):
         preparar(pasta, programa)
         preparar(pasta, funcao)
         texto = caminho_enunciado(pasta, programa).read_text()
-        self.assertIn("Exercício: Linha de ondas", texto)
-        self.assertIn("Arquivos da entrega: wave_line.c", texto)
-        self.assertIn("Funções externas permitidas: write", texto)
+        self.assertTrue(texto.startswith("Nome do exercício: wave_line\nArquivos esperados: wave_line.c\nFunções permitidas: write\n\n"))
         self.assertIn("Entrega de programa. Inclua main.", texto)
         self.assertNotIn("declarada da seguinte forma", texto)
-        self.assertIn('$ ./wave_line\nSaída: "~.~.~\\n"', texto)
+        self.assertIn("$ ./wave_line | cat -e\n~.~.~$", texto)
 
         texto = caminho_enunciado(pasta, funcao).read_text()
         self.assertIn(f"{funcao.prototipo};", texto)
-        self.assertIn("Entrega de função. Não inclua main.", texto)
+        self.assertLess(texto.index("Funções permitidas:"), texto.index(funcao.pt))
+        self.assertLess(texto.index(funcao.pt), texto.index(funcao.prototipo))
+        self.assertLess(texto.index(funcao.prototipo), texto.index("Exemplos"))
+        self.assertIn("Entrega de função. O corretor fornece a main de teste.", texto)
         self.assertIn("cc -Wall -Wextra -Werror -c clamp_value.c", texto)
 
     def test_git_corrige_ultima_versao_enviada(self):
@@ -339,24 +405,42 @@ class SessaoTest(unittest.TestCase):
 
     def test_temas_cobrem_variacoes_e_escolha_de_ponteiros(self):
         self.assertEqual(len(TEMAS), 15)
-        output = self.terminal("2\n2\n\nfinish\ns\n", "--treino")
-        self.assertIn("Como você quer treinar?", output)
-        self.assertLess(output.index("15. Fora dos temas"), output.index("1. Primeiras saídas"))
+        output = self.terminal("finish\ns\n", "--treino", "1")
+        self.assertNotIn("Escolher temas", output)
         self.assertIn("Exercícios resolvidos  0/4", output)
-        self.assertIn("Modo escolhido  Treino · Texto no próprio vetor", output)
+        self.assertIn("Treino · Texto no próprio vetor", output)
         enunciado, = self.pasta.glob("t01/subjects/*/subject.*.txt")
         self.assertIn(enunciado.parent.name, TEMAS["c01"][1])
         saida_dif = self.terminal("3\n3\n\nfinish\ns\n", "--treino")
-        self.assertIn("Modo escolhido  Treino · Avançado", saida_dif)
+        self.assertIn("3. Por dificuldade\n       Escolha entre fácil, médio e difícil.\n\n    Escolha > ", saida_dif)
+        self.assertIn("1. Fácil\n    2. Médio\n    3. Difícil\n\n    Escolha > ", saida_dif)
+        self.assertIn("Treino · Difícil", saida_dif)
         enunciado_dif, = self.pasta.glob("t02/subjects/*/subject.*.txt")
-        self.assertEqual(DIFICULDADES_LINUX[enunciado_dif.parent.name], "Avançado")
+        self.assertEqual(DIFICULDADES_LINUX[enunciado_dif.parent.name], "Difícil")
 
-    def test_treino_multitema_respeita_limite_e_ordena_por_dificuldade(self):
-        output = self.terminal("2\n2\n1,2,3,4,5,6\n18\n1, 4, 6\n\nfinish\ns\n")
-        self.assertIn("Escolha até 5 temas diferentes por sessão.", output)
-        self.assertIn("Use apenas números da lista, separados por vírgulas.", output)
-        self.assertIn("Exercícios resolvidos  0/6", output)
-        self.assertIn("Temas escolhidos  Primeiras saídas, Dígitos e frações, Janelas e rotações", output)
+    def test_modelos_e_assuntos_omitem_pergunta_com_nivel_unico(self):
+        output = self.terminal("2\n2\n0\n1\nfinish\ns\n")
+        self.assertIn("2. Modelos e assuntos", output)
+        self.assertRegex(output, r"Escolha > \n{8,}    Treino\n")
+        self.assertRegex(output, r"Escolha > \n{8,}    Modelo de lista\n")
+        self.assertIn("0. C00", output)
+        self.assertIn("13. C13", output)
+        self.assertIn("Digite um número de 0 a 13. Aperte Enter para todos.", output)
+        self.assertIn("1. Declarar variáveis (básico)", output)
+        self.assertNotIn("Dificuldade >", output)
+        self.assertNotIn("Pressione Enter para começar.", output)
+        self.assertIn("Exercício atual", output)
+        self.assertIn("Treino · Modelo lista C00 · Declarar variáveis (básico)", output)
+
+    def test_menu_mostra_apenas_os_grupos_numerados_de_ponteiros(self):
+        output = self.terminal("2\n2\n1\n")
+        self.assertIn(". Ponteiros 1", output)
+        self.assertIn(". Ponteiros 2", output)
+        self.assertNotRegex(output, r"\. Ponteiros(?: {2,}|\n)")
+        saida_cli = self.terminal("finish\ns\n", "--assunto", "ponteiros")
+        self.assertIn("Treino · Ponteiros", saida_cli)
+
+    def test_sorteio_de_temas_ordena_por_dificuldade(self):
         temas = list(TEMAS.values())[:5]
         sorteados = sortear_temas(temas)
         self.assertEqual(len(set(sorteados)), 10)
@@ -396,22 +480,42 @@ class SessaoTest(unittest.TestCase):
         self.assertEqual(resolver_exercicio_linux("spot_marker"), "spot_marker")
         saida = self.terminal("\nfinish\ns\n", "--treino", "Buscar marcador")
         self.assertIn("Exercício atual  Buscar marcador", saida)
-        self.assertIn("cc -Wall -Wextra -Werror spot_marker.c", saida)
         subject, = self.pasta.glob("t01/subjects/spot_marker/subject.spot_marker.txt")
-        self.assertIn("Arquivos da entrega: spot_marker.c", subject.read_text())
+        self.assertIn("Arquivos esperados: spot_marker.c", subject.read_text())
+        self.assertIn("cc -Wall -Wextra -Werror spot_marker.c", subject.read_text())
 
     def test_dicas_progressivas_e_solucoes_depois_do_exame(self):
         treino = self.terminal("\ndica\n\ndica\n\nfinish\ns\n", "--treino", "clamp_value")
-        self.assertLess(treino.index("Dica 1 de 2"), treino.index("Dica 2 de 2"))
+        self.assertLess(treino.index("Dica 1/2 |"), treino.index("Dica 2/2 |"))
         subject, = (self.pasta / "t01" / "subjects").glob("*/subject.*.txt")
-        self.assertIn("Funções externas permitidas: nenhuma", subject.read_text())
+        self.assertIn("Funções permitidas: nenhuma", subject.read_text())
 
         exame = self.terminal("\ndica\nsolucao\nfinish\ns\n", "--exame", "0", "--solucoes")
         self.assertEqual(exame.count("Dicas e soluções ficam disponíveis na revisão"), 2)
-        self.assertNotIn("Dica 1 de 2", exame)
+        self.assertNotIn("Dica 1/2 |", exame)
         self.assertNotIn("Solução de ", exame)
         self.assertLess(exame.index("Nota final"), exame.index("Soluções da revisão"))
         self.assertTrue(list((self.pasta / "p01" / "solucoes").glob("*/*.c")))
+
+    def test_revisao_do_exame_separa_as_telas(self):
+        exercicio = BANCO_LINUX["show_char"]
+        saida = StringIO()
+        entradas = "s\n1\ndica\nsolucao\ndica\n\n\n"
+        with patch("sys.stdin", StringIO(entradas)), redirect_stdout(saida):
+            revisar(self.pasta, [exercicio], {})
+
+        tela = saida.getvalue()
+        for prompt, titulo in (
+            (r"Abrir a revisão do exame\? \[s/N\]", "Revisão do exame"),
+            ("Exercício >", "Revisão de Mostrar um caractere"),
+            ("Ação >", "Dicas de Mostrar um caractere"),
+            ("Ação >", "Solução de Mostrar um caractere"),
+            ("Ação >", "Revisão do exame"),
+        ):
+            self.assertRegex(tela, rf"{prompt} \n{{8,}}    {titulo}\n")
+        self.assertLess(tela.index("Dica 1/2 |"), tela.index("Solução de Mostrar um caractere"))
+        self.assertLess(tela.index("Solução de Mostrar um caractere"), tela.index("Dica 2/2 |"))
+        self.assertTrue((self.pasta / "solucoes/show_char/show_char.c").is_file())
 
     def test_atalhos_abrem_as_tres_pastas_e_preservam_path(self):
         self.pasta = self.pasta / "Com espaços"

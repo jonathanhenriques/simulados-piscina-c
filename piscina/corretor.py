@@ -7,7 +7,7 @@ import shutil
 import signal
 import subprocess
 import tempfile
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from .banco import FORMATOS_DE_TESTE
@@ -30,6 +30,9 @@ class Resultado:
     detalhe: str
     conta_como_erro: bool = True
     dicas: tuple[str, ...] = ()
+    comandos: tuple[tuple[str, ...], ...] = ()
+    teste_falhou: int | None = None
+    diff: tuple[str, str] | None = None
 
     def texto(self, *, com_dicas=True):
         partes = [self.titulo]
@@ -226,7 +229,8 @@ def falha_teste(exercicio, caso, numero, executado):
                 "A saída coincide até o último caractere. Falta apenas a quebra de linha final.",
                 "The output matches up to its last character. Only the final newline is missing.",
             ), *dicas)
-        return Resultado(False, tr("Resultado diferente do esperado.", "Unexpected result."), detalhe, dicas=dicas)
+        return Resultado(False, tr("Resultado diferente do esperado.", "Unexpected result."), detalhe,
+                         dicas=dicas, diff=(esperado_visivel(caso.saida), esperado_visivel(executado.saida)))
     return Resultado(
         False, tr("O programa escreveu na saída de erro.", "The program wrote to standard error."),
         detalhe + tr(f"Saída de erro recebida  {esperado_visivel(executado.erros)}", f"Received on standard error  {esperado_visivel(executado.erros)}"),
@@ -302,22 +306,28 @@ def corrigir(exercicio, entrega, *, caminho_exibido=None):
             (pasta / "assinatura.h").write_text(f"{include}{exercicio.prototipo};\n", encoding="utf-8")
             assinatura = ["-include", "assinatura.h"]
         objetos = []
+        comandos = []
+
+        def compilar(comando):
+            comandos.append(tuple(comando))
+            return executar(comando, pasta, LIMITE_FERRAMENTAS)
+
         if somente_cabecalho:
             for posicao, cabecalho in enumerate(cabecalhos_entrega):
                 verificador = f"_check_{posicao}.c"
                 (pasta / verificador).write_text(f'#include "{cabecalho.name}"\nint _ok_{posicao} = 1;\n', encoding="utf-8")
                 comando = ["gcc", *OPCOES_C, "-fdiagnostics-format=json", "-I", "entrega",
                            "-c", verificador, "-o", f"check-{posicao}.o"]
-                compilacao = executar(comando, pasta, LIMITE_FERRAMENTAS)
+                compilacao = compilar(comando)
                 if compilacao.codigo != 0 or compilacao.expirou:
-                    return erro_compilacao(compilacao, destino, cabecalho.name)
+                    return replace(erro_compilacao(compilacao, destino, cabecalho.name), comandos=tuple(comandos))
         for posicao, fonte in enumerate(fontes):
             objeto = f"entrega-{posicao}.o"
             comando = ["gcc", *OPCOES_C, "-fdiagnostics-format=json", *assinatura,
                        "-c", f"entrega/{fonte.name}", "-o", objeto]
-            compilacao = executar(comando, pasta, LIMITE_FERRAMENTAS)
+            compilacao = compilar(comando)
             if compilacao.codigo != 0 or compilacao.expirou:
-                return erro_compilacao(compilacao, destino, fonte.name)
+                return replace(erro_compilacao(compilacao, destino, fonte.name), comandos=tuple(comandos))
             objetos.append(objeto)
 
         definidas = set()
@@ -346,6 +356,7 @@ def corrigir(exercicio, entrega, *, caminho_exibido=None):
                 tr(f"Chamadas encontradas  {', '.join(proibidas)}\n", f"Calls found  {', '.join(proibidas)}\n")
                 + tr(f"Funções permitidas  {permitidas}", f"Allowed functions  {permitidas}"),
                 dicas=(tr("Procure essas chamadas nos arquivos entregues e reveja a solução.", "Find these calls in the files you submitted and review your solution."),),
+                comandos=tuple(comandos),
             )
 
         if exercicio.prototipo:
@@ -357,10 +368,7 @@ def corrigir(exercicio, entrega, *, caminho_exibido=None):
         executavel = pasta / "programa_executavel"
         if not exercicio.prototipo and not somente_cabecalho:
             executavel = pasta / exercicio.nome
-        ligacao = executar(
-            ["gcc", *OPCOES_C, "-I", "entrega", *objetos, "-o", str(executavel)],
-            pasta, LIMITE_FERRAMENTAS,
-        )
+        ligacao = compilar(["gcc", *OPCOES_C, "-I", "entrega", *objetos, "-o", executavel.name])
         if ligacao.codigo != 0 or ligacao.expirou:
             alvo = exercicio.prototipo or "int main(...)"
             detalhe = ligacao.erros.decode("utf-8", errors="replace")[:4000]
@@ -368,9 +376,13 @@ def corrigir(exercicio, entrega, *, caminho_exibido=None):
                 False, tr("Não foi possível montar o executável.", "Could not link the executable."),
                 detalhe,
                 dicas=(tr(f"Confira se os arquivos entregues definem {alvo} exatamente uma vez.", f"Check that the submitted files define {alvo} exactly once."),),
+                comandos=tuple(comandos),
             )
         for numero, caso in enumerate(exercicio.casos, 1):
             executado = executar([str(executavel), *caso.entrada], pasta, LIMITE_EXECUCAO, stdin=caso.stdin)
             if executado.expirou or executado.codigo != 0 or executado.saida != caso.saida or executado.erros:
-                return falha_teste(exercicio, caso, numero, executado)
-    return Resultado(True, tr("Entrega aprovada.", "Submission passed."), tr(f"Passou em {len(exercicio.casos)} caso(s) de teste.", f"Passed {len(exercicio.casos)} test case(s)."))
+                return replace(falha_teste(exercicio, caso, numero, executado),
+                               comandos=tuple(comandos), teste_falhou=numero)
+    return Resultado(True, tr("Entrega aprovada.", "Submission passed."),
+                     tr(f"Passou em {len(exercicio.casos)} caso(s) de teste.", f"Passed {len(exercicio.casos)} test case(s)."),
+                     comandos=tuple(comandos))

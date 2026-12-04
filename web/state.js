@@ -12,15 +12,14 @@ function draw(names, count, random) {
 export function createExam(exercises, config, scopeId, { now = Date.now(), random = Math.random } = {}) {
   const scope = config.scopes.find(({ id }) => id === scopeId);
   if (!scope) throw new Error("Unknown exam scope");
-  const extra = draw(scope.extras, config.extraCount, random);
-  const easy = draw(scope.lists.filter((name) => exercises[name].difficulty === "easy"), 2, random);
-  const remainingLists = scope.lists.filter((name) => !easy.includes(name));
-  const fromLists = draw(remainingLists, config.count - config.extraCount - easy.length, random);
-  const rank = { easy: 0, medium: 1, hard: 2 };
-  const queue = draw([...easy, ...fromLists, ...extra], config.count, random)
-    .sort((a, b) => rank[exercises[a].difficulty] - rank[exercises[b].difficulty]);
+  const queue = Object.entries(config.distribution).flatMap(([level, count]) => {
+    const pool = scope.lists.filter((name) => exercises[name].difficulty === level);
+    const selected = draw(pool, count, random);
+    if (selected.length !== count) throw new Error(`Exam scope lacks exercises at ${level}`);
+    return selected;
+  });
   if (queue.length !== config.count) throw new Error("Exam scope requires ten distinct exercises");
-  return { scope: scopeId, queue, current: queue[0], deadline: now + config.minutes * 60_000, approved: [], drafts: {} };
+  return { scope: scopeId, queue, current: queue[0], deadline: now + config.minutes * 60_000, approved: [], drafts: {}, reports: {} };
 }
 
 export function sessionToSave(state, now = Date.now()) {
@@ -33,6 +32,15 @@ export function nextExercise(names, current, excluded = []) {
   return following.find((name) => !excluded.includes(name));
 }
 
+export function pendingExercise(exam) {
+  return exam.queue.find((name) => !exam.approved.includes(name));
+}
+
+export function canOpenExamExercise(exam, name, now = Date.now()) {
+  return exam.queue.includes(name) && (Boolean(examFinished(exam, now))
+    || exam.approved.includes(name) || pendingExercise(exam) === name);
+}
+
 export function restoreExam(saved, names, renamed = {}) {
   if (!Array.isArray(saved?.queue) || !Number.isFinite(saved.deadline)) return null;
   const resolve = (name) => renamed[name] ?? name;
@@ -41,7 +49,9 @@ export function restoreExam(saved, names, renamed = {}) {
   if (queue.length !== EXAM_COUNT || new Set(queue).size !== EXAM_COUNT
     || !queue.every((name) => names.includes(name)) || !queue.includes(current)) return null;
   const approved = Array.isArray(saved.approved) ? saved.approved.map(resolve).filter((name) => queue.includes(name)) : [];
-  return { ...saved, queue, current, approved: [...new Set(approved)], drafts: migrateDrafts(saved.drafts, renamed) };
+  const reports = Object.fromEntries(Object.entries(saved.reports ?? {}).flatMap(([name, entry]) =>
+    queue.includes(resolve(name)) && typeof entry?.trace === "string" ? [[resolve(name), entry]] : []));
+  return { ...saved, queue, current, approved: [...new Set(approved)], drafts: migrateDrafts(saved.drafts, renamed), reports };
 }
 
 export function examFinished(exam, now = Date.now()) {
@@ -51,7 +61,7 @@ export function examFinished(exam, now = Date.now()) {
 }
 
 export function approveExamExercise(exam, name, now = Date.now()) {
-  if (examFinished(exam, now) || !exam.queue.includes(name) || exam.approved.includes(name)) return false;
+  if (examFinished(exam, now) || pendingExercise(exam) !== name) return false;
   exam.approved.push(name);
   if (exam.approved.length === exam.queue.length) exam.completedAt = now;
   return true;

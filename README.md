@@ -2,27 +2,31 @@
 
 Projeto independente de treino de C com desafios próprios, disponível no terminal Linux e no navegador.
 
+Os modelos C00–C08 seguem a ordem das listas de referência. Cada item tem dois enunciados próprios com exemplos de saída, dicas e solução.
+
 ## Navegador
 
-Acesse o [Mergulho C no GitHub Pages](https://jonathanhenriques.github.io/simulados-piscina-c/). A página abre direto no editor. Em **Treino**, use **Percurso** para escolher um contexto C00–C13 ou um tema do Mergulho C. Combine com **Assunto** e **Dificuldade** ou filtre apenas pelo que quer estudar. Os contextos organizam desafios próprios por competências em uma ordem sugerida. A quantidade de desafios e a cobertura variam. O C09 cobre entregas com vários arquivos e o C10 cobre entrada e saída pelo terminal. O cronômetro do treino mostra o tempo decorrido, sem limite.
+Acesse o [Mergulho C no GitHub Pages](https://jonathanhenriques.github.io/simulados-piscina-c/). A página abre direto no editor. Em **Treino**, use **Percurso** para escolher um **Modelo lista C00–C13** ou um tema do Mergulho C. Combine com **Assunto** e **Dificuldade**. A troca de dificuldade sorteia um exercício do nível escolhido. Os assuntos incluem `argc`, `argv`, Ponteiros 1 e 2, `while`, saída padrão com `write` e `malloc`. O cronômetro do treino mostra o tempo decorrido, sem limite.
 
-Em **Simular exame**, escolha até qual tema vai o conteúdo ou use o catálogo completo. A prova tem cinco horas e sorteia 10 exercícios em dificuldade crescente, incluindo três desafios extras sobre o conteúdo escolhido.
+Em **Simular exame**, escolha até qual modelo de lista vai a prova, de C00 a C13. Aguarde o compilador ficar pronto e clique em **Começar prova** para iniciar as cinco horas. Resolva três exercícios fáceis, cinco médios e dois difíceis, nessa ordem.
 
-Nos dois modos, escreva ou cole código e consulte **Ver solução**. Use **Compilar** para verificar o arquivo C e **Validar** para rodar os testes. Após a aprovação, use **Próximo exercício** para avançar. O terminal mostra os diagnósticos do Clang com links para a linha e a coluna no editor. Em telas largas, arraste o divisor para ajustar a largura dos painéis.
+Nos dois modos, escreva ou cole código. Use **Compilar** para verificar o arquivo C e **Validar** para rodar os testes. Após a aprovação, use **Próximo exercício** para avançar. O terminal mostra os diagnósticos do Clang com links para a linha e a coluna no editor. Arraste o divisor lateral para ajustar os painéis.
 
-A aba guarda os rascunhos enquanto estiver aberta e retoma a sessão se a página for recarregada. O prazo continua correndo ao trocar de modo. Ao encerrar o exame, o site descarta a prova salva.
+A aba guarda os rascunhos e retoma a sessão se a página for recarregada. O prazo continua correndo ao trocar de modo. Use **Rever último exame** para consultar a nota, os traces e as soluções mesmo depois de fechar a página, no mesmo navegador.
+
+Para usar offline, abra o site com internet e faça uma primeira compilação ou aguarde o compilador ficar pronto na tela do exame. O navegador guarda os arquivos necessários. Se o navegador oferecer **Instalar** ou **Adicionar à tela inicial**, use essa opção para abrir pelo ícone do Mergulho C.
 
 ## Linux
 
 Compartilhe a pasta `simulado-piscina-c`. Depois de extrair ou copiar a pasta, entre nela e rode `./exameshell`. Se o arquivo vier sem permissão de execução, use `sh ./exameshell`. O simulador roda direto da pasta e usa Python 3.10 ou mais recente, GCC, binutils e Git. [Instalação e primeiros passos](LEIA-ME.txt)
 
-No menu, escolha **1. Exame** e indique até qual tema vai o conteúdo, de `0` a `13`. Digite `14` para uma prova só com exercícios do tema **Fora dos temas** ou `todos` para usar o catálogo completo. São dez exercícios sorteados em dificuldade crescente, com pelo menos dois fáceis no começo. Para os temas e o catálogo completo, três exercícios são desafios extras dentro do conteúdo escolhido. A prova dura cinco horas e vale dez pontos por acerto. Em **2. Treino**, pratique sem limite de tempo. O treino tradicional sorteia cinco fáceis, quatro médios e um avançado. Em **Escolher temas**, um tema rende quatro exercícios. Com dois a cinco temas, são dois exercícios por tema.
+No menu, escolha **1. Exame** para começar uma prova de cinco horas com dez exercícios. Cada acerto vale dez pontos. Em **2. Treino**, pratique sem limite de tempo.
 
 As pastas `subjects/`, `rendu/` e `traces/` ficam juntas em `Documentos/Simulados/p01/`. Digite `subject`, `rendu` ou `trace` no prompt `exam>` para abrir uma nova janela de terminal na pasta correspondente.
 
-Use `./exameshell --exame` para escolher o tema ou indique-o na linha de comando, como em `./exameshell --exame 3`. O comando `./exameshell --treino` aceita o número de um tema, um atalho ou o nome de um exercício, como em `./exameshell --treino ponteiros` ou `./exameshell --treino draw_meter`. No treino, use `dica` para revelar uma pista por vez e `solucao` para ver o código no terminal. No exame, esses comandos aparecem na revisão após o resultado final. A prova e o treino já criam um repositório em `rendu/`. Teste a compilação com o comando mostrado no terminal. O `grademe` corrige o último commit enviado com `git push` ao remoto local da sessão.
+Use `./exameshell --exame` para começar direto ou passe um recorte, como em `./exameshell --exame 3`. O comando `./exameshell --treino` aceita uma lista como `C01`, o número de um tema, um atalho ou o nome de um exercício, como em `./exameshell --treino ponteiros` ou `./exameshell --treino draw_meter`. No treino, use `dica` para revelar uma pista por vez e `solucao` para ver o código no terminal. No exame, esses comandos aparecem na revisão após o resultado final. A prova e o treino já criam um repositório em `rendu/`. Teste a compilação com o comando mostrado no terminal. O `grademe` mostra os comandos do Git antes da confirmação e corrige o último commit enviado ao remoto local da sessão. No treino, use `pular` para avançar com uma falha registrada.
 
-No menu de treino, escolha **4. Filtrar por contexto e assunto**. Pressione Enter para deixar uma etapa aberta a todas as opções. Você também pode abrir direto com `./exameshell --contexto C01 --assunto ponteiros --dificuldade facil` ou `./exameshell --assunto recursao`.
+No treino, abra **Modelos e assuntos** e escolha um número de 0 a 13, como `1` para C01. Aperte Enter para considerar todos em uma etapa. A seleção de dificuldade só aparece quando há mais de um nível disponível. Você também pode abrir direto com `./exameshell --contexto C01 --assunto ponteiros-1 --dificuldade facil` ou `./exameshell --assunto recursao`.
 
 Para chamar `exameshell` de qualquer pasta, crie um atalho em `~/.local/bin`. O terminal procura pelo comando nas pastas do `PATH`. Os passos estão no [guia de uso](docs/GUIA.md#no-linux).
 

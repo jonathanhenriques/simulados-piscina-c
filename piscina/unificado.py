@@ -6,6 +6,7 @@ import shlex
 
 from .banco import BANCO as PROPRIOS, Caso, FORMATOS_DE_TESTE
 from .corretor import SEPARADOR_TEXTO, esperado_visivel
+from .modelos import COLECOES, LISTAS
 from .modulos import BANCO as ESTUDO, EXTRAS_POR_TEMA, TEMAS_AUTORAIS
 from .novos_desafios import DESAFIOS_NOVOS, DIFICULDADES_NOVAS
 from .primeiros_exercicios import BANCO_CABECALHOS
@@ -70,18 +71,24 @@ NOMES_INGLES = {
 
 RENOMEADOS = NOMES_INGLES
 
+# Um laço simples ou operações diretas sobre os parâmetros e os dados recebidos.
 DIFICULDADE_FACIL = {
-    "wave_line", "three_line_bars", "draw_stairs", "two_borders", "clamp_value",
-    "rotate_three", "swap_extremes", "strip_hyphens", "mask_digits", "last_digit",
-    "sum_digits", "point_quadrant", "move_point", "beacon_line", "draw_meter",
-    "draw_bridge", "mark_spacing", "lamp_cycle", "print_tally", "print_double_band",
-    "print_gate", "countdown_marks", "arg_initials", "short_label",
+    "beacon_line", "three_line_bars", "wave_line",
+    "arg_initials", "draw_meter", "last_digit", "mask_digits",
+    "list_count_even", "order_two_bounds", "print_double_band", "print_gate",
+    "print_signal_panel", "record_bounds", "short_label",
 }
 DIFICULDADE_AVANCADA = {
     "max_window_sum", "stair_paths", "count_leaves", "sum_tree", "even_report", "sign_panel",
     "even_range", "copy_without_digits", "join_within_capacity", "count_with_filter",
 }
-ROTULO_DIFICULDADE = {"easy": "Fácil", "medium": "Médio", "hard": "Avançado"}
+ROTULO_DIFICULDADE = {"easy": "Fácil", "medium": "Médio", "hard": "Difícil"}
+
+MODELOS = tuple((lista.codigo, tuple(lista.exercicios)) for lista in LISTAS)
+NUMERO_MODELO = {
+    nome: (i % (len(grupo) // 2), i >= len(grupo) // 2)
+    for _, grupo in MODELOS for i, nome in enumerate(grupo)
+}
 
 
 def substituir_nome(texto, antigo, novo):
@@ -89,13 +96,12 @@ def substituir_nome(texto, antigo, novo):
 
 
 def dificuldade_de(nome):
-    if nome in DIFICULDADES_NOVAS:
-        return DIFICULDADES_NOVAS[nome]
     if nome in DIFICULDADE_FACIL:
         return "easy"
     if nome in DIFICULDADE_AVANCADA:
         return "hard"
-    return "medium"
+    nivel = DIFICULDADES_NOVAS.get(nome, "medium")
+    return "medium" if nivel == "easy" else nivel
 
 
 def _construir_catalogo():
@@ -131,6 +137,14 @@ def _construir_catalogo():
     if diferenca_titulos:
         raise ValueError(f"Catálogo e títulos divergentes: {sorted(diferenca_titulos)}")
     dificuldades = {nome: dificuldade_de(nome) for nome in exercicios}
+    for lista in COLECOES:
+        for nome, ex in lista.exercicios.items():
+            if nome in exercicios:
+                raise ValueError(f"Exercício duplicado: {nome}")
+            exercicios[nome] = ex
+            solucoes[nome] = lista.solucoes[nome]
+            modulo_por_exercicio[nome] = f"Modelo lista {lista.codigo}" if lista in LISTAS else lista.codigo
+            dificuldades[nome] = lista.niveis[nome]
     return exercicios, solucoes, modulos, modulo_por_exercicio, dificuldades, formatos
 
 
@@ -165,24 +179,29 @@ def formatar_subject(exercicio, idioma="pt", *, no_terminal=False, treino=False)
         ("Exercício", "Arquivos da entrega", "Funções externas permitidas")
         if pt else ("Exercise", "Submission files", "Allowed external functions")
     )
+    titulo = titulo_exercicio(exercicio.nome, idioma)
+    if exercicio.nome in NUMERO_MODELO:
+        numero, variante = NUMERO_MODELO[exercicio.nome]
+        prefixo_variante = ("Variação · " if pt else "Variation · ") if variante else ""
+        titulo = f"{numero:02d} · {prefixo_variante}{titulo}"
     linhas = [
-        *(f"{rotulo}: {valor}" for rotulo, valor in zip(rotulos, (
-            titulo_exercicio(exercicio.nome, idioma), ", ".join(arquivos), permitidas,
-        ))),
-        "",
-        regras,
+        f"** {rotulos[0]}: {titulo} **",
+        f"||| {rotulos[1]}: {', '.join(arquivos)}",
+        f"||| {rotulos[2]}: {permitidas}",
     ]
     if exercicio.anexo:
         rotulo_anexo = "Cabeçalho fornecido" if pt else "Provided header"
-        linhas += ["", f"{rotulo_anexo}: {exercicio.anexo[0]}"]
+        linhas.append(f"||| {rotulo_anexo}: {exercicio.anexo[0]}")
+    linhas += ["", SEPARADOR_TEXTO, "** Enunciado **" if pt else "** Instructions **", "", regras]
     if exercicio.prototipo:
         titulo_proto = (
             "Sua função deve ser declarada da seguinte forma:" if pt
             else "Your function must be declared as follows:"
         )
-        linhas += ["", titulo_proto, "", f"{exercicio.prototipo};"]
+        linhas += ["", SEPARADOR_TEXTO, "** Protótipo **" if pt else "** Prototype **", "",
+                   titulo_proto, f"{exercicio.prototipo};"]
     if exercicio.casos:
-        linhas += ["", "Exemplos:" if pt else "Examples:", ""]
+        linhas += ["", SEPARADOR_TEXTO, "** Exemplos: **" if pt else "** Examples: **", ""]
         formato = FORMATOS_UNIFICADOS.get(exercicio.nome) or FORMATOS_DE_TESTE.get(exercicio.nome.removeprefix("ft_"))
         if formato:
             linhas += [formato[0 if pt else 1], ""]
@@ -192,7 +211,7 @@ def formatar_subject(exercicio, idioma="pt", *, no_terminal=False, treino=False)
                 "Nos exemplos, \\n indica uma quebra de linha."
                 if pt else "In the examples, \\n represents a newline."
             ), ""]
-        for caso in exemplos:
+        for numero, caso in enumerate(exemplos, 1):
             entrada = ", ".join(esperado_visivel(x.encode("utf-8")) for x in caso.entrada)
             if exercicio.prototipo:
                 in_lbl = "Valores de teste" if pt else "Test values"
@@ -201,6 +220,7 @@ def formatar_subject(exercicio, idioma="pt", *, no_terminal=False, treino=False)
                 in_lbl = "Argumentos" if pt else "Arguments"
                 out_lbl = "Saída" if pt else "Output"
             sem = "sem argumentos" if pt else "no arguments"
+            linhas.append(f"||| {'Exemplo' if pt else 'Example'} {numero}")
             linhas.append(f"{in_lbl}: {entrada or sem}")
             if not exercicio.prototipo and any(a.endswith(".c") for a in arquivos):
                 cmd = shlex.join((f"./{exercicio.nome}", *caso.entrada))

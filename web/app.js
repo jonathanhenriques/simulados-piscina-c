@@ -5,6 +5,7 @@ const app = document.querySelector("#app");
 const dialog = document.querySelector("#dialog");
 const storageNotice = document.querySelector("#storage");
 const WORKSPACE = "mergulho-c-quick-v1";
+const LAST_REVIEW = "mergulho-c-last-review-v1";
 
 const escape = (value) => String(value ?? "").replace(/[&<>"']/g,
   (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
@@ -21,6 +22,11 @@ function showDialog(content) {
   return dialog;
 }
 
+function reportStorageError() {
+  storageNotice.textContent = translate(language, "storageError");
+  storageNotice.hidden = false;
+}
+
 const language = read("piscina-c-preferences-v1")?.language === "en" ? "en" : "pt";
 document.documentElement.lang = language === "en" ? "en" : "pt-BR";
 
@@ -30,12 +36,22 @@ try {
   const response = await fetch(url);
   if (!response.ok) throw new Error(`Catalog HTTP ${response.status}`);
   const workspace = createQuickPractice(await response.json(), {
-    saved: read(WORKSPACE, "sessionStorage") ?? read(WORKSPACE), escape, showDialog,
+    saved: read(WORKSPACE, "sessionStorage") ?? read(WORKSPACE),
+    savedReview: read(LAST_REVIEW), escape, showDialog,
+    saveReview(review) {
+      try {
+        if (review) localStorage.setItem(LAST_REVIEW, JSON.stringify(review));
+        else localStorage.removeItem(LAST_REVIEW);
+        return true;
+      } catch {
+        reportStorageError();
+        return false;
+      }
+    },
     save(state) {
       try { sessionStorage.setItem(WORKSPACE, JSON.stringify(state)); }
       catch {
-        storageNotice.textContent = translate(language, "storageError");
-        storageNotice.hidden = false;
+        reportStorageError();
         return;
       }
       try { localStorage.removeItem(WORKSPACE); }

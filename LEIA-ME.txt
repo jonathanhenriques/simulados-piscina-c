@@ -20,18 +20,12 @@ pasta e execute:
 
 Se vier sem permissão de execução, abra com sh ./exameshell.
 
-1. Exame. Escolha até qual tema quer praticar, de 0 a 13,
-   digite 14 para exercícios fora dos temas ou todos para o catálogo
-   completo. São dez exercícios em cinco horas, com nota.
-2. Treino. Pratique sem limite de tempo. No treino tradicional, são
-   dez exercícios variados. Para treinar por tema, separe os números
-   por vírgula. Um tema rende quatro exercícios. Com dois a cinco
-   temas, são dois exercícios por tema.
+1. Exame. Dez exercícios em cinco horas, com dez pontos por acerto.
+2. Treino. Pratique sem limite de tempo. Escolha Treino variado,
+   Modelos e assuntos ou Por dificuldade.
 
-O exame começa com pelo menos dois exercícios fáceis. A opção 14
-sorteia apenas exercícios fora dos temas. As demais incluem três
-desafios extras compatíveis com o tema escolhido.
-O treino tradicional sorteia cinco fáceis, quatro médios e um avançado.
+Em Modelos e assuntos, digite um número de 0 a 13. Aperte Enter
+para todos. A dificuldade só é perguntada se houver mais de um nível.
 
 3. Resolva e envie
 
@@ -42,19 +36,9 @@ Use o comando de compilação exibido no enunciado para testar.
 
 No simulado, digite rendu para abrir um terminal em rendu/.
 Digite subject para abrir subjects/ ou trace para abrir traces/.
-Exemplo para enviar
-o exercício ft_linha_de_onda, se esse for o exercício atual:
-
-    git add ft_linha_de_onda/ft_linha_de_onda.c
-    git commit -m "Entrega do exercício"
-    git status
-    git ls-files
-    git push
-
-Volte ao terminal do simulador. Use grademe para pedir a correção
-e confirme com s. O resultado de cada tentativa fica em traces/.
-Use status para ver o progresso e o tempo. Use solucao para ver o
-código no próprio terminal e finish para encerrar e ver o resumo.
+Digite grademe para conferir os passos do Git. Depois de enviar,
+confirme com s ou y. O resultado fica em traces/.
+No treino, use pular para avançar com falha. Use finish para encerrar.
 
 4. Atalho opcional
 

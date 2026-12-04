@@ -24,7 +24,7 @@ export function submission(exercise, files, limit) {
   return large ? { kind: "large", file: large[0] } : { sources };
 }
 
-function compile(exercise, sources, progress, signal, onlyFile) {
+function compile(request, progress, signal) {
   return new Promise((resolve) => {
     try {
       compiler ??= new Worker(workerUrl("./compile.worker.js"), { type: "module" });
@@ -70,8 +70,12 @@ function compile(exercise, sources, progress, signal, onlyFile) {
     compiler.onerror = (error) => done(preparing
       ? { kind: "prepareError", code: "network", file: "compile.worker.js", raw: error.message }
       : { kind: "internal", raw: error.message }, true);
-    compiler.postMessage({ exercise, sources, onlyFile });
+    compiler.postMessage(request);
   });
+}
+
+export function prepareCompiler(progress, signal) {
+  return compile({ prepareOnly: true }, progress, signal);
 }
 
 function execute(wasm, exercise, limits, signal) {
@@ -104,15 +108,15 @@ function execute(wasm, exercise, limits, signal) {
 export async function grade(exercise, files, limits, progress = () => {}, signal) {
   const ready = submission(exercise, files, limits.bytes);
   if (!ready.sources) return ready;
-  const compiled = await compile(exercise, ready.sources, progress, signal);
+  const compiled = await compile({ exercise, sources: ready.sources }, progress, signal);
   if (compiled.kind !== "built") return compiled;
   progress("running");
-  return execute(compiled.wasm, exercise, limits, signal);
+  return { ...await execute(compiled.wasm, exercise, limits, signal), commands: compiled.commands };
 }
 
 export async function checkCompilation(exercise, files, file, limits, progress = () => {}, signal) {
   const ready = submission(exercise, files, limits.bytes);
   if (!ready.sources) return ready;
   if (!Object.hasOwn(ready.sources, file)) return { kind: "missing", missing: [file] };
-  return compile(exercise, ready.sources, progress, signal, file);
+  return compile({ exercise, sources: ready.sources, onlyFile: file }, progress, signal);
 }

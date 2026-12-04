@@ -33,7 +33,7 @@ async function prepare() {
   return toolchain;
 }
 
-self.onmessage = async ({ data: { exercise, sources, onlyFile } }) => {
+self.onmessage = async ({ data: { exercise, sources, onlyFile, prepareOnly } }) => {
   let toolchain;
   try {
     toolchain = await loadCompiler();
@@ -41,9 +41,15 @@ self.onmessage = async ({ data: { exercise, sources, onlyFile } }) => {
     self.postMessage({ kind: "prepareError", code: error.code, file: error.file, status: error.status, raw: error.message });
     return;
   }
+  if (prepareOnly) {
+    self.postMessage({ kind: "prepared" });
+    return;
+  }
   try {
     self.postMessage({ kind: "ready" });
-    const result = await compileC(toolchain, exercise, sources, onlyFile);
+    const commands = [];
+    const result = await compileC(toolchain, exercise, sources, onlyFile, (args) => commands.push(args));
+    result.commands = commands;
     if (result.wasm) self.postMessage(result, [result.wasm.buffer]);
     else self.postMessage(result);
   } catch (error) {

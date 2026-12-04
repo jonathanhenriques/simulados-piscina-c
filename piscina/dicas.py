@@ -1,40 +1,68 @@
 """Pistas de treino, da abordagem geral ao próximo passo."""
 
 PISTAS = {
+    "show_char": (
+        ("Inclua <unistd.h> para declarar write.", "Include <unistd.h> to declare write."),
+        ("Use 1 para a saída padrão, &c para o endereço e 1 para escrever um byte.", "Use 1 for standard output, &c for the address, and 1 to write one byte."),
+    ),
+    "print_pair": (
+        ("Cada parâmetro char contém um dos caracteres pedidos.", "Each char parameter holds one requested character."),
+        ("Faça uma chamada de write para cada caractere, na ordem dos parâmetros.", "Make one write call for each character, in parameter order."),
+    ),
+    "set_to_ten": (
+        ("value guarda o endereço do inteiro.", "value stores the address of the integer."),
+        ("Use *value para acessar o inteiro e atribuir um novo valor.", "Use *value to access the integer and assign a new value."),
+    ),
+    "has_argument": (
+        ("O nome do programa ocupa argv[0] e já conta em argc.", "The program name is argv[0] and already counts toward argc."),
+        ("Compare argc com 1 antes de escolher a mensagem.", "Compare argc with 1 before selecting the message."),
+    ),
+    "first_argument_letter": (
+        ("Confira argc antes de acessar argv[1].", "Check argc before accessing argv[1]."),
+        ("O primeiro byte do texto é argv[1][0]. Se ele for zero, escreva só a quebra.", "The first byte is argv[1][0]. If it equals zero, write only the newline."),
+    ),
+    "duplicate_text": (
+        ("Conte os caracteres da cadeia antes de chamar malloc.", "Count the string's characters before calling malloc."),
+        ("Reserve um byte a mais para '\\0' e confira o retorno de malloc antes de copiar.", "Reserve one more byte for '\\0' and check malloc's return value before copying."),
+    ),
+    "list_node_count": (
+        ("Comece no endereço recebido e mantenha um contador inicializado em zero.", "Start at the given address and initialize a counter to zero."),
+        ("Enquanto houver um nó, some um e avance para o campo proximo.", "While a node exists, count it and move to its proximo field."),
+    ),
     "beacon_line": (
-        ("Conte os caracteres da linha, incluindo o espaço.", "Count the characters on the line, including the space."),
+        ("Use write com descritor 1 para mandar o aviso à saída padrão do terminal.", "Use write with descriptor 1 to send the message to the terminal's standard output."),
         ("Inclua a quebra final na quantidade que você passa a write.", "Include the final newline in the byte count passed to write."),
     ),
     "draw_meter": (
-        ("Imagine o medidor quando n é zero.", "Picture the meter when n equals zero."),
+        ("Use um contador inteiro para escrever n barras com write(1, ..., 1).", "Use an integer counter to write n bars with write(1, ..., 1)."),
         ("Escreva os colchetes fora do laço que imprime as marcas.", "Write the brackets outside the loop that prints the marks."),
     ),
     "draw_bridge": (
-        ("Compare as saídas de largura zero, um e dois.", "Compare the results for widths zero, one, and two."),
+        ("Teste n antes de emitir as pontas. Use um while apenas para os caracteres do meio.", "Check n before emitting the endpoints. Use a while loop for the middle characters only."),
         ("Para larguras a partir de dois, reserve as duas pontas e preencha o restante com =.", "For widths of two or more, reserve the endpoints and fill the inside with =."),
     ),
     "mark_spacing": (
-        ("Uma sequência de n marcas tem quantas barras?", "How many slashes belong between n marks?"),
+        ("Use um while para emitir um x por iteração e inspecione o contador antes de emitir /.", "Use a while loop to emit one x per iteration and check the counter before emitting /."),
         ("Depois de cada marca, escreva a barra apenas se ainda restar outra marca.", "After each mark, write a slash only if another mark remains."),
     ),
     "lamp_cycle": (
-        ("Anote as primeiras seis posições e observe onde o padrão recomeça.", "Write down the first six positions and look for where the pattern restarts."),
+        ("Declare um contador inteiro e repita as emissões de r, v e a com um ciclo de três posições.", "Use an integer counter and emit r, v, and a on a three-position cycle."),
         ("O resto da divisão do índice por 3 pode escolher a letra.", "The index modulo 3 can select the letter."),
     ),
     "print_tally": (
-        ("Marque no papel as posições que precisam de barra.", "Mark the positions that should contain a slash."),
+        ("Use um while que começa na primeira posição e escolha o caractere antes de chamar write.", "Start a while loop at position one and choose the character before calling write."),
         ("Se a contagem começa em um, a barra aparece quando o resto por cinco é zero.", "When counting from one, a slash belongs where the remainder modulo five is zero."),
     ),
     "draw_stairs": (
-        ("Defina quantos asteriscos pertencem a cada linha.", "Determine how many asterisks each line needs."),
+        ("Declare dois contadores inteiros, um para a linha atual e outro para os asteriscos daquela linha.", "Declare two integer counters, one for the current row and one for its asterisks."),
         ("Use um laço para as linhas e outro para produzir os asteriscos de cada linha.", "Use one loop for the rows and one for their asterisks."),
     ),
     "three_line_bars": (
-        ("Escreva no papel as três linhas com suas quebras.", "Write down the three lines with their line breaks."),
+        ("Use write com descritor 1 para escrever no terminal. Em C, \\n separa as linhas dentro de uma cadeia.", "Use write with descriptor 1 to print to the terminal. In C, \\n separates lines in a string."),
         ("Conte os caracteres da saída inteira antes de chamar write.", "Count the characters in the entire output before calling write."),
     ),
     "count_words": (
-        ("Observe em que ponto uma palavra nova começa.", "Look at where a new word begins."),
+        ("Percorra a cadeia com while e conte a passagem de um separador para uma letra ou outro byte da palavra.", "Walk the string with while and count transitions from a separator to a word character."),
         ("Guarde se a posição anterior fazia parte de uma palavra.", "Track whether the previous position belonged to a word."),
     ),
     "spot_marker": (
@@ -42,7 +70,7 @@ PISTAS = {
         ("A busca pode parar quando achar @, chegar a : ou atingir o fim da string.", "The search can stop at @, at :, or at the end of the string."),
     ),
     "print_locker_labels": (
-        ("Desenhe os espaços esperados para zero, um e dois armários.", "Sketch the spaces for zero, one, and two lockers."),
+        ("Use um laço com índice de 1 a n. A cada volta, escreva L e o dígito correspondente.", "Loop with an index from 1 to n. On each iteration, write L and the corresponding digit."),
         ("Como n vai até 9, some o índice do armário a '0' para obter um caractere.", "Since n is at most 9, add the locker number to '0' to get a character."),
     ),
     "sequence_deltas": (
@@ -59,32 +87,147 @@ PISTAS = {
     ),
 }
 
+for nome, inicio, passo in (
+    ("show_alphabet", "'A'", "++"), ("print_letters_up", "'A'", "++"),
+    ("show_reverse_alphabet", "'Z'", "--"), ("print_letters_down", "first", "--"),
+    ("show_digits_down", "'9'", "--"),
+):
+    PISTAS[nome] = (
+        (f"Declare um char com valor inicial {inicio}.", f"Declare a char starting at {inicio}."),
+        (f"Escreva a posição atual, depois use {passo}. Inclua o limite na condição do while.",
+         f"Write the current character, then use {passo}. Include the endpoint in the while condition."),
+    )
+
+
+# Exercícios que praticam a mesma operação podem compartilhar a primeira pista.
+ABORDAGENS = (
+    ("largest_block", "Use dois contadores inteiros para o tamanho da sequência atual e para o maior tamanho encontrado.", "Use two integer counters for the current run length and the longest run so far."),
+    ("split_commas", "Percorra argv[1] com while. Antes de chamar write, escolha entre o byte original e uma quebra de linha.", "Walk argv[1] with while. Before calling write, choose the original byte or a newline."),
+    ("sign_ranges count_matching_signs", "Classifique o sinal de cada argumento olhando o primeiro caractere e os dígitos seguintes. Um texto de zeros representa zero mesmo com sinal.", "Classify each argument using its first character and following digits. All-zero digits represent zero regardless of the sign."),
+    ("interleave_strings", "Declare um índice inteiro para cada texto. Avance apenas o índice do texto cujo byte acabou de ser escrito.", "Declare an integer index for each string. Advance only the index of the string whose byte you just wrote."),
+    ("repeat_marks", "Converta o char do dígito em int com c - '0'. Use essa contagem em um while para escrever os asteriscos da linha.", "Convert the digit char with c - '0'. Use that count in a while loop to print the line's asterisks."),
+    ("count_case_switches", "Compare cada letra com a anterior e use as faixas de 'A' a 'Z' e de 'a' a 'z' para distinguir maiúsculas de minúsculas.", "Compare each letter with its neighbor and use the ranges 'A' through 'Z' and 'a' through 'z' to distinguish case."),
+    ("balance_parentheses", "Use um int para contar quantas aberturas ainda esperam fechamento. Verifique se esse contador chegou a ficar negativo.", "Use an int to count openings still waiting for a closing character. Check whether the count ever becomes negative."),
+    ("reduce_fraction", "Encontre um divisor comum antes de modificar os dois inteiros apontados. Depois divida ambos pelo mesmo valor.", "Find a common divisor before modifying the two pointed-to values. Then divide both by that number."),
+    ("second_distinct", "Guarde em dois ints os maiores valores distintos vistos até agora. Use uma condição separada para detectar repetição do maior.", "Keep the two greatest distinct values seen so far in two ints. Use a separate condition to detect duplicates of the maximum."),
+    ("max_window_sum", "Calcule a soma dos primeiros k inteiros e atualize-a ao deslocar a janela, retirando o que saiu e somando o que entrou.", "Sum the first k integers and then update the sum as the window moves by removing the outgoing value and adding the incoming value."),
+    ("shift_array_left", "Verifique n antes de calcular k % n. O resto é o deslocamento que realmente precisa ser feito.", "Check n before calculating k % n. The remainder is the shift you actually need."),
+    ("sum_up_to_limit", "Comece em passo e some o mesmo passo ao contador após cada iteração do while.", "Start at passo and add the same step to the counter after each while iteration."),
+    ("even_report sign_panel inventory_labels", "Declare a função auxiliar no arquivo .h, inclua-o no main.c e chame a função ao percorrer os argumentos.", "Declare the helper in the .h file, include it in main.c, and call it while walking the arguments."),
+    ("count_stdin_lines normalize_stdin_tabs stream_tag_lines mask_stream_values stream_first_chunk stream_record_edges", "Guarde em ssize_t quantos bytes read(0, ...) devolveu. Use um índice para tratar somente os bytes lidos, testando o caractere especial do enunciado.", "Store the count returned by read(0, ...) in ssize_t. Index only the bytes read and check for the special character from the prompt."),
+    ("cut_single_hash", "Ao encontrar #, leia o byte seguinte. Se for outro #, avance duas posições antes de continuar.", "When you find #, inspect the next byte. If it is another #, advance two positions before continuing."),
+    ("longest_label", "Declare uma variável para guardar o argumento vencedor e um contador para seu comprimento. Atualize os dois também no empate.", "Store the winning argument and its length. Update both on a tie as well."),
+    ("route_arg_flags", "Conte as barras em cada argv[i]. Guarde a posição da barra e compare com o início e o fim do texto.", "Count the slashes in each argv[i]. Store the slash position and check it against the start and end of the string."),
+    ("read_lamp_code", "Use um int inicializado em zero. A cada byte válido, multiplique o acumulado por 2 antes de somar o bit daquele byte.", "Start an int at zero. For each valid byte, double the accumulator before adding the bit represented by that byte."),
+    ("packing_boxes", "Divida peças pela capacidade e verifique com % se alguma peça exige uma caixa extra.", "Divide the pieces by the capacity and use % to check whether the leftovers require one more box."),
+    ("first_steep_drop", "Comece no índice 1 e compare cada leitura com a anterior. Use long long antes da subtração para aceitar qualquer int.", "Start at index 1 and compare each value with the previous one. Convert to long long before subtracting to support any int."),
+    ("rising_run_length", "Use dois contadores inteiros. Um guarda a sequência atual e volta a 1 quando a próxima leitura deixa de aumentar.", "Use two integer counters. One tracks the current run and returns to 1 when the next reading stops increasing."),
+    ("compare_digit_counts", "Crie uma função auxiliar que usa while e compara cada char com '0' e '9'. Compare as duas contagens retornadas.", "Write a helper with while that checks each char against '0' and '9'. Compare the two counts it returns."),
+    ("copy_after_slash join_route_parts", "Ache os limites dos trechos usando índices antes de copiar os bytes para destino. Termine a saída com '\\0'.", "Find the segment boundaries with indices before copying bytes into the destination. Terminate the output with '\\0'."),
+    ("shared_tail_length", "Encontre o comprimento de cada texto para iniciar a comparação nos dois últimos bytes.", "Find the length of each string so you can compare starting at the two final bytes."),
+    ("budget_parcels", "Guarde o custo do próximo lote em um int e use while enquanto o saldo for suficiente para esse custo.", "Store the next batch cost in an int and loop while the balance covers that cost."),
+    ("drop_sum_by_three", "Use n <= 0 como caso de parada. Para continuar, passe n - 3 na chamada recursiva.", "Use n <= 0 as the base case. Continue by passing n - 3 to the recursive call."),
+    ("align_shifted_pulses", "Percorra os instantes do primeiro pulso somando a ao contador. Teste (t + deslocamento) % b em cada um.", "Walk the first pulse's times by adding a to the counter. Check (t + deslocamento) % b at each time."),
+    ("copy_even_tokens", "Percorra os campos separados por : e conte o comprimento de cada trecho antes de reservar espaço com malloc.", "Walk the colon-separated fields and count each segment's length before allocating memory."),
+    ("sensor_band.h", "Defina os limites como macros e faça a macro de teste comparar o argumento com os dois limites usando &&.", "Define the limits as macros, then compare the test macro's argument against both with &&."),
+    ("grid_dimensions.h", "Defina o tamanho da grade com #define. Multiplique a linha pelo número de colunas antes de adicionar a coluna.", "Use #define for the grid dimensions. Multiply the row by the number of columns before adding the column index."),
+    ("event_window.h", "Declare os tipos com os nomes pedidos e proteja a inclusão com #ifndef antes de adicionar as operações do cabeçalho.", "Declare the types with the requested names and guard the header with #ifndef before adding its operations."),
+    ("beacon_line wave_line", "Passe 1 como primeiro argumento de write para escrever a linha no terminal, incluindo o byte '\\n'.", "Pass 1 as the first argument to write to print the line to the terminal, including its '\\n' byte."),
+    ("print_double_band print_gate print_signal_panel", "Use um contador inteiro por sequência repetida e chame write para emitir um byte por iteração.", "Use an integer counter for each repeated sequence and call write to emit one byte per iteration."),
+    ("seat_map_row draw_waypoints countdown_marks draw_hollow_corner", "Use um laço que percorra as posições e decida qual símbolo escrever a partir do índice atual.", "Loop through the positions and use the current index to choose which character to write."),
+    ("show_even_digits", "Use um char que começa em '0' e avança de dois em dois em um while.", "Use a char starting at '0' and increment it by two in a while loop."),
+    ("show_zero_sign show_temperature_tag", "Declare um char para guardar o símbolo a imprimir e use if para escolher seu valor antes de chamar write.", "Declare a char to hold the output symbol and set it with if before calling write."),
+    ("show_increasing_triplets show_decreasing_triplets show_ticket_pairs show_gap_pairs", "Use um laço por posição do grupo. Os limites do próximo laço dependem da posição já escolhida.", "Use one loop per position in the group. The next loop's bounds depend on the position already chosen."),
+    ("show_digit_groups show_letter_groups count_queen_layouts count_corner_queen_layouts", "Crie uma função recursiva que resolva uma posição de cada vez. Use o índice da posição para detectar quando o arranjo está completo.", "Write a recursive function that handles one position at a time. Use the position index to detect a complete arrangement."),
+    ("show_decimal_value show_bracketed_integer write_count write_octal write_fixed_counter show_text_entries show_bracketed_entries", "Separe os dígitos com divisão inteira e resto. Converta cada dígito de 0 a 9 para char somando '0'.", "Separate the digits with integer division and remainder. Convert each digit from 0 to 9 to char by adding '0'."),
+    ("digit_to_char", "Some o inteiro recebido ao caractere '0'. Os caracteres de '0' a '9' ficam em posições consecutivas.", "Add the received integer to '0'. The characters from '0' through '9' are consecutive."),
+    ("char_to_digit", "Subtraia '0' do char recebido para obter um inteiro de 0 a 9.", "Subtract '0' from the input char to obtain an integer from 0 to 9."),
+    ("set_to_zero increment_at_address set_through_two set_through_three", "Use * para seguir um endereço. Repita a operação para cada nível do ponteiro até chegar ao int que deve mudar.", "Use * to follow an address. Repeat once per pointer level until you reach the int you need to modify."),
+    ("exchange_ints exchange_chars rotate_three order_two_bounds", "Guarde o valor apontado pelo primeiro ponteiro em uma variável temporária do mesmo tipo antes de sobrescrevê-lo.", "Store the value at the first pointer in a temporary of the same type before overwriting it."),
+    ("split_minutes split_seconds divide_in_place store_remainder_first assign_to_boxes", "Calcule o quociente com / e o resto com %. Se um ponteiro também guarda uma entrada, preserve essa entrada até obter os dois resultados.", "Use / for the quotient and % for the remainder. If a pointer also holds an input, preserve that input until both results are available."),
+    ("clamp_value record_bounds transfer_units keep_nearer_zero", "Use if para comparar os limites e os valores antes de atualizar os endereços de saída com *.", "Use if to compare the limits and values before writing to the output addresses with *."),
+    ("show_text_line show_text_in_brackets write_text write_until_newline", "Use um ponteiro const char * para percorrer o texto. Chame write com descritor 1 e tamanho 1 para cada caractere escolhido.", "Walk the text with a const char * pointer. Call write with descriptor 1 and size 1 for each selected character."),
+    ("text_length first_word_length count_text_bytes count_visible_nonspace", "Inicialize um contador inteiro e use um while que testa o caractere atual antes de contar.", "Initialize an integer counter and use a while loop that checks the current character before counting it."),
+    ("reverse_ints reverse_until_zero swap_extremes", "Use um índice para cada ponta do trecho. Troque os elementos e avance os índices um em direção ao outro.", "Use an index for each end of the range. Swap the elements and move the indices toward each other."),
+    ("sort_ints_down sort_readings_up insert_sorted_reading", "Guarde o elemento atual em uma variável e desloque os elementos anteriores até abrir espaço na posição correta.", "Save the current element and shift previous elements until there is room in the correct position."),
+    ("copy_c_string copy_first_word copy_fixed_width copy_space_padded copy_line_safely copy_and_count_written", "Use um índice inteiro para ler src e gravar dst. O limite do laço depende do terminador e, quando existe, da capacidade.", "Use an integer index to read src and write dst. The loop's boundary depends on the terminator and, when present, the capacity."),
+    ("is_letters_only is_digits_only is_lowercase_text is_uppercase_text is_visible_text is_letter_or_dash is_binary_text is_lower_or_underscore is_upper_or_digit is_printable_line", "Use um while até '\\0'. Compare o char atual com os limites pedidos e retorne 0 assim que algum caractere for inválido.", "Use a while loop until '\\0'. Compare the current char against the requested bounds and return 0 on the first invalid character."),
+    ("make_text_uppercase make_text_lowercase uppercase_ascii_prefix lowercase_ascii_prefix capitalize_space_words capitalize_dash_words capitalize_route", "Em um while, teste a faixa da letra antes de convertê-la. Subtraia a letra base da faixa original e some a letra base da faixa desejada.", "In a while loop, check the character range before converting it. Subtract the range's starting letter, then add the start of the target range."),
+    ("strip_hyphens compress_neighbors trim_tag_edges group_digits_first compact_zero_tail", "Use um índice de leitura e outro de escrita para identificar onde cada byte ou inteiro que fica deve ser colocado.", "Use separate read and write indices to locate where each retained byte or integer belongs."),
+    ("mask_digits mask_bracket_digits last_digit", "Percorra a cadeia e use as comparações com '0' e '9' para reconhecer os dígitos sem chamar funções externas.", "Walk the string and check against '0' and '9' to recognize digits without external functions."),
+    ("show_escaped_bytes show_hex_rows show_control_codes show_hex_triplets", "Use unsigned char para representar o byte. Divida por 16 para obter o primeiro dígito e use o resto para o segundo.", "Use unsigned char for each byte. Divide by 16 for the first hex digit and take the remainder for the second."),
+    ("compare_texts compare_text_prefix compare_folded_text same_initial_bytes common_prefix", "Avance um índice enquanto os caracteres coincidirem e nenhum texto tiver acabado. Use a primeira posição que parou o laço para decidir o retorno.", "Advance an index while the characters agree and neither string has ended. Use the position that stopped the loop to decide what to return."),
+    ("append_text append_text_prefix append_with_space append_before_dash append_to_capacity append_record_with_limit join_within_capacity", "Percorra dst até o terminador e use essa posição para começar a cópia. Se houver capacidade, reserve um byte para o '\\0'.", "Find the terminator in dst and start copying there. If there is a capacity, reserve a byte for '\\0'."),
+    ("find_text_piece find_last_text_piece find_path_segment index_after", "Use um laço para visitar posições possíveis e compare o trecho a partir de cada posição, sem ler depois do terminador.", "Loop over possible positions and check the match starting there without reading beyond the terminator."),
+    ("sum_digits", "Use um unsigned int para somar os dígitos. Separe o último com n % 10 e descarte-o com n / 10.", "Use an unsigned int for the digit sum. Extract the last digit with n % 10 and remove it with n / 10."),
+    ("read_signed_decimal read_decimal_after_tabs", "Use um acumulador long long para aceitar a magnitude de INT_MIN. Para cada dígito, multiplique o acumulado por 10 e some c - '0'.", "Use a long long accumulator to hold the magnitude of INT_MIN. For each digit, multiply the accumulator by 10 and add c - '0'."),
+    ("read_octal_digits read_badge_suffix ticket_minutes digit_balance_right", "Use um acumulador inteiro. O valor de um char decimal se obtém com c - '0'.", "Use an integer accumulator. For a decimal digit char, its value is c - '0'."),
+    ("write_with_alphabet read_with_alphabet convert_digit_alphabets decimal_to_binary_text", "Calcule a base contando os caracteres do alfabeto. A posição do caractere de um dígito indica seu valor numérico.", "Count the alphabet characters to find the base. A digit character's position in the alphabet is its numerical value."),
+    ("factorial_loop power_loop double_factorial_loop two_power_loop", "Inicialize o resultado em 1. Use um while com contador para multiplicar por um fator a cada iteração.", "Initialize the result to 1. Use a while loop and a counter to multiply by one factor per iteration."),
+    ("factorial_recursive power_recursive double_factorial_recursive two_power_recursive fibonacci_term lucas_term stair_paths count_courier_routes", "Escreva as condições de parada antes da chamada recursiva. A chamada seguinte deve receber um índice ou expoente menor.", "Write the base cases before the recursive call. Pass a smaller index or exponent to the next call."),
+    ("exact_square_root integer_square_floor is_prime_number is_composite_number prime_at_or_above previous_prime square_side_after", "Use um contador inteiro para os candidatos. O limite candidato <= n / candidato evita multiplicar dois ints grandes.", "Use an integer counter for candidates. The bound candidate <= n / candidate avoids multiplying large ints."),
+    ("show_program_filename show_program_invocation", "argv[0] contém o nome usado para iniciar o programa. Use um ponteiro const char * e atualize-o depois de cada barra que encontrar.", "argv[0] holds the invocation name. Use a const char * pointer and update it after each slash you encounter."),
+    ("show_arguments show_arguments_back show_odd_arguments show_arguments_back_marked arg_initials arg_separators read_even_positions short_label between_uppercase two_borders reverse_arg_endings wrap_nonempty_args", "Use argc para limitar o acesso a argv. Cada argv[i] é uma cadeia terminada em '\\0', e os dados depois do nome começam em argv[1].", "Use argc to bound access to argv. Each argv[i] is a string ending with '\\0', and user arguments begin at argv[1]."),
+    ("show_sorted_arguments show_arguments_descending", "Ordene os ponteiros em argv a partir do índice 1. Compare cada par de argumentos com um while por caracteres.", "Sort the pointers in argv starting at index 1. Compare two arguments with a character-by-character while loop."),
+    ("duplicate_lowercase_text reverse_copy copy_without_digits clone_text_core join_words_with_char join_nonempty_words split_by_separators split_words_and_spaces", "Conte primeiro quantos caracteres ou trechos vão para o resultado. Reserve espaço com malloc antes de copiar e inclua o terminador.", "Count the characters or segments in the result first. Allocate space before copying, including the terminator."),
+    ("allocate_int_interval allocate_reverse_interval allocate_range_out allocate_steps_out even_range make_calibration_steps allocate_zip_sums merge_reading_runs", "Calcule a quantidade de inteiros antes de chamar malloc. Multiplique a quantidade por sizeof *vetor e use um índice para preencher.", "Compute the number of integers before calling malloc. Multiply it by sizeof *array and fill the array by index."),
+    ("text_tools.h char_tools.h", "Declare os protótipos com ponto e vírgula usando #ifndef, #define e #endif para proteger o cabeçalho.", "Put the function declarations ending in semicolons inside an #ifndef, #define and #endif guard."),
+    ("number_kind.h multiple_status.h", "Use um typedef enum para dar nome aos valores. A macro pode testar o resto da divisão de n.", "Use a typedef enum for the named values. The macro can check the remainder of n."),
+    ("int_magnitude.h int_square.h", "Proteja o argumento da macro com parênteses em cada uso. Coloque parênteses em torno de toda a expressão da macro.", "Parenthesize the macro argument where it is used, and wrap the entire macro expression in parentheses."),
+    ("grid_point.h grid_cell.h", "Declare os tipos dos campos na ordem pedida dentro do cabeçalho e use um include guard para permitir inclusões repetidas.", "Declare field types in the requested order in the header and use an include guard for repeated inclusion."),
+    ("build_text_entries build_word_entries", "Reserve n + 1 elementos de struct s_text_entry com malloc. Use um índice para preencher os n registros antes do sentinela.", "Allocate n + 1 struct s_text_entry elements with malloc. Use an index to populate n records before the sentinel."),
+    ("list_first_value list_add_values list_count_even list_last_occurrence list_sum_until list_first_descent remove_negative_prefix list_swap_neighbor_values", "Teste se o ponteiro do nó é NULL antes de acessar valor. Para avançar na lista, use o campo proximo.", "Check that the node pointer is not NULL before reading valor. Follow the proximo field to advance."),
+    ("common_bits swap_equal_nibbles flag_transition_count swap_outer_pairs toggle_control_flags channel_checksum_slot lowest_active_channel", "Use uma máscara unsigned e operações como & e >> para ler uma posição sem alterar os outros bits.", "Use an unsigned mask and operations such as & and >> to read one position without changing the other bits."),
+    ("count_leaves sum_tree count_left_only_nodes", "Faça NULL ser um caso de parada e aplique a função recursivamente aos ponteiros dos filhos.", "Make NULL a base case and call the function recursively on the child pointers."),
+    ("point_quadrant move_point move_box_inside expire_ticket", "Acesse um campo da estrutura com -> a partir do ponteiro recebido. Trabalhe diretamente sobre o campo que o enunciado pede.", "Use -> to access a field through the struct pointer. Work directly on the field named in the prompt."),
+    ("count_with_filter combine_values find_first_state apply_until_limit choose_last_top_score join_pairs_in_place count_approved_neighbors", "Percorra os dados em um laço e use o nome do ponteiro de função para chamar a operação sobre os elementos selecionados.", "Loop over the inputs and call the function pointer by name on the selected elements."),
+)
+
+PRIMEIRAS = {nome: (pt, en) for nomes, pt, en in ABORDAGENS for nome in nomes.split()}
+
 
 def dicas_para(exercicio, idioma="pt"):
     pistas = PISTAS.get(exercicio.nome)
     if pistas is None:
-        if exercicio.prototipo:
-            primeira = (
-                "Leia o protótipo. Identifique o que entra, o que muda por meio de ponteiros e o que deve ser retornado.",
-                "Read the prototype. Identify the inputs, what pointers let you update, and what you must return.",
+        primeira = PRIMEIRAS.get(exercicio.nome)
+        if primeira is None:
+            if "read" in exercicio.permitidas:
+                primeira = (
+                    "Declare um buffer char[] e guarde em ssize_t a quantidade que read(0, ...) leu. Percorra apenas esses bytes.",
+                    "Declare a char[] buffer and store the number of bytes read by read(0, ...) in a ssize_t. Process only those bytes.",
+                )
+            elif "malloc" in exercicio.permitidas:
+                primeira = (
+                    "Calcule o número de elementos antes de chamar malloc e verifique se o ponteiro retornado é NULL.",
+                    "Calculate the number of elements before calling malloc and check for a NULL pointer.",
+                )
+            elif not exercicio.prototipo and "write" in exercicio.permitidas:
+                primeira = (
+                    "Use int main(int argc, char **argv). Verifique argc antes de acessar argv[1] e use write(1, ...) para enviar a saída ao terminal.",
+                    "Use int main(int argc, char **argv). Check argc before reading argv[1] and use write(1, ...) for terminal output.",
+                )
+            elif "char *" in exercicio.prototipo:
+                primeira = (
+                    "Percorra o texto com um ponteiro char * ou um índice inteiro. Teste o byte '\\0' antes de avançar.",
+                    "Walk the text with a char * pointer or an integer index. Check for '\\0' before moving forward.",
+                )
+            elif "*" in exercicio.prototipo:
+                primeira = (
+                    "Use um índice inteiro no while para ler os elementos um por um. Teste o tamanho antes de acessar cada posição.",
+                    "Use an integer index in a while loop to read one element at a time. Check the length before accessing each position.",
+                )
+            else:
+                primeira = (
+                    "Use um int para guardar o resultado parcial e atualize-o dentro do laço ou condição antes de retornar.",
+                    "Use an int for the intermediate result and update it inside the loop or condition before returning.",
+                )
+        segunda = (
+            ("Use 1 como descritor de write. Conte os bytes escritos, inclusive '\\n' se o enunciado pedir.",
+             "Use 1 as the write descriptor. Count the emitted bytes, including '\\n' if the prompt asks for it.")
+            if "write" in exercicio.permitidas else (
+                "Trate o limite antes de acessar a próxima posição. Um vetor vazio pode exigir retorno antes de ler seu primeiro elemento.",
+                "Check the boundary before reading the next position. An empty array may require returning before reading the first element.",
             )
-        elif any(caso.stdin is not None for caso in exercicio.casos):
-            primeira = (
-                "Escolha uma entrada curta e anote como o programa deve reagir ao chegar ao fim da entrada padrão.",
-                "Choose a short input and write down what should happen at the end of standard input.",
-            )
-        elif any(caso.entrada for caso in exercicio.casos):
-            primeira = (
-                "Conte os argumentos esperados. Em main, argc inclui o nome do programa e os dados começam em argv[1].",
-                "Count the required arguments. In main, argc includes the program name and data starts at argv[1].",
-            )
-        else:
-            primeira = (
-                "Marque no enunciado o que deve aparecer, em que ordem e em qual arquivo você vai implementar.",
-                "Mark what should appear, in what order, and in which file you should implement it.",
-            )
-        pistas = (primeira, (
-            "Simule um exemplo curto no papel. Anote o que muda a cada passo e a condição que encerra o processo.",
-            "Work through a short example on paper. Note what changes on each step and what makes the process stop.",
-        ))
+        )
+        pistas = (primeira, segunda)
     return tuple(pista[0 if idioma == "pt" else 1] for pista in pistas)

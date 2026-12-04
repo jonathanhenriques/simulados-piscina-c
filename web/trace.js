@@ -3,6 +3,41 @@ import { sourceLocation } from "./compile-c.js";
 const decode = (bytes) => new TextDecoder().decode(bytes);
 const quote = (text) => JSON.stringify(text.slice(0, 160)) + (text.length > 160 ? " …" : "");
 
+const logSection = (title) => `= ${title} ${"=".repeat(Math.max(4, 54 - title.length))}`;
+const shellArg = (value) => /^[\w./-]+$/.test(value) ? value : `'${value.replaceAll("'", "'\\''")}'`;
+
+export function formatTrace(result, exercise, command, text, t) {
+  const lines = [logSection(exercise.name), `$> ${command}`, "", logSection(t("traceFiles")), ...exercise.files];
+  if (result.commands?.length) {
+    lines.push("", logSection(t("traceBuild")), ...result.commands.map((args) => `$> ${args.map(shellArg).join(" ")}`));
+    if (["pass", "run", "timeout", "checked"].includes(result.kind)) lines.push(t("traceBuildOK"));
+  }
+
+  const passed = result.kind === "pass" ? exercise.cases.length : (result.index ?? 0);
+  const failed = ["run", "timeout"].includes(result.kind);
+  const count = passed + Number(failed);
+  for (const [index, item] of exercise.cases.slice(0, count).entries()) {
+    lines.push("", logSection(t("testCase", { index: index + 1, length: exercise.cases.length })));
+    if (exercise.driver) {
+      lines.push(`${t("traceDriver")} · ${t("traceInput")}  ${item.args.map(quote).join(" ") || "()"}`);
+    } else {
+      lines.push(`$> ${[`./${exercise.name}`, ...item.args].map(shellArg).join(" ")}`);
+    }
+    if (item.stdin !== null) lines.push(`${t("stdin")}  ${quote(item.stdin)}`);
+    if (index < passed) {
+      lines.push("Diff OK");
+    } else if (result.kind === "run" && result.exit === 0 && !result.error) {
+      const got = decode(result.stdout);
+      if (got !== item.out) lines.push(`--- ${t("expected")}`, `+++ ${t("received")}`, `- ${quote(item.out)}`, `+ ${quote(got)}`, "Diff KO");
+    }
+  }
+  lines.push("", logSection(t("traceResult")), text.title);
+  if (count) lines.push(t("traceTests", { passed, total: exercise.cases.length }));
+  else lines.push(t("traceNoTests"));
+  if (!text.pass && text.message) lines.push(text.message);
+  return lines.join("\n");
+}
+
 export function describe(result, exercise, t, language, { guidance = true } = {}) {
   const lines = [];
   let title;

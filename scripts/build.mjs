@@ -21,7 +21,7 @@ const exported = new Promise((resolve, reject) => {
 });
 const [catalog] = await Promise.all([new Response(exporter.stdout).text(), exported]);
 await writeFile(join(dist, "catalog.json"), catalog);
-const assets = ["index.html", "style.css", "icon-192.png"];
+const assets = ["index.html", "style.css", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 await Promise.all(assets.map((file) => copyFile(join("web", file), join(dist, file))));
 const allAssets = await readdir(toolchain);
 const compressedFiles = allAssets.filter((file) => /\.(?:wasm|tar)$/.test(file)).sort();

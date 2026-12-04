@@ -1,7 +1,9 @@
 """Percursos por competências e assuntos transversais do catálogo próprio."""
+from .modelos import COLECOES
+from .unificado import DIFICULDADES_UNIFICADAS, MODELOS
 
 # A ordem de cada contexto vai dos fundamentos às aplicações.
-CONTEXTOS = (
+_CONTEXTOS = (
     ("C00", "Saída, condições e laços", "Output, branches and loops", (
         "beacon_line", "three_line_bars", "draw_stairs", "lamp_cycle",
         "print_tally", "print_locker_labels", "print_signal_panel",
@@ -67,9 +69,31 @@ CONTEXTOS = (
     )),
 )
 
-_POR_CONTEXTO = {codigo: grupo for codigo, _, _, grupo in CONTEXTOS}
+_MODELOS = dict(MODELOS)
+CONTEXTOS = tuple(
+    (codigo, f"Modelo lista {codigo}", f"{codigo} practice list", (*_MODELOS.get(codigo, ()), *grupo))
+    for codigo, _, _, grupo in _CONTEXTOS
+)
+_POR_CONTEXTO = {codigo: grupo for codigo, _, _, grupo in _CONTEXTOS}
 
-ASSUNTOS = (
+_ASSUNTOS = (
+    ("variaveis", "Declarar variáveis (básico)", "Declaring variables (basic)", ("last_digit",)),
+    ("whiles", "While (básico)", "While loops (basic)", ("draw_meter", "last_digit")),
+    ("write", "Saída padrão (write)", "Standard output (write)", ("beacon_line", "three_line_bars", "wave_line", *_POR_CONTEXTO["C00"])),
+    ("condicoes", "If e else", "If and else", ("order_two_bounds", "assign_to_boxes", "clamp_value")),
+    ("caracteres", "Caracteres ASCII", "ASCII characters", ("last_digit", "mask_digits")),
+    ("para-caracteres", "Conversão para caracteres", "Number-to-character conversion", ("print_locker_labels",)),
+    ("para-numeros", "Conversão para números", "String-to-number conversion", ("last_digit", "sum_digits", "ticket_minutes", "sign_ranges")),
+    ("argc", "argc", "argc", _POR_CONTEXTO["C06"]),
+    ("argv", "argv", "argv", _POR_CONTEXTO["C06"]),
+    ("ponteiros-1", "Ponteiros 1", "Pointers 1", ()),
+    ("ponteiros-2", "Ponteiros 2", "Pointers 2", ("order_two_bounds", "assign_to_boxes", "move_point", "record_bounds")),
+    ("listas-1", "Percorrer listas 1", "Traversing lists 1", ()),
+    ("listas-2", "Percorrer listas 2", "Traversing lists 2", ("list_count_even",)),
+    ("classicas", "Funções padrão ou clássicas", "Standard and classic functions", ("join_within_capacity", "common_prefix")),
+    ("malloc", "malloc", "malloc", _POR_CONTEXTO["C07"]),
+    ("headers", "Cabeçalhos (.h)", "Headers (.h)", ("sensor_band.h", "grid_dimensions.h", "event_window.h")),
+    ("ordenacao", "Ordenação", "Sorting", ("insert_sorted_reading", "second_distinct")),
     ("argumentos", "Argumentos (argc e argv)", "Arguments (argc and argv)", (
         *_POR_CONTEXTO["C06"], "split_commas", "sign_ranges", "two_borders",
         "repeat_marks", "short_label", "group_digits_first",
@@ -118,3 +142,25 @@ ASSUNTOS = (
     )),
     ("arvores", "Árvores binárias", "Binary trees", _POR_CONTEXTO["C13"]),
 )
+
+_NUMERADOS = {"ponteiros-1", "ponteiros-2", "listas-1", "listas-2"}
+
+
+def _exercicios_do_assunto(codigo, existentes):
+    tags = {
+        "ponteiros": {"ponteiros-1", "ponteiros-2"},
+        "listas": {"listas-1", "listas-2"},
+        "memoria": {"malloc"},
+        "argumentos": {"argc", "argv"},
+        "lacos": {"whiles", "condicoes", "write"},
+    }.get(codigo, {codigo})
+    nomes = dict.fromkeys((*existentes, *(
+        nome for lista in COLECOES for nome, assuntos in lista.assuntos.items()
+        if tags.intersection(assuntos)
+    )))
+    if codigo in _NUMERADOS:
+        return tuple(nome for nome in nomes if DIFICULDADES_UNIFICADAS[nome] == "easy")
+    return tuple(nomes)
+
+
+ASSUNTOS = tuple((codigo, pt, en, _exercicios_do_assunto(codigo, grupo)) for codigo, pt, en, grupo in _ASSUNTOS)

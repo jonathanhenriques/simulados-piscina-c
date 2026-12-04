@@ -5,7 +5,14 @@ from pathlib import Path
 from .catalogo import RECORTES_PROVA, TREINO_LIVRE, grupos_do_perfil
 from .exercicios_linux import BANCO_LINUX, DIFICULDADES_LINUX, MODULO_DO_EXERCICIO
 from .titulos import titulo_exercicio
-from .unificado import MODULOS_UNIFICADOS
+from .modelos import fundamentos
+from .unificado import MODELOS, MODULOS_UNIFICADOS
+
+GRUPOS_CATALOGO = (
+    *MODULOS_UNIFICADOS,
+    *((codigo, f"Modelo lista {codigo}", "", grupo) for codigo, grupo in MODELOS),
+    ("FUNDAMENTOS", "Fundamentos", "", fundamentos.exercicios),
+)
 
 
 def documento():
@@ -13,7 +20,7 @@ def documento():
         "# Exercícios do Mergulho C", "", "O navegador e o Linux usam este catálogo.", "",
         "| Tema | Exercício | Identificador | Tipo | Casos |", "| --- | --- | --- | --- | ---: |",
     ]
-    for _, titulo, _, grupo in MODULOS_UNIFICADOS:
+    for _, titulo, _, grupo in GRUPOS_CATALOGO:
         for nome in grupo:
             ex = BANCO_LINUX[nome]
             arquivos = ex.obrigatorios or (ex.arquivo,)
@@ -38,15 +45,14 @@ def documento_linux():
         "Use `exameshell --treino` com o título, identificador ou número do tema. "
         'Por exemplo, `exameshell --treino "Buscar marcador"` ou `exameshell --treino spot_marker`.',
         "",
-        "O exame sorteia dez exercícios em dificuldade crescente, começando com pelo menos dois fáceis. "
-        "A opção 14 sorteia desafios do grupo Fora dos temas. "
-        "As outras opções incluem três desafios extras compatíveis com os temas escolhidos. "
-        "O treino tradicional sorteia cinco fáceis, quatro médios e um avançado.",
+        "O exame do menu começa com quatro fáceis, três médios e três difíceis. "
+        "Os recortes da linha de comando continuam disponíveis com `--exame TEMA`. "
+        "O treino tradicional sorteia cinco fáceis, quatro médios e um difícil.",
         "",
         "| Exercício | Identificador | Tipo | Módulo | Dificuldade | Nível no treino livre | Primeiro recorte no exame |",
         "| --- | --- | --- | --- | --- | ---: | --- |",
     ]
-    for codigo, _, _, grupo in MODULOS_UNIFICADOS:
+    for codigo, _, _, grupo in GRUPOS_CATALOGO:
         for nome in grupo:
             exercicio = BANCO_LINUX[nome]
             arquivos = (exercicio.arquivo,) if exercicio.arquivo else exercicio.obrigatorios
@@ -55,7 +61,7 @@ def documento_linux():
             dificuldade = DIFICULDADES_LINUX[nome]
             linhas.append(
                 f"| {titulo_exercicio(nome)} | `{nome}` | {tipo} | {MODULO_DO_EXERCICIO.get(nome, codigo)} | "
-                f"{dificuldade} | {niveis_treino.get(nome, '—')} | {recorte_minimo.get(nome, '—')} |"
+                f"{dificuldade} | {niveis_treino.get(nome, '—')} | {recorte_minimo.get(nome, 'Catálogo completo')} |"
             )
     return "\n".join(linhas) + "\n"
 

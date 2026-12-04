@@ -13,14 +13,15 @@ possa criar arquivos e executar programas.
 
 No prompt mergulho>, digite rendu, trace ou subject para abrir uma nova
 janela em rendu/, traces/ ou subjects/, com o compilador e o Git
-incluídos. No exame, escolha de 0 a 13, 14 para
-exercícios fora dos temas ou todos para o catálogo completo.
+incluídos. O exame tem dez exercícios em cinco horas e vale dez
+pontos por acerto. No treino, use Modelos e assuntos para filtrar.
 
 Se o simulador pedir para abrir a janela manualmente, abra um terminal
 e copie o comando completo exibido pelo simulador. Compile
 seu exercício com o comando do enunciado, faça o commit dos fontes e
 rode git push. O remoto de entrega da sessão fica na própria máquina.
-Volte ao primeiro terminal e digite grademe. No treino, digite dica
+Digite grademe para conferir os passos do Git e confirme com s ou y.
+No treino, use pular para avançar com falha e digite dica
 para revelar uma pista por vez ou solucao para ver o código. No exame,
 dicas e soluções ficam disponíveis na revisão após o resultado final.
 

@@ -7,15 +7,17 @@ import time
 from dataclasses import dataclass, field
 from itertools import count
 
-from .banco import FORMATOS_DE_TESTE
 from .catalogo import (
-    PROVA_EXTRAS, PROVA_FACEIS_MIN, PROVA_LOCAL, PROVA_QUANTIDADE, PROVA_VARIADOS, RECORTES_PROVA,
+    PROVA_EXTRAS, PROVA_FACEIS_MIN, PROVA_LOCAL, PROVA_POR_DIFICULDADE, PROVA_QUANTIDADE, PROVA_VARIADOS, RECORTES_PROVA,
     grupos_do_perfil,
 )
 from .corretor import SEPARADOR_TEXTO, esperado_visivel
-from .solucoes import copiar_solucao
+from .solucoes import arquivos_esperados, copiar_solucao
 from .titulos import titulo_exercicio
-from .unificado import DIFICULDADES_UNIFICADAS, comando_compilacao_exercicio, formatar_subject
+from .unificado import (
+    DIFICULDADES_UNIFICADAS, FORMATOS_UNIFICADOS, MODULO_DO_EXERCICIO, NOMES_INGLES, ROTULO_DIFICULDADE,
+    comando_compilacao_exercicio,
+)
 
 
 ENCERRAMENTOS = {
@@ -33,13 +35,32 @@ class Sessao:
     prazo: float | None
     recorte: str | None = None
     inicio: float = field(default_factory=time.monotonic)
-    resolvidos: int = 0
     encerramento: str = ""
     tentativas: list[dict] = field(default_factory=list)
 
     @property
     def treino(self):
         return self.prazo is None
+
+    @property
+    def resolvidos(self):
+        return sum(tentativa["passou"] for tentativa in self.tentativas)
+
+    @property
+    def pulados(self):
+        return sum(tentativa["pulou"] for tentativa in self.tentativas)
+
+    @property
+    def nivel(self):
+        return self.resolvidos + self.pulados
+
+    def registrar_tentativa(self, *, passou=False, pulou=False):
+        nivel = self.nivel
+        self.tentativas.append({
+            "nivel": nivel, "nome": self.exercicios[nivel], "passou": passou, "pulou": pulou,
+        })
+        if (passou or pulou) and nivel + 1 == len(self.exercicios):
+            self.encerramento = "completa"
 
     @property
     def nota(self):
@@ -56,26 +77,34 @@ class Sessao:
 
 
 def sortear_prova(recorte, anterior=None):
-    if recorte == PROVA_VARIADOS:
-        candidatos, extras = RECORTES_PROVA["all"][1], ()
-        quantidade_extras = 0
-    else:
-        candidatos, extras = RECORTES_PROVA[recorte]
-        quantidade_extras = PROVA_EXTRAS
     anteriores = set(anterior) if isinstance(anterior, list) else set()
 
     def escolher(candidatos, quantidade):
         embaralhados = random.sample(candidatos, len(candidatos))
         return sorted(embaralhados, key=anteriores.__contains__)[:quantidade]
 
+    if recorte in (None, "all"):
+        fila = []
+        for nivel, quantidade in PROVA_POR_DIFICULDADE.items():
+            candidatos = [nome for nome, dificuldade in DIFICULDADES_UNIFICADAS.items() if dificuldade == nivel]
+            if len(candidatos) < quantidade:
+                raise ValueError(f"Exercícios insuficientes no nível {nivel}.")
+            fila.extend(escolher(candidatos, quantidade))
+        return fila
+
+    if recorte == PROVA_VARIADOS:
+        candidatos, extras = RECORTES_PROVA["all"][1], ()
+    else:
+        candidatos, extras = RECORTES_PROVA[recorte]
+    quantidade_extras = PROVA_EXTRAS if extras else 0
     faceis = [nome for nome in candidatos if DIFICULDADES_UNIFICADAS[nome] == "easy"]
     inicio = escolher(faceis, PROVA_FACEIS_MIN)
     restantes = [nome for nome in candidatos if nome not in inicio]
     fila = inicio + escolher(restantes, PROVA_QUANTIDADE - quantidade_extras - len(inicio))
     fila.extend(escolher(extras, quantidade_extras))
     random.shuffle(fila)
-    ordem = {"easy": 0, "medium": 1, "hard": 2}
-    return sorted(fila, key=lambda nome: ordem[DIFICULDADES_UNIFICADAS[nome]])
+    ordem = tuple(PROVA_POR_DIFICULDADE)
+    return sorted(fila, key=lambda nome: ordem.index(DIFICULDADES_UNIFICADAS[nome]))
 
 
 def sortear(perfil, anterior=None):
@@ -143,85 +172,63 @@ def comando_compilacao(exercicio):
     return comando_compilacao_exercicio(exercicio)
 
 
-def enunciado(exercicio, idioma, *, no_terminal=False, com_pasta=True, treino=False):
-    if no_terminal:
-        return formatar_subject(exercicio, idioma, no_terminal=True, treino=treino)
-    pt = idioma == "pt"
-    regras = exercicio.pt if pt else exercicio.en
-    arquivos = (
-        exercicio.arquivo or ", ".join(exercicio.obrigatorios)
-        or ("arquivos .c e .h necessários" if pt else "required .c and .h files")
-    )
-    permitidas = ", ".join(exercicio.permitidas) or ("nenhuma" if pt else "none")
-    arquivo_label = "Entrega" if pt else "Submission"
-    funcao_label = "Funções externas permitidas" if pt else "Allowed external functions"
-    nome_label = "Nome do exercício" if pt else "Assignment name"
-    arquivo_esperado_label = "Arquivos esperados" if pt else "Expected files"
+def formatar_enunciado_linux(exercicio, *, treino=False):
+    arquivos = arquivos_esperados(exercicio)
+    nome_catalogo = NOMES_INGLES.get(exercicio.nome, exercicio.nome)
+    permitidas = ", ".join(exercicio.permitidas) or "nenhuma"
+    cabecalho = all(arquivo.endswith(".h") for arquivo in arquivos)
+    programa = not exercicio.prototipo and not cabecalho
     linhas = [
-        f"{nome_label}  {titulo_exercicio(exercicio.nome, idioma)}",
-        f"{arquivo_esperado_label}  {arquivos}",
-        f"{funcao_label}  {permitidas}",
+        f"Nome do exercício: {exercicio.nome}",
+        f"Arquivos esperados: {', '.join(arquivos)}",
+        f"Funções permitidas: {permitidas}",
+        "",
+        exercicio.pt,
     ]
-    if com_pasta:
-        linhas.append(f"{arquivo_label}  rendu/{exercicio.nome}/")
-    linhas += ["", regras, ""]
-    if no_terminal:
-        linhas = [
-            f"Nome do exercício: {exercicio.nome}",
-            f"Arquivos esperados: {arquivos}",
-            f"Funções permitidas: {permitidas}",
-            SEPARADOR_TEXTO, "", regras, "",
-        ]
     if exercicio.prototipo:
-        linhas += ["Protótipo" if pt else "Prototype", exercicio.prototipo + ";", ""]
-        if no_terminal:
-            instrucao = "Entrega de função. Não inclua main."
-        elif pt:
-            instrucao = "Entregue a função pedida. O corretor fornece a main de teste."
-        else:
-            instrucao = "Submit the requested function. The grader supplies the test main."
-        linhas += [instrucao, ""]
-    elif no_terminal:
-        linhas += ["Entrega de programa. Inclua main.", ""]
+        linhas += ["", "A função deve ser declarada da seguinte forma.", "", f"{exercicio.prototipo};"]
+    if exercicio.casos:
+        exemplos = exercicio.casos[:3]
+        linhas += ["", "Exemplo" if len(exemplos) == 1 else "Exemplos", ""]
+        formato = FORMATOS_UNIFICADOS.get(nome_catalogo)
+        if formato:
+            linhas += [formato[0], ""]
+        for caso in exemplos:
+            if programa and caso.stdin is None:
+                comando = shlex.join((f"./{exercicio.nome}", *caso.entrada))
+                saida = caso.saida.decode("ascii").replace("\n", "$\n").removesuffix("\n")
+                linhas += [f"$ {comando} | cat -e", saida or "(sem saída)", ""]
+            else:
+                if programa:
+                    comando = shlex.join((f"./{exercicio.nome}", *caso.entrada))
+                    linhas.append(f"$ {comando}")
+                elif caso.entrada:
+                    valores = ", ".join(esperado_visivel(arg.encode("utf-8")) for arg in caso.entrada)
+                    linhas.append(f"Valores de teste: {valores}")
+                if caso.stdin is not None:
+                    linhas.append(f"Entrada padrão: {esperado_visivel(caso.stdin)}")
+                linhas += [f"Resultado esperado: {esperado_visivel(caso.saida)}", ""]
+        if treino and programa and any(caso.stdin is None for caso in exemplos):
+            linhas += ["No exemplo, $ marca a quebra de linha exibida por cat -e.", ""]
+
+    if linhas[-1]:
+        linhas.append("")
+    linhas += [SEPARADOR_TEXTO, f"Título: {titulo_exercicio(nome_catalogo)}"]
+    modulo = MODULO_DO_EXERCICIO.get(nome_catalogo, "—")
+    dificuldade = ROTULO_DIFICULDADE[DIFICULDADES_UNIFICADAS.get(nome_catalogo, "medium")]
+    linhas.append(f"Módulo: {modulo} · Dificuldade: {dificuldade}")
     if exercicio.anexo:
-        titulo = "Anexo fornecido" if pt else "Provided header"
-        linhas += [f"{titulo}  {exercicio.anexo[0]}", ""]
-    if no_terminal:
-        linhas += ["Compilação", f"  {comando_compilacao(exercicio)}", "", SEPARADOR_TEXTO]
-    elif pt:
-        linhas += ["O corretor compila com -Wall -Wextra -Werror.", ""]
-    linhas.append("Exemplos" if pt else "Examples")
-    formato = FORMATOS_DE_TESTE.get(exercicio.nome.removeprefix("ft_"))
-    if formato:
-        linhas.append(formato[0 if pt else 1])
-    if exercicio.prototipo:
-        entrada = "Valores de entrada" if pt else "Input values"
+        linhas.append(f"Cabeçalho fornecido: {exercicio.anexo[0]}")
+    if programa:
+        linhas.append("Entrega de programa. Inclua main.")
+    elif cabecalho:
+        linhas.append("Entrega de cabeçalho (.h). Não inclua main.")
     else:
-        entrada = "Argumentos" if pt else "Arguments"
-    saida = "Resultado" if pt else "Result"
-    sem = "sem argumentos" if pt else "no arguments"
-    for caso in exercicio.casos[:2]:
-        if no_terminal and not exercicio.prototipo and caso.stdin is None:
-            comando = shlex.join((f"./{exercicio.nome}", *caso.entrada))
-            saida_exemplo = caso.saida.decode("ascii").replace("\n", "$\n").rstrip("\n")
-            linhas += [f"{comando} | cat -e", saida_exemplo or "(sem saída)", ""]
-            continue
-        valores = ", ".join(esperado_visivel(x.encode("utf-8")) for x in caso.entrada)
-        linhas.append(f"{entrada}  {valores or sem}")
-        if caso.stdin is not None:
-            rotulo = "Entrada padrão" if no_terminal else "Stdin"
-            linhas.append(f"{rotulo}  {esperado_visivel(caso.stdin)}")
-        linhas.append(f"{saida}  {esperado_visivel(caso.saida)}")
-    if no_terminal:
-        if linhas[-1]:
-            linhas.append("")
-        linhas += [SEPARADOR_TEXTO, "Dicas"]
-        dica = DICAS.get(exercicio.nome, "Teste os exemplos do enunciado antes de enviar sua solução.")
-        linhas.append(f"- {dica}")
-        if not exercicio.prototipo and any(c.entrada for c in exercicio.casos):
-            linhas.append("- argc inclui o nome do programa. O primeiro argumento de texto está em argv[1].")
-        if not exercicio.prototipo and any(c.stdin is None for c in exercicio.casos[:2]):
-            linhas.append("- O sinal $ indica uma quebra de linha na saída de cat -e.")
+        linhas.append("Entrega de função. O corretor fornece a main de teste.")
+    linhas += [
+        f"Pasta de entrega: rendu/{exercicio.nome}/",
+        f"Compilação local: {comando_compilacao(exercicio)}",
+    ]
     return "\n".join(linhas) + "\n"
 
 
@@ -235,7 +242,7 @@ def preparar(pasta, exercicio, *, com_solucoes=False, treino=False):
     subjects.mkdir(parents=True, exist_ok=True)
     entrega = pasta / "rendu" / exercicio.nome
     if not caminho.exists():
-        caminho.write_text(enunciado(exercicio, "pt", no_terminal=True, treino=treino), encoding="utf-8")
+        caminho.write_text(formatar_enunciado_linux(exercicio, treino=treino), encoding="utf-8")
     if exercicio.anexo:
         nome, conteudo = exercicio.anexo
         caminho = subjects / nome
@@ -246,12 +253,38 @@ def preparar(pasta, exercicio, *, com_solucoes=False, treino=False):
     return subjects, entrega
 
 
-def guardar_trace(pasta, exercicio, resultado, nivel, tentativa, *, com_dicas=True):
+def guardar_trace(pasta, exercicio, resultado, nivel, tentativa, *, com_dicas=True, comando="grademe"):
+    def secao(titulo):
+        return f"= {titulo} " + "=" * max(4, 54 - len(titulo))
+
+    arquivos = exercicio.obrigatorios or (exercicio.arquivo,)
+    linhas = [secao(exercicio.nome), f"$> {comando}"]
+    if comando == "grademe":
+        linhas += ["", secao("Arquivos da entrega"), *arquivos]
+    if resultado.comandos:
+        linhas += ["", secao("Compilação"), *(f"$> {shlex.join(comando)}" for comando in resultado.comandos)]
+    ultimo = len(exercicio.casos) if resultado.passou else (resultado.teste_falhou or 0)
+    for numero, caso in enumerate(exercicio.casos[:ultimo], 1):
+        linhas += ["", secao(f"Teste {numero} de {len(exercicio.casos)}")]
+        if exercicio.prototipo or (exercicio.varios_arquivos and exercicio.corpo_teste):
+            argumentos = " ".join(esperado_visivel(a.encode("utf-8")) for a in caso.entrada)
+            linhas.append(f"Teste do corretor · Valores do teste  {argumentos or '()'}")
+        else:
+            linhas.append(f"$> {shlex.join((f'./{exercicio.nome}', *caso.entrada))}")
+        if caso.stdin is not None:
+            linhas.append(f"Entrada padrão  {esperado_visivel(caso.stdin)}")
+        if numero != resultado.teste_falhou:
+            linhas.append("Diff OK")
+        elif resultado.diff:
+            esperado, recebido = resultado.diff
+            linhas += ["--- Esperado", "+++ Recebido", f"- {esperado}", f"+ {recebido}", "Diff KO"]
+    linhas += ["", secao("Resultado da tentativa"), resultado.texto(com_dicas=com_dicas).rstrip()]
+    texto = "\n".join(linhas) + "\n"
     for numero in count(tentativa):
         destino = pasta / "traces" / f"{nivel}-{numero}_{exercicio.nome}.trace"
         try:
             with destino.open("x", encoding="utf-8") as arquivo:
-                arquivo.write(resultado.texto(com_dicas=com_dicas))
+                arquivo.write(texto)
             return destino
         except FileExistsError:
             continue

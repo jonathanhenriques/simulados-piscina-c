@@ -27,7 +27,11 @@ async function invoke(run, args, files) {
   }
 }
 
-export async function compileC(toolchain, exercise, sources, onlyFile) {
+export async function compileC(toolchain, exercise, sources, onlyFile, onCommand = () => {}) {
+  const clang = (args, files) => {
+    onCommand(args);
+    return invoke(toolchain.runClang, args, files);
+  };
   const tree = { entrega: { ...sources } };
   const names = onlyFile ? [onlyFile] : Object.keys(sources).filter((name) => name.endsWith(".c")).sort();
   if (exercise.prototype) {
@@ -43,7 +47,7 @@ export async function compileC(toolchain, exercise, sources, onlyFile) {
     const object = `entrega-${index}.o`;
     if (onlyFile && name.endsWith(".h")) {
       tree["_check_header.c"] = `#include "${name}"\nint _ok = 1;\n`;
-      const checked = await invoke(toolchain.runClang, [
+      const checked = await clang([
         "clang", ...OPTIONS, "-I", "entrega", "-c", "_check_header.c", "-o", object,
       ], tree);
       if (!checked.output?.[object]) {
@@ -52,7 +56,7 @@ export async function compileC(toolchain, exercise, sources, onlyFile) {
       return { kind: "checked", file: name };
     }
     const signature = exercise.prototype ? ["-include", "assinatura.h"] : [];
-    const compiled = await invoke(toolchain.runClang, [
+    const compiled = await clang([
       "clang", ...OPTIONS, ...signature, "-c", `entrega/${name}`, "-o", object,
     ], tree);
     if (!compiled.output?.[object]) {
@@ -77,7 +81,7 @@ export async function compileC(toolchain, exercise, sources, onlyFile) {
     tree["teste.c"] = exercise.driver;
     input.push("teste.c");
   }
-  const linked = await invoke(toolchain.runClang, [
+  const linked = await clang([
     "clang", ...OPTIONS, "-I", "entrega", ...input, "-Wl,--max-memory=67108864", "-o", "programa.wasm",
   ], { ...tree, ...objects });
   if (!linked.output?.["programa.wasm"]) return { kind: "link", raw: linked.stderr || linked.error };

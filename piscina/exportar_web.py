@@ -2,7 +2,7 @@
 import json
 import sys
 
-from .catalogo import PROVA_EXTRAS, PROVA_LOCAL, PROVA_QUANTIDADE, RECORTES_PROVA
+from .catalogo import PROVA_LOCAL, PROVA_POR_DIFICULDADE, PROVA_QUANTIDADE
 from .corretor import LIMITE_BYTES, LIMITE_EXECUCAO, montar_driver
 from .dicas import dicas_para
 from .percursos import ASSUNTOS, CONTEXTOS
@@ -54,16 +54,19 @@ def exportar():
         }
         if referencias:
             exercicios[nome]["solution"] = referencias
+    modelos_ate = {}
+    recortes = []
+    for codigo, _, _, grupo in CONTEXTOS:
+        modelos_ate.update(dict.fromkeys(grupo))
+        recortes.append({"id": codigo, "lists": list(modelos_ate)})
     return {
         "exercises": exercicios,
         "exam": {
             "minutes": PROVA_LOCAL[1],
             "count": PROVA_QUANTIDADE,
-            "extraCount": PROVA_EXTRAS,
-            "scopes": [
-                {"id": codigo, "lists": listas, "extras": extras}
-                for codigo, (listas, extras) in RECORTES_PROVA.items()
-            ],
+            "points": PROVA_LOCAL[2],
+            "distribution": PROVA_POR_DIFICULDADE,
+            "scopes": recortes,
         },
         "modules": [
             {"id": codigo, "name": {"pt": tema_pt, "en": tema_en}, "group": list(grupo)}
@@ -72,7 +75,7 @@ def exportar():
             )
         ],
         "contexts": [
-            {"id": f"context-{codigo}", "name": {"pt": f"{codigo} · {pt}", "en": f"{codigo} · {en}"}, "group": grupo}
+            {"id": f"context-{codigo}", "name": {"pt": pt, "en": en}, "group": grupo}
             for codigo, pt, en, grupo in CONTEXTOS
         ],
         "topics": [

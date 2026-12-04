@@ -137,3 +137,147 @@ O navegador e o Linux usam este catálogo.
 | Fora dos temas | Alocar cópia sem as pontas | `clone_text_core` | Função | 5 |
 | Fora dos temas | Contar pares de vizinhos aceitos | `count_approved_neighbors` | Função | 4 |
 | Fora dos temas | Trocar valores de nós vizinhos | `list_swap_neighbor_values` | Função | 4 |
+| Modelo lista C00 | Mostrar um caractere | `show_char` | Função | 4 |
+| Modelo lista C00 | Mostrar o alfabeto em maiúsculas | `show_alphabet` | Função | 1 |
+| Modelo lista C00 | Mostrar o alfabeto em ordem inversa | `show_reverse_alphabet` | Função | 1 |
+| Modelo lista C00 | Mostrar os dígitos em ordem decrescente | `show_digits_down` | Função | 1 |
+| Modelo lista C00 | Mostrar o sinal de um inteiro | `show_zero_sign` | Função | 4 |
+| Modelo lista C00 | Mostrar trios crescentes | `show_increasing_triplets` | Função | 1 |
+| Modelo lista C00 | Mostrar pares de fichas | `show_ticket_pairs` | Função | 4 |
+| Modelo lista C00 | Mostrar um inteiro em decimal | `show_decimal_value` | Função | 5 |
+| Modelo lista C00 | Mostrar combinações de tamanho n | `show_digit_groups` | Função | 4 |
+| Modelo lista C00 | Exibir dois caracteres | `print_pair` | Função | 4 |
+| Modelo lista C00 | Exibir letras até a letra recebida | `print_letters_up` | Função | 4 |
+| Modelo lista C00 | Exibir letras da letra recebida até A | `print_letters_down` | Função | 4 |
+| Modelo lista C00 | Exibir os dígitos pares | `show_even_digits` | Função | 1 |
+| Modelo lista C00 | Exibir a faixa de temperatura | `show_temperature_tag` | Função | 5 |
+| Modelo lista C00 | Exibir trios decrescentes | `show_decreasing_triplets` | Função | 1 |
+| Modelo lista C00 | Exibir pares separados por pelo menos dois | `show_gap_pairs` | Função | 3 |
+| Modelo lista C00 | Exibir um inteiro entre colchetes | `show_bracketed_integer` | Função | 4 |
+| Modelo lista C00 | Exibir combinações de letras | `show_letter_groups` | Função | 4 |
+| Modelo lista C01 | Guardar 10 por ponteiro | `set_to_ten` | Função | 3 |
+| Modelo lista C01 | Guardar 21 por dois ponteiros | `set_through_two` | Função | 3 |
+| Modelo lista C01 | Trocar dois inteiros | `exchange_ints` | Função | 4 |
+| Modelo lista C01 | Separar horas e minutos | `split_minutes` | Função | 4 |
+| Modelo lista C01 | Substituir pelos resultados da divisão | `divide_in_place` | Função | 4 |
+| Modelo lista C01 | Exibir um texto com quebra de linha | `show_text_line` | Função | 3 |
+| Modelo lista C01 | Medir o comprimento de um texto | `text_length` | Função | 4 |
+| Modelo lista C01 | Inverter um vetor de inteiros | `reverse_ints` | Função | 4 |
+| Modelo lista C01 | Ordenar inteiros em ordem decrescente | `sort_ints_down` | Função | 4 |
+| Modelo lista C01 | Zerar um inteiro por ponteiro | `set_to_zero` | Função | 3 |
+| Modelo lista C01 | Guardar um valor por três ponteiros | `set_through_three` | Função | 3 |
+| Modelo lista C01 | Trocar dois caracteres por ponteiro | `exchange_chars` | Função | 3 |
+| Modelo lista C01 | Separar minutos e segundos | `split_seconds` | Função | 4 |
+| Modelo lista C01 | Guardar resto e quociente pelos ponteiros | `store_remainder_first` | Função | 4 |
+| Modelo lista C01 | Exibir texto entre colchetes | `show_text_in_brackets` | Função | 3 |
+| Modelo lista C01 | Medir o texto até o primeiro espaço | `first_word_length` | Função | 4 |
+| Modelo lista C01 | Inverter os inteiros antes do zero | `reverse_until_zero` | Função | 4 |
+| Modelo lista C01 | Ordenar leituras da menor para a maior | `sort_readings_up` | Função | 4 |
+| Modelo lista C02 | Copiar um texto e seu terminador | `copy_c_string` | Função | 3 |
+| Modelo lista C02 | Copiar para um campo de tamanho fixo | `copy_fixed_width` | Função | 4 |
+| Modelo lista C02 | Verificar se o texto só tem letras | `is_letters_only` | Função | 5 |
+| Modelo lista C02 | Verificar se o texto só tem dígitos | `is_digits_only` | Função | 5 |
+| Modelo lista C02 | Verificar se o texto só tem minúsculas | `is_lowercase_text` | Função | 5 |
+| Modelo lista C02 | Verificar se o texto só tem maiúsculas | `is_uppercase_text` | Função | 5 |
+| Modelo lista C02 | Verificar se todos os caracteres são visíveis | `is_visible_text` | Função | 5 |
+| Modelo lista C02 | Transformar letras em maiúsculas | `make_text_uppercase` | Função | 4 |
+| Modelo lista C02 | Transformar letras em minúsculas | `make_text_lowercase` | Função | 4 |
+| Modelo lista C02 | Capitalizar palavras separadas por espaços | `capitalize_space_words` | Função | 4 |
+| Modelo lista C02 | Copiar um texto dentro da capacidade | `copy_line_safely` | Função | 5 |
+| Modelo lista C02 | Exibir bytes de controle em hexadecimal | `show_escaped_bytes` | Função | 4 |
+| Modelo lista C02 | Mostrar bytes em linhas hexadecimais | `show_hex_rows` | Função | 4 |
+| Modelo lista C02 | Copiar o trecho antes do primeiro espaço | `copy_first_word` | Função | 4 |
+| Modelo lista C02 | Copiar um campo preenchido com espaços | `copy_space_padded` | Função | 4 |
+| Modelo lista C02 | Verificar letras e hífens | `is_letter_or_dash` | Função | 5 |
+| Modelo lista C02 | Verificar se um texto está em binário | `is_binary_text` | Função | 5 |
+| Modelo lista C02 | Verificar minúsculas e sublinhados | `is_lower_or_underscore` | Função | 5 |
+| Modelo lista C02 | Verificar maiúsculas e dígitos | `is_upper_or_digit` | Função | 5 |
+| Modelo lista C02 | Verificar se uma linha é imprimível | `is_printable_line` | Função | 5 |
+| Modelo lista C02 | Converter para maiúsculas até o primeiro dois-pontos | `uppercase_ascii_prefix` | Função | 4 |
+| Modelo lista C02 | Converter para minúsculas até o primeiro ponto | `lowercase_ascii_prefix` | Função | 4 |
+| Modelo lista C02 | Capitalizar partes separadas por hífens | `capitalize_dash_words` | Função | 4 |
+| Modelo lista C02 | Copiar texto e contar caracteres escritos | `copy_and_count_written` | Função | 5 |
+| Modelo lista C02 | Mostrar códigos de controle com porcentagem | `show_control_codes` | Função | 4 |
+| Modelo lista C02 | Organizar bytes hexadecimais em trios | `show_hex_triplets` | Função | 4 |
+| Modelo lista C03 | Comparar dois textos | `compare_texts` | Função | 4 |
+| Modelo lista C03 | Comparar até n caracteres | `compare_text_prefix` | Função | 4 |
+| Modelo lista C03 | Anexar um texto ao outro | `append_text` | Função | 3 |
+| Modelo lista C03 | Anexar os primeiros n caracteres | `append_text_prefix` | Função | 4 |
+| Modelo lista C03 | Localizar o primeiro trecho no texto | `find_text_piece` | Função | 5 |
+| Modelo lista C03 | Anexar texto respeitando a capacidade | `append_to_capacity` | Função | 5 |
+| Modelo lista C03 | Comparar textos sem distinguir maiúsculas | `compare_folded_text` | Função | 5 |
+| Modelo lista C03 | Verificar se os primeiros n caracteres coincidem | `same_initial_bytes` | Função | 5 |
+| Modelo lista C03 | Juntar dois textos com um espaço | `append_with_space` | Função | 4 |
+| Modelo lista C03 | Anexar até um hífen ou até o limite | `append_before_dash` | Função | 4 |
+| Modelo lista C03 | Localizar a última ocorrência de um trecho | `find_last_text_piece` | Função | 5 |
+| Modelo lista C03 | Registrar um trecho dentro da capacidade | `append_record_with_limit` | Função | 5 |
+| Modelo lista C04 | Contar bytes de uma cadeia | `count_text_bytes` | Função | 4 |
+| Modelo lista C04 | Escrever uma cadeia na saída padrão | `write_text` | Função | 4 |
+| Modelo lista C04 | Escrever um contador em decimal | `write_count` | Função | 4 |
+| Modelo lista C04 | Ler um número decimal com sinal | `read_signed_decimal` | Função | 5 |
+| Modelo lista C04 | Escrever um número usando um alfabeto de dígitos | `write_with_alphabet` | Função | 7 |
+| Modelo lista C04 | Ler um número usando um alfabeto de dígitos | `read_with_alphabet` | Função | 6 |
+| Modelo lista C04 | Contar caracteres diferentes de espaço | `count_visible_nonspace` | Função | 4 |
+| Modelo lista C04 | Escrever somente a primeira linha | `write_until_newline` | Função | 4 |
+| Modelo lista C04 | Escrever um contador com três dígitos | `write_fixed_counter` | Função | 4 |
+| Modelo lista C04 | Ler um inteiro após espaços e tabulações | `read_decimal_after_tabs` | Função | 5 |
+| Modelo lista C04 | Exibir um inteiro em octal | `write_octal` | Função | 4 |
+| Modelo lista C04 | Converter octal para número | `read_octal_digits` | Função | 5 |
+| Modelo lista C05 | Calcular fatorial com while | `factorial_loop` | Função | 5 |
+| Modelo lista C05 | Calcular fatorial com recursão | `factorial_recursive` | Função | 5 |
+| Modelo lista C05 | Calcular potência com while | `power_loop` | Função | 5 |
+| Modelo lista C05 | Calcular potência com recursão | `power_recursive` | Função | 5 |
+| Modelo lista C05 | Encontrar um termo de Fibonacci | `fibonacci_term` | Função | 5 |
+| Modelo lista C05 | Encontrar a raiz quadrada inteira exata | `exact_square_root` | Função | 5 |
+| Modelo lista C05 | Verificar se um inteiro é primo | `is_prime_number` | Função | 6 |
+| Modelo lista C05 | Encontrar um primo a partir do limite | `prime_at_or_above` | Função | 5 |
+| Modelo lista C05 | Contar posições das rainhas | `count_queen_layouts` | Função | 5 |
+| Modelo lista C05 | Calcular fatorial duplo com while | `double_factorial_loop` | Função | 5 |
+| Modelo lista C05 | Calcular fatorial duplo com recursão | `double_factorial_recursive` | Função | 5 |
+| Modelo lista C05 | Calcular uma potência de dois com while | `two_power_loop` | Função | 4 |
+| Modelo lista C05 | Calcular uma potência de dois com recursão | `two_power_recursive` | Função | 4 |
+| Modelo lista C05 | Encontrar um termo da sequência de Lucas | `lucas_term` | Função | 5 |
+| Modelo lista C05 | Encontrar a raiz quadrada arredondada para baixo | `integer_square_floor` | Função | 5 |
+| Modelo lista C05 | Verificar se um inteiro é composto | `is_composite_number` | Função | 6 |
+| Modelo lista C05 | Encontrar o último primo antes do limite | `previous_prime` | Função | 5 |
+| Modelo lista C05 | Contar disposições com uma rainha no canto | `count_corner_queen_layouts` | Função | 5 |
+| Modelo lista C06 | Exibir o nome do executável | `show_program_filename` | Programa | 2 |
+| Modelo lista C06 | Mostrar os argumentos recebidos | `show_arguments` | Programa | 4 |
+| Modelo lista C06 | Mostrar os argumentos de trás para frente | `show_arguments_back` | Programa | 4 |
+| Modelo lista C06 | Mostrar os argumentos em ordem alfabética | `show_sorted_arguments` | Programa | 4 |
+| Modelo lista C06 | Mostrar o nome seguido do primeiro argumento | `show_program_invocation` | Programa | 3 |
+| Modelo lista C06 | Mostrar os argumentos nas posições ímpares | `show_odd_arguments` | Programa | 4 |
+| Modelo lista C06 | Mostrar os argumentos ao contrário com um marcador | `show_arguments_back_marked` | Programa | 3 |
+| Modelo lista C06 | Ordenar argumentos em ordem decrescente | `show_arguments_descending` | Programa | 3 |
+| Modelo lista C07 | Alocar uma cópia de um texto | `duplicate_text` | Função | 3 |
+| Modelo lista C07 | Alocar um intervalo de inteiros | `allocate_int_interval` | Função | 4 |
+| Modelo lista C07 | Entregar um vetor e seu tamanho | `allocate_range_out` | Função | 4 |
+| Modelo lista C07 | Juntar palavras em uma nova cadeia | `join_words_with_char` | Função | 4 |
+| Modelo lista C07 | Converter um texto entre dois alfabetos de dígitos | `convert_digit_alphabets` | Função | 5 |
+| Modelo lista C07 | Separar um texto usando vários separadores | `split_by_separators` | Função | 7 |
+| Modelo lista C07 | Alocar uma cópia em minúsculas | `duplicate_lowercase_text` | Função | 4 |
+| Modelo lista C07 | Alocar um intervalo em ordem decrescente | `allocate_reverse_interval` | Função | 4 |
+| Modelo lista C07 | Alocar inteiros de dois em dois | `allocate_steps_out` | Função | 4 |
+| Modelo lista C07 | Juntar palavras pulando cadeias vazias | `join_nonempty_words` | Função | 5 |
+| Modelo lista C07 | Alocar a conversão de decimal para binário | `decimal_to_binary_text` | Função | 4 |
+| Modelo lista C07 | Separar texto também por espaços | `split_words_and_spaces` | Função | 5 |
+| Modelo lista C08 | Declarar funções em um cabeçalho | `text_tools.h` | Cabeçalho | 3 |
+| Modelo lista C08 | Definir um tipo e uma regra de paridade | `number_kind.h` | Cabeçalho | 4 |
+| Modelo lista C08 | Escrever uma macro de valor absoluto | `int_magnitude.h` | Cabeçalho | 4 |
+| Modelo lista C08 | Declarar um ponto em um cabeçalho | `grid_point.h` | Cabeçalho | 3 |
+| Modelo lista C08 | Montar um vetor de registros de texto | `build_text_entries` | Função | 3 |
+| Modelo lista C08 | Exibir um vetor de registros de texto | `show_text_entries` | Função | 5 |
+| Modelo lista C08 | Declarar funções de caracteres em um cabeçalho | `char_tools.h` | Cabeçalho | 3 |
+| Modelo lista C08 | Definir um tipo para múltiplos de três | `multiple_status.h` | Cabeçalho | 4 |
+| Modelo lista C08 | Definir uma macro de quadrado | `int_square.h` | Cabeçalho | 3 |
+| Modelo lista C08 | Declarar uma célula em um cabeçalho | `grid_cell.h` | Cabeçalho | 3 |
+| Modelo lista C08 | Montar registros com a primeira palavra | `build_word_entries` | Função | 3 |
+| Modelo lista C08 | Exibir as cópias dos registros entre colchetes | `show_bracketed_entries` | Função | 4 |
+| Fundamentos | Converter um dígito em caractere | `digit_to_char` | Função | 3 |
+| Fundamentos | Converter um caractere em dígito | `char_to_digit` | Função | 3 |
+| Fundamentos | Verificar se recebeu um argumento | `has_argument` | Programa | 4 |
+| Fundamentos | Mostrar o primeiro caractere de argv[1] | `first_argument_letter` | Programa | 4 |
+| Fundamentos | Ler o primeiro nó | `list_first_value` | Função | 3 |
+| Fundamentos | Contar os nós da lista | `list_node_count` | Função | 3 |
+| Fundamentos | Somar os valores dos nós | `list_add_values` | Função | 4 |
+| Fundamentos | Somar um ao inteiro apontado | `increment_at_address` | Função | 3 |
