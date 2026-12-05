@@ -124,7 +124,7 @@ dialog::backdrop { background: #101c36a0; }
 .quick-terminal h2, .quick-editor h2 { margin: 0; font-size: 1rem; }
 .quick-terminal header h2 { color: #eff8f5; }
 .quick-terminal header button { padding: 6px 9px; border: 1px solid #46545a; color: #a9edc4; font-size: .85em; }
-.quick-invocation { display: block; padding: 8px 13px; color: #c9ded5; background: #17211f; overflow-wrap: anywhere; }
+.quick-compile-hint { margin: 0; padding: 8px 13px; color: #c9ded5; background: #17211f; overflow-wrap: anywhere; }
 .quick-output { flex: 1; min-height: 125px; max-height: 178px; overflow: auto; padding: 8px 13px; }
 .quick-idle { margin: 0; color: var(--terminal-dim); }
 .quick-terminal .command { margin-top: auto; }

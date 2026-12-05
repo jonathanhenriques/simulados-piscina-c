@@ -100,7 +100,7 @@ export function createQuickPractice(catalog, { saved, save, savedReview, saveRev
   const codeFor = (file) => drafts()[currentName()]?.[file] ?? starterCode(exercise(), file, t("quickBody"));
   const compileFile = () => exercise().files.includes(selectedFile) && /\.[ch]$/.test(selectedFile)
     ? selectedFile : (exercise().files.find((file) => file.endsWith(".c")) ?? exercise().files[0]);
-  const compileCommand = (file = compileFile()) => `cc ${flags.join(" ")} ${file}`;
+  const compileCommand = (file) => `cc ${flags.join(" ")} ${file}`;
 
   function persist() {
     const snapshot = sessionToSave(state);
@@ -279,11 +279,13 @@ export function createQuickPractice(catalog, { saved, save, savedReview, saveRev
           <header><h2 id="quick-terminal-title">${t("quickTerminal")}</h2>
             <button type="button" class="btn-quiet" data-quick-action="compile"${disabled}>${t("quickCompile")}</button>
           </header>
-          <code class="quick-invocation">${escape(compileCommand())}</code>
+          <p class="quick-compile-hint" id="quick-compile-hint">${escape(t("quickCompileHint", {
+            file: compileFile(), flags: flags.join(" "),
+          }))}</p>
           <div class="quick-output" id="quick-output" role="status" aria-live="polite"></div>
           <form class="command" id="quick-command">
             <label aria-hidden="true" for="quick-command-input">$</label>
-            <input id="quick-command-input" name="command" aria-label="${t("command")}" placeholder="cc · grademe · help" autocomplete="off" spellcheck="false"${disabled}>
+            <input id="quick-command-input" name="command" aria-label="${t("command")}" aria-describedby="quick-compile-hint" placeholder="cc · grademe · help" autocomplete="off" spellcheck="false"${disabled}>
             <button type="submit"${disabled}>${t("run")}</button>
           </form>
         </section>
@@ -580,7 +582,7 @@ export function createQuickPractice(catalog, { saved, save, savedReview, saveRev
       if (files.length <= 1 && (!files.length || exercise().files.includes(files[0]))) {
         return run(files[0] || compileFile());
       }
-      return updateReport("error", t("quickCommandError"), compileCommand());
+      return updateReport("error", t("quickCommandError"), `cc ${compileFile()}`);
     }
     const message = name === "gdb" ? t("quickGdb") : t("quickHelp");
     updateReport("error", t("unknown"), message);
