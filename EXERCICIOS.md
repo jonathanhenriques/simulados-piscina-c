@@ -15,6 +15,11 @@ O navegador e o Linux usam este catálogo.
 | Primeiras saídas | Etiquetas dos armários | `print_locker_labels` | Função | 4 |
 | Primeiras saídas | Painel de disponibilidade | `print_signal_panel` | Função | 4 |
 | Primeiras saídas | Triângulo com borda | `draw_hollow_corner` | Função | 3 |
+| Primeiras saídas | Contar com FizzBuzz | `fizz_buzz` | Função | 4 |
+| Primeiras saídas | Escrever a letra a em qualquer execução | `print_literal_a` | Programa | 4 |
+| Primeiras saídas | Imprimir a contagem regressiva de 9 a 0 | `decimal_countdown` | Programa | 2 |
+| Primeiras saídas | Imprimir os dígitos decimais de 0 a 9 | `show_decimal_digits` | Programa | 2 |
+| Primeiras saídas | Exibir o alfabeto com letras alternadas por caixa | `alternate_alphabet_case` | Programa | 2 |
 | Texto no próprio vetor | Remover hífens | `strip_hyphens` | Função | 4 |
 | Texto no próprio vetor | Mascarar dígitos | `mask_digits` | Função | 4 |
 | Texto no próprio vetor | Maior bloco repetido | `largest_block` | Função | 4 |
@@ -25,6 +30,13 @@ O navegador e o Linux usam este catálogo.
 | Texto no próprio vetor | Ocultar dígitos entre colchetes | `mask_bracket_digits` | Função | 4 |
 | Texto no próprio vetor | Capitalizar trechos da rota | `capitalize_route` | Função | 4 |
 | Texto no próprio vetor | Cortar em cerquilha isolada | `cut_single_hash` | Função | 5 |
+| Texto no próprio vetor | Rotacionar letras no alfabeto | `rotate_letters` | Função | 5 |
+| Texto no próprio vetor | Inverter um texto no próprio vetor | `reverse_text` | Função | 4 |
+| Texto no próprio vetor | Substituir todas as ocorrências de um byte | `replace_characters` | Função | 5 |
+| Texto no próprio vetor | Alternar maiúsculas e minúsculas | `invert_letter_case` | Função | 4 |
+| Texto no próprio vetor | Validar delimitadores aninhados | `match_brackets` | Função | 7 |
+| Texto no próprio vetor | Espelhar as letras no alfabeto | `alphabet_mirror` | Função | 5 |
+| Texto no próprio vetor | Verificar se um texto é palíndromo | `is_text_palindrome` | Função | 6 |
 | Programas com argumentos | Iniciais dos argumentos | `arg_initials` | Programa | 4 |
 | Programas com argumentos | Separar argumentos | `arg_separators` | Programa | 4 |
 | Programas com argumentos | Ler posições pares | `read_even_positions` | Programa | 5 |
@@ -34,6 +46,21 @@ O navegador e o Linux usam este catálogo.
 | Programas com argumentos | Buscar marcador | `spot_marker` | Programa | 6 |
 | Programas com argumentos | Argumentos entre chaves | `wrap_nonempty_args` | Programa | 4 |
 | Programas com argumentos | Escolher a etiqueta mais longa | `longest_label` | Programa | 5 |
+| Programas com argumentos | Exibir somente o último argumento | `show_last_argument` | Programa | 4 |
+| Programas com argumentos | Escrever a primeira palavra | `print_first_word` | Programa | 6 |
+| Programas com argumentos | Escrever um byte quando aparece no texto | `find_letter` | Programa | 7 |
+| Programas com argumentos | Repetir letras pela posição no alfabeto | `repeat_letters` | Programa | 5 |
+| Programas com argumentos | Exibir os bytes presentes nos dois textos | `intersect_characters` | Programa | 5 |
+| Programas com argumentos | Unir os bytes distintos de dois textos | `union_characters` | Programa | 5 |
+| Programas com argumentos | Normalizar os separadores entre palavras | `normalize_word_spaces` | Programa | 5 |
+| Programas com argumentos | Mover a primeira palavra para o fim | `rotate_first_word` | Programa | 5 |
+| Programas com argumentos | Inverter a ordem das palavras | `reverse_word_order` | Programa | 6 |
+| Programas com argumentos | Contar as ocorrências de cada letra | `letter_frequencies` | Programa | 6 |
+| Programas com argumentos | Encontrar um texto como subsequência | `match_subsequence` | Programa | 6 |
+| Programas com argumentos | Exibir somente o primeiro argumento | `show_first_argument` | Programa | 4 |
+| Programas com argumentos | Escrever a última palavra | `show_last_word` | Programa | 7 |
+| Programas com argumentos | Separar palavras com três espaços | `expand_word_spacing` | Programa | 5 |
+| Programas com argumentos | Converter um nome para snake_case | `camel_to_snake` | Programa | 6 |
 | Dígitos e frações | Último dígito do texto | `last_digit` | Função | 4 |
 | Dígitos e frações | Somar dígitos | `sum_digits` | Função | 4 |
 | Dígitos e frações | Simplificar fração | `reduce_fraction` | Função | 5 |
@@ -41,6 +68,9 @@ O navegador e o Linux usam este catálogo.
 | Dígitos e frações | Saldo alternado de dígitos | `digit_balance_right` | Função | 4 |
 | Dígitos e frações | Contar caixas necessárias | `packing_boxes` | Função | 5 |
 | Dígitos e frações | Ler número no fim da etiqueta | `read_badge_suffix` | Função | 5 |
+| Dígitos e frações | Somar inteiros representados por textos | `add_decimal_strings` | Programa | 8 |
+| Dígitos e frações | Ler um inteiro com os espaços em branco do ASCII | `parse_ascii_decimal` | Função | 8 |
+| Dígitos e frações | Verificar se um inteiro é palíndromo | `is_decimal_palindrome` | Função | 7 |
 | Valores por endereço | Limitar valor a um intervalo | `clamp_value` | Função | 4 |
 | Valores por endereço | Rotacionar três valores | `rotate_three` | Função | 3 |
 | Valores por endereço | Distribuir peças em caixas | `assign_to_boxes` | Função | 4 |
@@ -53,6 +83,9 @@ O navegador e o Linux usam este catálogo.
 | Janelas e rotações | Encontrar a primeira queda | `first_steep_drop` | Função | 5 |
 | Janelas e rotações | Inserir leitura em ordem | `insert_sorted_reading` | Função | 5 |
 | Janelas e rotações | Maior sequência crescente | `rising_run_length` | Função | 4 |
+| Janelas e rotações | Encontrar o maior valor do vetor | `maximum_value` | Função | 5 |
+| Janelas e rotações | Ordenar palavras por comprimento e conteúdo | `sort_words_by_length` | Programa | 5 |
+| Janelas e rotações | Numerar ilhas em um mapa | `label_islands` | Programa | 6 |
 | Busca e junção de textos | Comprimento do prefixo comum | `common_prefix` | Função | 5 |
 | Busca e junção de textos | Buscar a partir de um índice | `index_after` | Função | 5 |
 | Busca e junção de textos | Anexar texto dentro do limite | `join_within_capacity` | Função | 4 |
@@ -66,12 +99,24 @@ O navegador e o Linux usam este catálogo.
 | Contagem e recursão | Somar de três em três | `drop_sum_by_three` | Função | 4 |
 | Contagem e recursão | Alinhar pulsos deslocados | `align_shifted_pulses` | Função | 5 |
 | Contagem e recursão | Contar rotas de entrega | `count_courier_routes` | Função | 4 |
+| Contagem e recursão | Interpretar um programa Brainfuck | `run_brainfuck` | Programa | 6 |
+| Contagem e recursão | Encontrar o maior ciclo em um grafo | `longest_graph_cycle` | Programa | 6 |
+| Contagem e recursão | Somar os primos até um limite | `sum_primes` | Função | 6 |
+| Contagem e recursão | Calcular o maior divisor comum | `greatest_common_divisor` | Função | 6 |
+| Contagem e recursão | Exibir a fatoração prima | `prime_factorization` | Função | 6 |
+| Contagem e recursão | Avaliar uma expressão em notação polonesa inversa | `evaluate_rpn` | Programa | 12 |
 | Leitura de bits | Contar bits ativos em comum | `common_bits` | Função | 4 |
 | Leitura de bits | Comparar bits entre metades | `swap_equal_nibbles` | Função | 5 |
 | Leitura de bits | Contar mudanças entre bits | `flag_transition_count` | Função | 5 |
 | Leitura de bits | Trocar os pares de bits das pontas | `swap_outer_pairs` | Função | 5 |
 | Leitura de bits | Inverter bits de controle | `toggle_control_flags` | Função | 4 |
 | Leitura de bits | Somar posições dos bits ativos | `channel_checksum_slot` | Função | 5 |
+| Leitura de bits | Escrever a representação binária de um byte | `show_byte_bits` | Função | 4 |
+| Leitura de bits | Trocar as metades de um byte | `exchange_byte_halves` | Função | 5 |
+| Leitura de bits | Calcular o MD5 de um texto | `md5_text` | Função | 7 |
+| Leitura de bits | Inverter a ordem dos bits de um byte | `reverse_byte_bits` | Função | 6 |
+| Leitura de bits | Verificar se um número é potência de dois | `is_power_of_two` | Função | 6 |
+| Leitura de bits | Exibir bytes em hexadecimal e ASCII | `show_memory_rows` | Função | 4 |
 | Leitura de fluxos | Contar quebras de linha | `count_stdin_lines` | Programa | 5 |
 | Leitura de fluxos | Trocar tabulações por espaços | `normalize_stdin_tabs` | Programa | 5 |
 | Leitura de fluxos | Marcar o início das linhas | `stream_tag_lines` | Programa | 4 |
@@ -84,6 +129,9 @@ O navegador e o Linux usam este catálogo.
 | Criação de vetores | Alocar somas par a par | `allocate_zip_sums` | Função | 4 |
 | Criação de vetores | Copiar campos de tamanho par | `copy_even_tokens` | Função | 5 |
 | Criação de vetores | Mesclar leituras ordenadas | `merge_reading_runs` | Função | 4 |
+| Criação de vetores | Alocar a representação decimal de um inteiro | `format_decimal` | Função | 5 |
+| Criação de vetores | Alocar as palavras separadas por espaços em branco | `split_ascii_whitespace` | Função | 5 |
+| Criação de vetores | Alocar a representação de um inteiro em outra base | `format_integer_base` | Função | 8 |
 | Tipos e interfaces C | Identificar o quadrante | `point_quadrant` | Função | 5 |
 | Tipos e interfaces C | Mover um ponto | `move_point` | Função | 3 |
 | Tipos e interfaces C | Faixa de leitura do sensor | `sensor_band.h` | Cabeçalho | 5 |
@@ -109,6 +157,9 @@ O navegador e o Linux usam este catálogo.
 | Nós e árvores | Remover negativos do início da lista | `remove_negative_prefix` | Função | 4 |
 | Nós e árvores | Somar níveis pares da árvore | `tree_even_depth_sum` | Função | 4 |
 | Nós e árvores | Contar nós só com filho esquerdo | `count_left_only_nodes` | Função | 4 |
+| Nós e árvores | Ordenar os nós de uma lista ligada | `sort_linked_list` | Função | 5 |
+| Nós e árvores | Aplicar uma função a cada valor de uma lista ligada | `visit_linked_list` | Função | 4 |
+| Nós e árvores | Remover e liberar nós com um valor dado | `remove_matching_nodes` | Função | 5 |
 | Fora dos temas | Linha de ondas | `wave_line` | Programa | 1 |
 | Fora dos temas | Faixas de pontos e traços | `print_double_band` | Função | 3 |
 | Fora dos temas | Portão de sinais | `print_gate` | Função | 3 |

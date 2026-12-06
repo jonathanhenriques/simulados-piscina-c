@@ -51,9 +51,9 @@ test("the workspace catalog exports eligible exercises without legacy exam modes
   assert.equal(introductory.length, 3);
   assert.equal(catalog.modules.length, 15);
   assert.deepEqual(catalog.modules[0].name, { pt: "Fora dos temas", en: "Beyond the topics" });
-  assert.equal(Object.keys(exercises).length, 277);
+  assert.equal(Object.keys(exercises).length, 328);
   assert.equal("referenceCoverage" in catalog, false);
-  assert.equal(new Set(Object.values(exercises).map(({ title }) => title.pt)).size, 277);
+  assert.equal(new Set(Object.values(exercises).map(({ title }) => title.pt)).size, 328);
   for (const item of Object.values(exercises)) {
     assert.equal(item.subject.pt.split("\n")[0].replace(/^\*\* Exercício: \d+ · (?:Variação · )?/, "** Exercício: "), `** Exercício: ${item.title.pt} **`);
     assert.match(item.subject.pt, /^\|\|\| Arquivos da entrega:/m);

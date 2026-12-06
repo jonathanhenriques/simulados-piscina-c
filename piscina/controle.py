@@ -2,7 +2,7 @@
 import argparse
 from pathlib import Path
 
-from .catalogo import RECORTES_PROVA, TREINO_LIVRE, grupos_do_perfil
+from .catalogo import PROVA_POR_DIFICULDADE, RECORTES_PROVA, TREINO_LIVRE, grupos_do_perfil
 from .exercicios_linux import BANCO_LINUX, DIFICULDADES_LINUX, MODULO_DO_EXERCICIO
 from .titulos import titulo_exercicio
 from .modelos import fundamentos
@@ -37,6 +37,10 @@ def documento_linux():
     niveis_treino = {
         nome: nivel for nivel, nomes in enumerate(grupos_do_perfil(TREINO_LIVRE)) for nome in nomes
     }
+    distribuicao = ", ".join(
+        f"{PROVA_POR_DIFICULDADE[nivel]} {rotulo}"
+        for nivel, rotulo in (("easy", "fáceis"), ("medium", "médios"), ("hard", "difíceis"))
+    )
     linhas = [
         "# Controle dos exercícios no Linux",
         "",
@@ -45,7 +49,7 @@ def documento_linux():
         "Use `exameshell --treino` com o título, identificador ou número do tema. "
         'Por exemplo, `exameshell --treino "Buscar marcador"` ou `exameshell --treino spot_marker`.',
         "",
-        "O exame do menu começa com quatro fáceis, três médios e três difíceis. "
+        f"O exame do menu segue esta ordem de dificuldade ({distribuicao}). "
         "Os recortes da linha de comando continuam disponíveis com `--exame TEMA`. "
         "O treino tradicional sorteia cinco fáceis, quatro médios e um difícil.",
         "",

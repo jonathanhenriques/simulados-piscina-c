@@ -10,7 +10,7 @@ from io import StringIO
 from pathlib import Path
 from unittest.mock import patch
 
-from piscina.__main__ import mostrar_status, normalizar_recorte, revisar, sortear_temas
+from piscina.__main__ import jogar, mostrar_status, normalizar_recorte, revisar, sortear_temas
 from piscina.catalogo import (
     BANCO, GRUPOS_TERMINAL, PROVA_LOCAL, PROVA_POR_DIFICULDADE, PROVA_VARIADOS, RECORTES_PROVA, TREINO_LIVRE, grupos_do_perfil,
 )
@@ -121,12 +121,13 @@ class SessaoTest(unittest.TestCase):
 
     def test_catalogo_e_sorteio(self):
         self.assertEqual(len(ORDEM_PRATICA), 15)
-        self.assertEqual(len(DESAFIOS_NOVOS), 70)
-        self.assertEqual(len(BANCO_LINUX), 277)
+        self.assertEqual(len(DESAFIOS_NOVOS), 121)
+        self.assertEqual(len(BANCO_LINUX), 328)
         self.assertEqual(set(EXERCICIOS_POR_TITULO.values()), set(BANCO_LINUX))
-        for i in range(14):
+        novos_por_tema = [10, 12, 20, 8, 5, 8, 5, 11, 11, 5, 8, 5, 5, 8]
+        for i, quantidade in enumerate(novos_por_tema):
             tema = f"C{i:02d}"
-            self.assertEqual(len(NOVOS_POR_TEMA[tema]) + len(EXTRAS_NOVOS[tema]), 5)
+            self.assertEqual(len(NOVOS_POR_TEMA[tema]) + len(EXTRAS_NOVOS[tema]), quantidade)
         self.assertEqual(PROVA_LOCAL[1], 300)
         self.assertEqual(set(NIVEIS), set(BANCO_LINUX))
         self.assertEqual(sum(len(grupo.split()) for grupo in GRUPOS_TERMINAL), len(BANCO_LINUX))
@@ -516,6 +517,30 @@ class SessaoTest(unittest.TestCase):
         self.assertLess(tela.index("Dica 1/2 |"), tela.index("Solução de Mostrar um caractere"))
         self.assertLess(tela.index("Solução de Mostrar um caractere"), tela.index("Dica 2/2 |"))
         self.assertTrue((self.pasta / "solucoes/show_char/show_char.c").is_file())
+
+    def test_treino_oferece_revisao_dos_exercicios_alcancados(self):
+        nomes = ["show_char", "clamp_value", "wave_line"]
+        pasta, sessao = criar(self.pasta, "Treino de C", nomes)
+        entradas = StringIO("pular\ns\nfinish\ns\ns\n1\nsolucao\n\n2\ndica\n\n\n")
+        saida = StringIO()
+        with (
+            patch("sys.stdin", entradas), patch.object(entradas, "isatty", return_value=True),
+            patch("piscina.__main__.terminal_interativo", return_value=True), redirect_stdout(saida),
+        ):
+            jogar(pasta, sessao, remoto=None)
+
+        tela = saida.getvalue()
+        resumo = tela.index("Tempo utilizado")
+        convite = tela.index("Abrir a revisão do treino? [s/N]")
+        self.assertLess(resumo, convite)
+        lista = tela.split("Revisão do treino", 1)[1].split("Exercício >", 1)[0]
+        for nome in nomes[:2]:
+            self.assertIn(titulo_exercicio(nome), lista)
+        self.assertNotIn(titulo_exercicio(nomes[2]), lista)
+        self.assertIn("Exercício pulado.", tela[convite:])
+        self.assertIn("Nenhuma entrega corrigida neste exercício.", tela[convite:])
+        self.assertIn("Dica 1/", tela[convite:])
+        self.assertTrue((pasta / "solucoes/show_char/show_char.c").is_file())
 
     def test_atalhos_abrem_as_tres_pastas_e_preservam_path(self):
         self.pasta = self.pasta / "Com espaços"

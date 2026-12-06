@@ -13,7 +13,7 @@
 2. Abra o arquivo `subject.<exercício>.txt` na pasta indicada pelo terminal. Ele informa o nome do exercício, os arquivos esperados, as funções permitidas e traz exemplos.
 3. Crie a subpasta de entrega em `rendu/` com o nome do exercício e salve nela o arquivo indicado. Use o comando com `cc -Wall -Wextra -Werror` indicado no enunciado e no `grademe`. Envie quando a compilação terminar sem erros. Para testar uma função sem `main`, use a opção `-c`. O corretor fornece a `main` de teste. Exercícios de programa pedem a `main` na entrega. Se o exercício trouxer um cabeçalho, copie o anexo de `subjects/` para compilar manualmente.
 4. Digite `grademe` no simulador para conferir os passos de entrega. Depois do `git push`, confirme com `s` ou `y`. A espera simulada é de cinco segundos. O terminal mostra **Sucesso** ou **Falha** e indica o caminho do trace. Após a aprovação, pressione Enter para avançar.
-5. Use `finish` para encerrar. No treino, use `pular` para avançar com uma falha. O resumo informa o tempo usado, os acertos e as falhas. Ao terminar o exame, digite `s` para abrir a revisão e escolha o número do exercício. Use `dica` ou `solucao` e aperte Enter para voltar à lista. Na lista, aperte Enter para sair.
+5. Use `finish` para encerrar. No treino, use `pular` para avançar com uma falha. O resumo informa o tempo usado, os acertos e as falhas. Ao terminar o treino ou o exame, digite `s` para abrir a revisão e escolha o número do exercício. Use `dica` ou `solucao` e aperte Enter para voltar à lista. Na lista, aperte Enter para sair.
 
 ### Abrir de qualquer pasta
 
@@ -80,4 +80,4 @@ Para usar a localização em português, se disponível no sistema, rode `LANGUA
 
 O [catálogo](EXERCICIOS-LINUX.md) apresenta a ordem dos temas do Mergulho C e a dificuldade de cada desafio. Em **Modelos e assuntos**, digite o número de 0 a 13 ou aperte Enter para todos. Depois escolha um assunto como `argc`, `argv` ou `malloc`. Ponteiros e Percorrer listas têm grupos 1 e 2 para praticar em ordem, ambos em Fácil. Os recortes por tema na linha de comando sorteiam sete desafios dos temas escolhidos e três extras compatíveis. O treino variado sorteia cinco fáceis, quatro médios e um difícil.
 
-Cada exercício tem uma solução verificada. Use `solucao` no treino ou durante a revisão de um exame encerrado. Os arquivos ficam em `solucoes/`, fora de `rendu/`. Com `--solucoes`, o simulador copia o gabarito ao liberar cada exercício no treino, ou ao terminar o exame para os exercícios alcançados.
+Cada exercício tem uma solução verificada. Use `solucao` durante o treino ou na revisão final do treino ou do exame. Os arquivos ficam em `solucoes/`, fora de `rendu/`. Com `--solucoes`, o simulador copia o gabarito ao liberar cada exercício no treino, ou ao terminar o exame para os exercícios alcançados.

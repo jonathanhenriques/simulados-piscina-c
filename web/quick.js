@@ -85,6 +85,10 @@ export function createQuickPractice(catalog, { saved, save, savedReview, saveRev
   let commandText = "";
   let showingReview = false;
   let hintCount = 1;
+  const mobileLayout = window.matchMedia(
+    "(max-width: 740px) and (pointer: coarse), (max-width: 960px) and (max-height: 540px) and (pointer: coarse)",
+  );
+  const editorResize = new ResizeObserver(([{ target }]) => syncGutterWidth(target));
   const t = (key, vars) => translate(language, key, vars);
   const inExam = () => state.mode !== "practice";
   const viewedExam = () => state.mode === "review" ? archivedExam : state.exam;
@@ -175,14 +179,55 @@ export function createQuickPractice(catalog, { saved, save, savedReview, saveRev
     if (end === "expired") timedValidation?.abort();
   }
 
+  function syncGutterWidth(editor) {
+    if (editor.wrap !== "soft") return;
+    const gutter = editor.previousElementSibling;
+    const style = getComputedStyle(editor);
+    const scrollbar = editor.offsetWidth - editor.clientWidth;
+    const padding = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+    const width = editor.getBoundingClientRect().width - scrollbar - padding;
+    gutter.style.setProperty("--quick-text-width", `${Math.max(0, width)}px`);
+    gutter.scrollTop = editor.scrollTop;
+  }
+
   function updateGutter() {
     const editor = container.querySelector("#quick-code");
     const gutter = container.querySelector("#quick-gutter");
-    const count = editor.value.split("\n").length;
+    const lines = editor.value.split("\n");
     const errorLine = report?.location?.file === selectedFile ? report.location.line : null;
-    gutter.innerHTML = Array.from({ length: count }, (_, index) => index + 1)
-      .map((line) => line === errorLine ? `<mark>${line}</mark>` : line).join("\n");
-    gutter.scrollTop = editor.scrollTop;
+    const number = (index) => index + 1 === errorLine ? `<mark>${index + 1}</mark>` : index + 1;
+    if (editor.wrap === "soft") {
+      gutter.style.setProperty("--quick-gutter-digits", Math.max(2, String(lines.length).length));
+      // The hidden code has the textarea's text width and typography, so each number
+      // follows its source line even when the browser wraps that line across several rows.
+      gutter.innerHTML = lines.map((line, index) => `<span class="quick-gutter-line"><span class="quick-line-number">${number(index)}</span>${escape(line)}</span>`).join("");
+      syncGutterWidth(editor);
+    } else {
+      gutter.innerHTML = lines.map((_, index) => number(index)).join("\n");
+      gutter.scrollTop = editor.scrollTop;
+    }
+  }
+
+  function configureLayout() {
+    editorResize.disconnect();
+    const editor = container.querySelector("#quick-code");
+    const command = container.querySelector("#quick-command-input");
+    const hint = container.querySelector("#quick-compile-hint");
+    const mobile = mobileLayout.matches;
+    editor.wrap = mobile ? "soft" : "off";
+    for (const field of [editor, command]) {
+      if (mobile) field.setAttribute("autocapitalize", "off");
+      else field.removeAttribute("autocapitalize");
+    }
+    if (mobile) {
+      hint.innerHTML = t("quickCompileHint", {
+        file: escape(compileFile()), flags: flags.map((flag) => `<span>${escape(flag)}</span>`).join(" "),
+      });
+    } else {
+      hint.textContent = t("quickCompileHint", { file: compileFile(), flags: flags.join(" ") });
+    }
+    updateGutter();
+    if (mobile) editorResize.observe(editor);
   }
 
   function reportMarkup(entry, detail = false) {
@@ -224,6 +269,12 @@ export function createQuickPractice(catalog, { saved, save, savedReview, saveRev
     const availableLevels = new Set(filteredGroup(state.theme, state.topic).map(exerciseLevel));
     const options = (items, selected) => items.map(({ id, name }) =>
       `<option value="${escape(id)}"${id === selected ? " selected" : ""}>${escape(name[language])}</option>`).join("");
+    const selectField = (label, id, choices, attributes = "") => `<label class="quick-theme">${t(label)}
+      <span class="quick-select">
+        <select id="${id}"${attributes}${disabled}>${choices}</select>
+        <span class="quick-select-value" aria-hidden="true"></span>
+      </span>
+    </label>`;
     container.innerHTML = `<section class="quick-workspace" aria-label="Mergulho C">
         <div class="quick-controls">
           <div class="quick-modes" role="group" aria-label="${t("mode")}">
@@ -232,32 +283,24 @@ export function createQuickPractice(catalog, { saved, save, savedReview, saveRev
             ${archivedExam && (!exam || examEnd) ? `<button type="button" data-quick-action="mode" data-value="review"
               aria-pressed="${Boolean(examEnd)}"${disabled}>${t("examReview")}</button>` : ""}
           </div>
-          ${exam ? "" : `<label class="quick-theme">${t("quickPath")}
-            <select id="quick-theme"${disabled}>
+          ${exam ? "" : `${selectField("quickPath", "quick-theme", `
               <option value="">${t("quickAll")}</option>
               <optgroup label="${t("quickContexts")}">${options(contexts, state.theme)}</optgroup>
               <optgroup label="${t("quickThemes")}">${options(catalog.modules, state.theme)}</optgroup>
-            </select>
-          </label>
-          <label class="quick-theme">${t("quickTopic")}
-            <select id="quick-topic"${disabled}>
+            `)}
+            ${selectField("quickTopic", "quick-topic", `
               <option value="">${t("quickAllTopics")}</option>
               ${options(catalog.topics.filter(({ id }) => filteredGroup(state.theme, id).length), state.topic)}
-            </select>
-          </label>
-          <label class="quick-theme">${t("quickDifficulty")}
-            <select id="quick-difficulty"${disabled}>
+            `)}
+            ${selectField("quickDifficulty", "quick-difficulty", `
               <option value="">${t("quickAllDifficulties")}</option>
               ${difficulties.map((level) =>
                 `<option value="${level}"${level === state.difficulty ? " selected" : ""}${availableLevels.has(level) ? "" : " disabled"}>${escape(diffLabel(level))}</option>`).join("")}
-            </select>
-          </label>`}
-          <label class="quick-theme">${t("quickExercise")}
-            <select id="quick-exercise-choice" title="${escape(exerciseTitle(currentName()))}"${disabled}>
+            `)}`}
+          ${selectField("quickExercise", "quick-exercise-choice", `
               ${exerciseNames().map((name, i) => `<option value="${escape(name)}"${name === currentName() ? " selected" : ""}${exam && !canOpenExamExercise(exam, name) ? " disabled" : ""}>
                 ${exam ? `${i + 1}/${exam.queue.length} · ` : ""}${escape(exerciseTitle(name))} · ${escape(diffLabel(catalog.exercises[name]?.difficulty))}${exam?.approved.includes(name) ? " ✓" : ""}</option>`).join("")}
-            </select>
-          </label>
+            `, ` title="${escape(exerciseTitle(currentName()))}"`)}
           <div class="quick-timer"><span>${t(exam ? "examTime" : "quickElapsed")}</span><strong id="quick-clock" role="timer"></strong></div>
           ${exam ? `<span class="quick-theme">${escape(scopeName(exam.scope))}</span>
             <span id="exam-progress" role="status"></span>
@@ -279,9 +322,7 @@ export function createQuickPractice(catalog, { saved, save, savedReview, saveRev
           <header><h2 id="quick-terminal-title">${t("quickTerminal")}</h2>
             <button type="button" class="btn-quiet" data-quick-action="compile"${disabled}>${t("quickCompile")}</button>
           </header>
-          <p class="quick-compile-hint" id="quick-compile-hint">${escape(t("quickCompileHint", {
-            file: compileFile(), flags: flags.join(" "),
-          }))}</p>
+          <p class="quick-compile-hint" id="quick-compile-hint"></p>
           <div class="quick-output" id="quick-output" role="status" aria-live="polite"></div>
           <form class="command" id="quick-command">
             <label aria-hidden="true" for="quick-command-input">$</label>
@@ -317,9 +358,12 @@ export function createQuickPractice(catalog, { saved, save, savedReview, saveRev
         </section>
       </div>
     </section>`;
+    for (const field of container.querySelectorAll(".quick-select")) {
+      field.lastElementChild.textContent = field.firstElementChild.selectedOptions[0]?.textContent.trim() ?? "";
+    }
     container.querySelector("#quick-command-input").value = commandText;
     updateClock();
-    updateGutter();
+    configureLayout();
     paintReport();
     paintAdvance();
     bindDivider();
@@ -502,8 +546,24 @@ export function createQuickPractice(catalog, { saved, save, savedReview, saveRev
     editor.focus();
     editor.setSelectionRange(position, position);
     const lineHeight = Number.parseFloat(getComputedStyle(editor).lineHeight);
-    editor.scrollTop = Math.max(0, (line - 1) * lineHeight - editor.clientHeight / 2);
+    let top = (line - 1) * lineHeight;
+    if (editor.wrap === "soft") {
+      const gutter = container.querySelector("#quick-gutter");
+      const sourceLine = gutter.children[line - 1];
+      if (sourceLine) {
+        const text = sourceLine.lastChild;
+        let rect = sourceLine.getBoundingClientRect();
+        if (text.nodeType === Node.TEXT_NODE) {
+          const caret = document.createRange();
+          caret.setStart(text, position - start);
+          rect = caret.getBoundingClientRect();
+        }
+        top = rect.top - gutter.getBoundingClientRect().top + gutter.scrollTop;
+      }
+    }
+    editor.scrollTop = Math.max(0, top - editor.clientHeight / 2);
     updateGutter();
+    if (editor.wrap === "soft") editor.scrollIntoView({ block: "center" });
   }
 
   function updateReport(tone, title, message = "", location = null, terminalMessage) {
@@ -566,6 +626,12 @@ export function createQuickPractice(catalog, { saved, save, savedReview, saveRev
       timedValidation = undefined;
       busy = false;
       render();
+      if (mobileLayout.matches) {
+        const output = container.querySelector("#quick-output");
+        output.tabIndex = -1;
+        output.focus({ preventScroll: true });
+        output.scrollIntoView({ block: "nearest" });
+      }
     }
   }
 
@@ -703,6 +769,7 @@ export function createQuickPractice(catalog, { saved, save, savedReview, saveRev
       language = locale;
       persist();
       render();
+      mobileLayout.addEventListener("change", configureLayout);
       container.addEventListener("click", onClick);
       container.addEventListener("input", onInput);
       container.addEventListener("keydown", onKeydown);

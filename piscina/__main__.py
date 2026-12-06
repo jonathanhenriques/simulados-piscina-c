@@ -442,23 +442,24 @@ def jogar(pasta, sessao, remoto, *, com_solucoes=False):
         if not sessao.encerramento:
             sessao.encerramento = "manual"
     mostrar_resumo(pasta, sessao)
-    if not sessao.treino and exercicio_preparado:
+    if exercicio_preparado:
         atingidos = [BANCO_LINUX[nome] for nome in sessao.exercicios[:sessao.nivel + 1]]
-        if com_solucoes:
+        if com_solucoes and not sessao.treino:
             for exercicio in atingidos:
                 copiar_solucao(pasta, exercicio)
             escrever(f"Soluções da revisão  {caminho_curto(pasta / 'solucoes')}/")
         if terminal_interativo() and sys.stdin.isatty():
-            revisar(pasta, atingidos, resultados)
+            revisar(pasta, atingidos, resultados, treino=sessao.treino)
 
 
-def revisar(pasta, exercicios, resultados):
+def revisar(pasta, exercicios, resultados, *, treino=False):
+    modo = "treino" if treino else "exame"
     niveis = {str(nivel): exercicio for nivel, exercicio in enumerate(exercicios, 1)}
     try:
-        if ler_entrada("Abrir a revisão do exame? [s/N] ").lower() not in CONFIRMACOES:
+        if ler_entrada(f"Abrir a revisão do {modo}? [s/N] ").lower() not in CONFIRMACOES:
             return
         while True:
-            titulo_menu("Revisão do exame", nova_tela=True)
+            titulo_menu(f"Revisão do {modo}", nova_tela=True)
             for nivel, exercicio in niveis.items():
                 escrever(f"  {nivel:>2}. {titulo_exercicio(exercicio.nome)}")
             instrucoes = f"Digite um número de 1 a {len(niveis)}." if len(niveis) > 1 else "Digite 1."

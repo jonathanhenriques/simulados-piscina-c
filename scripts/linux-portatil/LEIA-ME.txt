@@ -23,7 +23,8 @@ rode git push. O remoto de entrega da sessão fica na própria máquina.
 Digite grademe para conferir os passos do Git e confirme com s ou y.
 No treino, use pular para avançar com falha e digite dica
 para revelar uma pista por vez ou solucao para ver o código. No exame,
-dicas e soluções ficam disponíveis na revisão após o resultado final.
+dicas e soluções ficam disponíveis após o resultado final. Ao terminar
+o treino ou o exame, confirme com s para abrir a revisão.
 
 O compilador do pacote gera executáveis C ligados estaticamente por
 padrão. Use git status e git ls-files para conferir os arquivos que

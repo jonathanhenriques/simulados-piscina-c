@@ -16,7 +16,7 @@ from urllib.parse import quote
 
 RAIZ = Path(__file__).resolve().parents[1]
 ALVO = "x86_64-linux-gnu"
-NOME_PACOTE = "mergulho-c-linux-x86_64"
+NOME_PASTA = "mergulho-c"
 BINUTILS = ("as", "ld", "nm", "ar", "ranlib", "objcopy", "objdump", "readelf", "strip")
 PACOTES_C = ("libc6-dev", "linux-libc-dev")
 
@@ -153,7 +153,7 @@ def main():
     args.saida.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=args.saida.parent) as diretorio:
         trabalho = Path(diretorio)
-        pasta = trabalho / NOME_PACOTE
+        pasta = trabalho / NOME_PASTA
         try:
             montar_pacote(pasta)
             arquivo = trabalho / args.saida.name

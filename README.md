@@ -32,12 +32,12 @@ Para chamar `exameshell` de qualquer pasta, crie um atalho em `~/.local/bin`. O 
 
 ### Pacote Linux portátil
 
-O pacote `mergulho-c-linux-x86_64.tar.gz` inclui as dependências do simulador. Abra o `COMECE-AQUI.txt` na raiz da pasta extraída para ver como abrir o simulado e os terminais de trabalho. [Guia rápido do pacote portátil](scripts/linux-portatil/COMECE-AQUI.txt)
+O pacote portátil para Linux x86-64 inclui as dependências do simulador. O nome do arquivo segue o formato `mergulho-c-linux-AAAA-MM-DD-rNN.tar.gz`, com a data e o número da revisão. Após extrair, abra o `COMECE-AQUI.txt` na pasta `mergulho-c` para ver como abrir o simulado e os terminais de trabalho. [Guia rápido do pacote portátil](scripts/linux-portatil/COMECE-AQUI.txt)
 
 Para montar o pacote, use um host x86-64 com Ubuntu 24.04 ou Linux Mint 22, as ferramentas da seção Linux e os cabeçalhos dos pacotes `libc6-dev` e `linux-libc-dev`.
 
 ```sh
-python3 -B scripts/empacotar_linux.py /tmp/mergulho-c-linux-x86_64.tar.gz
+python3 -B scripts/empacotar_linux.py /tmp/mergulho-c-linux-2026-12-05-r01.tar.gz
 ```
 
 [Guia de uso](docs/GUIA.md) · [Exercícios do Linux](docs/EXERCICIOS-LINUX.md) · [Catálogo de desafios](EXERCICIOS.md) · [Contribuir](docs/CONTRIBUINDO.md) · [Publicação](docs/PUBLICACAO.md)

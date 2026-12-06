@@ -1,6 +1,6 @@
 TL;DR — MERGULHO C — COMO UTILIZAR
 
-0. Abra a pasta extraída mergulho-c-linux-x86_64.
+0. Abra a pasta extraída mergulho-c.
 1. Clique com o botão direito no espaço vazio e escolha “Abrir no terminal”.
 2. Digite exatamente ./exameshell (com o ponto). Escolha Exame ou Treino.
    O exame tem dez exercícios, cinco horas e dez pontos por acerto.

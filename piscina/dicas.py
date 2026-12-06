@@ -1,6 +1,102 @@
 """Pistas de treino, da abordagem geral ao próximo passo."""
 
 PISTAS = {
+    "add_decimal_strings": (
+        ("Separe sinal e magnitude e descarte os zeros à esquerda antes de comparar os números.",
+         "Separate sign from magnitude and skip leading zeroes before comparing numbers."),
+        ("Some magnitudes de mesmo sinal. Para sinais diferentes, subtraia a menor da maior e use o sinal da maior quando o resultado for diferente de zero.",
+         "Add magnitudes with equal signs. For opposite signs, subtract the smaller from the larger and use the larger magnitude's sign for a nonzero result."),
+    ),
+    "label_islands": (
+        ("Percorra o mapa por linhas. Ao achar um #, comece a marcar sua ilha com o próximo dígito.",
+         "Scan the map row by row. When you find a #, start marking its island with the next digit."),
+        ("Marque a célula antes de visitar seus quatro vizinhos. Verifique os limites antes de ler cada vizinho.",
+         "Mark the cell before visiting its four neighbors. Check bounds before reading each neighbor."),
+    ),
+    "longest_graph_cycle": (
+        ("Represente as arestas com uma matriz ou uma máscara de vizinhos para cada vértice.",
+         "Represent edges with an adjacency matrix or one neighbor mask per vertex."),
+        ("Explore caminhos a partir de cada vértice e marque os visitados no caminho atual. Conte um ciclo quando puder voltar ao início após visitar pelo menos três vértices distintos.",
+         "Explore paths from each vertex and track vertices on the current path. Count a cycle when you can return to the start after visiting at least three distinct vertices."),
+    ),
+    "match_brackets": (
+        ("Guarde os delimitadores pendentes em uma pilha na ordem em que aparecem.",
+         "Store pending delimiters on a stack in the order they appear."),
+        ("Ao fechar, confira o topo da pilha antes de removê-lo. No fim, a pilha precisa estar vazia.",
+         "On a closing delimiter, check the top before popping it. The stack must be empty at the end."),
+    ),
+    "md5_text": (
+        ("Calcule o tamanho com preenchimento, considerando o byte 0x80 e os oito bytes reservados para o tamanho original em bits.",
+         "Compute the padded length, including the 0x80 byte and eight bytes for the original bit length."),
+        ("Leia cada bloco como 16 palavras de 32 bits em little-endian. Use valores sem sinal para as somas e rotações.",
+         "Read each block as 16 little-endian 32-bit words. Use unsigned values for additions and rotations."),
+    ),
+    "parse_ascii_decimal": (
+        ("Ignore os espaços em branco antes de procurar o sinal. Consuma no máximo um sinal.",
+         "Skip whitespace before checking the sign. Consume at most one sign."),
+        ("Para cada dígito, multiplique o acumulador por dez e some o valor do dígito. Considere o caso de INT_MIN ao aplicar o sinal.",
+         "For each digit, multiply the accumulator by ten and add the digit value. Account for INT_MIN when applying the sign."),
+    ),
+    "reverse_word_order": (
+        ("Comece no terminador da cadeia e procure o fim da primeira palavra a imprimir, andando para trás.",
+         "Start at the null terminator and walk backward to find the end of the first word to print."),
+        ("Use um intervalo de ponteiros para localizar cada palavra. Escreva o intervalo na ordem original e depois procure a palavra anterior.",
+         "Use a pointer range to find each word. Print that range in its original order, then look for the previous word."),
+    ),
+    "run_brainfuck": (
+        ("Separe a posição no código da posição na fita. Uma controla o comando atual e a outra seleciona a célula.",
+         "Keep separate positions for code and tape. One selects the current command and the other selects the active cell."),
+        ("Antes de executar, empilhe as posições de [ e associe cada uma ao ] correspondente.",
+         "Before execution, push the positions of [ onto a stack and pair each with its matching ]."),
+    ),
+    "sort_linked_list": (
+        ("Mantenha uma lista ordenada e insira nela cada nó retirado do início da lista original.",
+         "Keep a sorted list and insert each node taken from the head of the original list."),
+        ("Avance até o primeiro nó que deve vir depois do nó atual. Passe pelos equivalentes para preservar sua ordem.",
+         "Advance to the first node that belongs after the current node. Pass equivalent nodes to preserve their order."),
+    ),
+    "sort_words_by_length": (
+        ("Represente cada palavra com seu endereço inicial e seu comprimento.",
+         "Represent each word with its starting address and length."),
+        ("Compare primeiro os comprimentos. Para um empate, percorra as duas palavras até encontrar bytes diferentes.",
+         "Compare lengths first. On a tie, scan both words until finding different bytes."),
+    ),
+    "split_ascii_whitespace": (
+        ("Conte as palavras após pular grupos de separadores. Reserve também uma posição para o ponteiro NULL.",
+         "Count words after skipping delimiter runs. Reserve one extra slot for the NULL pointer."),
+        ("Para cada palavra, reserve seu comprimento mais um byte. Se malloc falhar, libere as palavras anteriores e o vetor.",
+         "For each word, allocate its length plus one byte. If malloc fails, free earlier words and the array."),
+    ),
+    "evaluate_rpn": (
+        ("Acumule os números em uma pilha. Um operador precisa encontrar pelo menos dois valores disponíveis.",
+         "Push each number onto a stack. An operator needs at least two available values."),
+        ("O valor que sair primeiro é o operando da direita. Faça a operação em um tipo mais largo antes de conferir o intervalo.",
+         "The first value popped is the right operand. Compute in a wider type before checking the result range."),
+    ),
+    "format_integer_base": (
+        ("Converta o módulo do número. Divisões pela base dão o tamanho, e os restos dão os dígitos de trás para frente.",
+         "Convert the magnitude. Dividing by the base gives the length, and the remainders give digits from right to left."),
+        ("Separe espaço para o terminador e para o sinal. Trate INT_MIN sem tentar negá-lo em um int.",
+         "Reserve space for the terminator and sign. Handle INT_MIN without negating it as an int."),
+    ),
+    "prime_factorization": (
+        ("Comece pelo divisor 2 e mantenha o mesmo divisor depois de cada divisão exata.",
+         "Start with divisor 2 and reuse the same divisor after each exact division."),
+        ("Ao passar da raiz do valor restante, o resto maior que 1 já é primo.",
+         "Once the divisor exceeds the square root of the remaining value, any remainder above 1 is prime."),
+    ),
+    "remove_matching_nodes": (
+        ("Percorra os endereços dos ponteiros que levam a cada nó, começando pelo endereço da cabeça.",
+         "Walk the addresses of the links leading to each node, starting with the address of the head."),
+        ("Em uma remoção, copie o ponteiro proximo antes de liberar o nó. Reavalie o mesmo vínculo para remover ocorrências consecutivas.",
+         "When removing a node, copy its next pointer before freeing it. Recheck the same link for consecutive matches."),
+    ),
+    "show_memory_rows": (
+        ("Trabalhe em blocos de até 16 bytes. Para cada byte, use divisão e resto por 16 para obter dois dígitos.",
+         "Process blocks of up to 16 bytes. Divide each byte by 16 and use the remainder for the two digits."),
+        ("Monte a coluna hexadecimal até completar sua largura. Em seguida, acrescente os dois espaços e a coluna ASCII usando os mesmos bytes.",
+         "Build and pad the hex column first. Then append the two spaces and the ASCII column using the same bytes."),
+    ),
     "show_char": (
         ("Inclua <unistd.h> para declarar write.", "Include <unistd.h> to declare write."),
         ("Use 1 para a saída padrão, &c para o endereço e 1 para escrever um byte.", "Use 1 for standard output, &c for the address, and 1 to write one byte."),

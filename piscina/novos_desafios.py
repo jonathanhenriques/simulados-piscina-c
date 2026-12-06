@@ -1,7 +1,7 @@
 """Desafios de autoria do Mergulho C, organizados por habilidade."""
 from collections import defaultdict
 
-from .banco import Exercicio, caso, funcao, programa
+from .banco import ITEM, Exercicio, caso, funcao, programa
 
 
 DESAFIOS_NOVOS = {}
@@ -780,3 +780,426 @@ desafio(13, "medium", "count_left_only_nodes",
     "int count_left_only_nodes(const struct s_ramo *raiz)",
     MONTAR_RAMO + 'printf("%d", count_left_only_nodes(raiz));',
     [(("2",), "1"), (("3",), "2"), (("1",), "0"), (("0",), "0")], anexo=ARVORE_NOVA)
+
+
+# Relatos públicos do exame final e listas de preparação da comunidade.
+# https://github.com/EricaSugui/Piscina42SP/tree/master/FinalExam
+# https://alexkassil.github.io/piscine/2017/07/21/Piscine-Exam-Final.html
+# https://medium.com/@jazzinthesun/a-dip-in-the-piscine-42-singapore-fa50510b06b1
+# https://ujustar.tistory.com/11
+# https://www.reddit.com/r/42_school/comments/1rotqnd/if_you_stop_piscine_after_a_week_does_it_count_as/
+# https://www.reddit.com/r/42_school/comments/1s687ql/42_piscine_last_exam/
+# https://github.com/BTahraoui/1337_Pool#exam_f--final-exam-preparation-
+executavel(2, "easy", "show_last_argument",
+    "Escreva o último argumento após o nome do programa, seguido de uma quebra de linha. Sem argumentos, escreva só a quebra.",
+    "Print the last argument after the program name, followed by a newline. With no arguments, print only the newline.",
+    [(("rio", "lua cheia"), "lua cheia\n"), (("unico",), "unico\n"),
+     (("a", ""), "\n"), ((), "\n")])
+executavel(2, "easy", "print_first_word",
+    "Se receber exatamente um texto, ignore espaços e tabulações iniciais. Escreva a primeira palavra, que termina no próximo espaço, tabulação ou fim do texto. Em todos os casos, termine com uma quebra de linha.",
+    "With exactly one string, skip leading spaces and tabs. Print the first word up to the next space, tab, or end of the string. Always finish with a newline.",
+    [((" \tmar azul",), "mar\n"), (("ilha\tponte",), "ilha\n"), (("sol",), "sol\n"),
+     ((" \t",), "\n"), ((), "\n"), (("a", "b"), "\n")])
+executavel(2, "easy", "find_letter",
+    "Receba um texto e um argumento de um byte. Escreva esse byte somente se ele aparecer no texto. Termine sempre com uma quebra de linha. Se a quantidade de argumentos ou o tamanho do segundo estiver incorreto, escreva só a quebra.",
+    "Take a string and a single-byte argument. Print that byte if it appears in the string. Always finish with a newline. With the wrong number of arguments or a second argument of the wrong length, print only the newline.",
+    [(("janela", "a"), "a\n"), (("janela", "Z"), "\n"), (("A", "A"), "A\n"),
+     (("", "x"), "\n"), (("texto", ""), "\n"), (("texto", "te"), "\n"), ((), "\n")])
+desenho(0, "medium", "fizz_buzz",
+    "Escreva os números de 1 a n, um por linha. Escreva Fizz para múltiplos de 3, Buzz para múltiplos de 5 e FizzBuzz para múltiplos dos dois. Para n igual a zero, a saída fica vazia. n vai de 0 a 100.",
+    "Print the numbers from 1 through n, one per line. Use Fizz for multiples of 3, Buzz for multiples of 5, and FizzBuzz for multiples of both. For zero, print nothing. n ranges from 0 to 100.",
+    "n", [(("5",), "1\n2\nFizz\n4\nBuzz\n"),
+          (("16",), "1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\nFizz\nBuzz\n11\nFizz\n13\n14\nFizzBuzz\n16\n"),
+          (("0",), ""), (("34",), "1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\nFizz\nBuzz\n11\nFizz\n13\n14\nFizzBuzz\n16\n17\nFizz\n19\nBuzz\nFizz\n22\n23\nFizz\nBuzz\n26\nFizz\n28\n29\nFizzBuzz\n31\n32\nFizz\n34\n")])
+executavel(2, "medium", "repeat_letters",
+    "Com um argumento, escreva cada letra ASCII tantas vezes quanto sua posição no alfabeto, preservando a caixa. A ou a aparece uma vez, B ou b duas vezes e assim por diante. Copie cada outro byte uma vez. Termine sempre com quebra de linha. Com outra quantidade de argumentos, escreva só a quebra.",
+    "With one argument, repeat each ASCII letter according to its alphabet position, preserving case. A or a appears once, B or b twice, and so on. Copy other bytes once. Always finish with a newline. With the wrong argument count, print only the newline.",
+    [(("aB-c!",), "aBB-ccc!\n"), (("Z.",), "Z" * 26 + ".\n"),
+     (("9 _",), "9 _\n"), (("",), "\n"), (("a", "b"), "\n")])
+desafio(1, "medium", "rotate_letters",
+    "Avance cada letra ASCII shift posições no alfabeto, voltando à primeira quando passar da última. Preserve a caixa e os outros bytes. Altere o vetor recebido. shift vai de 0 a 25.",
+    "Advance each ASCII letter by shift alphabet positions, wrapping at the end. Preserve case and all other bytes. Modify the supplied array in place. shift ranges from 0 to 25.",
+    "void rotate_letters(char *text, unsigned int shift)",
+    'rotate_letters(argv[1], (unsigned int)atoi(argv[2])); fputs(argv[1], stdout);',
+    [(("Az-Zz!", "1"), "Ba-Aa!"), (("Abc No?", "13"), "Nop Ab?"), (("B9a", "25"), "A9z"),
+     (("xyz", "0"), "xyz"), (("", "2"), "")])
+desafio(1, "medium", "reverse_text",
+    "Inverta a ordem dos bytes do texto no próprio vetor e retorne o endereço recebido. Preserve o terminador nulo na última posição.",
+    "Reverse the bytes of the string in place and return the original address. Keep the null terminator at the end.",
+    "char *reverse_text(char *text)",
+    'char *result = reverse_text(argv[1]); printf("%d|%s", result == argv[1], argv[1]);',
+    [(("casa!",), "1|!asac"), (("ab",), "1|ba"), (("x",), "1|x"), (("",), "1|")])
+desafio(1, "medium", "replace_characters",
+    "Troque todas as ocorrências de from por to no próprio texto. Os dois parâmetros são bytes diferentes de zero. Retorne a quantidade de ocorrências encontradas, inclusive quando os bytes forem iguais.",
+    "Replace every occurrence of from with to in place. Both parameters are nonzero bytes. Return the number of matches, including when the bytes are equal.",
+    "unsigned int replace_characters(char *text, char from, char to)",
+    'unsigned int count = replace_characters(argv[1], argv[2][0], argv[3][0]); printf("%u|%s", count, argv[1]);',
+    [(("banana", "a", "."), "3|b.n.n."), (("a A a", " ", "_"), "2|a_A_a"),
+     (("aba", "a", "a"), "2|aba"), (("ABC", "x", "y"), "0|ABC"), (("", "x", "y"), "0|")])
+desafio(1, "medium", "invert_letter_case",
+    "No próprio vetor, troque maiúsculas ASCII por minúsculas e minúsculas ASCII por maiúsculas. Preserve os demais bytes e o terminador.",
+    "In place, change ASCII uppercase letters to lowercase and ASCII lowercase letters to uppercase. Preserve every other byte and the terminator.",
+    "void invert_letter_case(char *text)", 'invert_letter_case(argv[1]); fputs(argv[1], stdout);',
+    [(("aZ-09 Qx",), "Az-09 qX"), (("[]@AZ[az{",), "[]@az[AZ{"),
+     (("123",), "123"), (("",), "")])
+executavel(2, "medium", "intersect_characters",
+    "Com dois textos ASCII, escreva os bytes do primeiro que também aparecem no segundo. Escreva cada byte no máximo uma vez, na ordem em que aparece pela primeira vez no primeiro texto. Termine sempre com quebra de linha. Se a quantidade de argumentos for diferente de dois, escreva só a quebra.",
+    "With two ASCII strings, print the bytes from the first that also occur in the second. Print each byte at most once, following its first occurrence in the first string. Always finish with a newline. With the wrong argument count, print only the newline.",
+    [(("banana!", "an?b"), "ban\n"), (("cab cab", "b c"), "cb \n"),
+     (("Aa", "a"), "a\n"), (("rio", ""), "\n"), (("a",), "\n")])
+executavel(2, "medium", "union_characters",
+    "Com dois textos ASCII, escreva cada byte distinto na ordem da primeira ocorrência, percorrendo o primeiro texto seguido do segundo. Termine sempre com quebra de linha. Se a quantidade de argumentos for diferente de dois, escreva só a quebra.",
+    "With two ASCII strings, print each distinct byte once in first-seen order, scanning the first string and then the second. Always finish with a newline. With the wrong argument count, print only the newline.",
+    [(("banana", "abacate"), "bancte\n"), (("", "b b B"), "b B\n"),
+     (("aba", "a"), "ab\n"), (("", ""), "\n"), ((), "\n")])
+desenho(8, "medium", "show_byte_bits",
+    "Escreva os oito bits de n, do mais significativo ao menos significativo. Inclua zeros à esquerda e termine no último bit. n vai de 0 a 255.",
+    "Print the eight bits of n from most to least significant. Include leading zeroes and stop at the last bit. n ranges from 0 to 255.",
+    "n", [(("5",), "00000101"), (("128",), "10000000"), (("0",), "00000000"), (("255",), "11111111")])
+desafio(8, "medium", "exchange_byte_halves",
+    "Retorne o byte obtido ao trocar os quatro bits de cima pelos quatro bits de baixo. Preserve a ordem dos bits dentro de cada metade.",
+    "Return the byte obtained by swapping its upper four bits with its lower four bits. Preserve the bit order within each half.",
+    "unsigned char exchange_byte_halves(unsigned char byte)",
+    'printf("%u", (unsigned int)exchange_byte_halves((unsigned char)atoi(argv[1])));',
+    [(("18",), "33"), (("240",), "15"), (("3",), "48"), (("0",), "0"), (("165",), "90")])
+desafio(5, "medium", "maximum_value",
+    "Retorne o maior valor do vetor de inteiros. Se size for zero, retorne zero. O vetor pode ser NULL quando size for zero.",
+    "Return the largest integer in the array. If size is zero, return zero. The array may be NULL when size is zero.",
+    "int maximum_value(const int *values, unsigned int size)",
+    """
+    int values[32];
+    for (int i = 1; i < argc; i++)
+        values[i - 1] = atoi(argv[i]);
+    printf("%d", maximum_value(argc > 1 ? values : NULL, (unsigned int)(argc - 1)));
+    """,
+    [(("3", "8", "1"), "8"), (("-12", "-2", "-7"), "-2"), (("7",), "7"),
+     ((), "0"), (("1", "2147483647"), "2147483647")])
+desafio(10, "hard", "format_decimal",
+    "Aloque e retorne uma cadeia com a representação decimal de n. Use um sinal de menos para valores negativos, sem zeros à esquerda. Trate zero e todo o intervalo de int de 32 bits. Retorne NULL se a alocação falhar.",
+    "Allocate and return a string containing the decimal form of n. Use a minus sign for negative values and omit leading zeroes. Support zero and the entire range of a 32-bit int. Return NULL on allocation failure.",
+    "char *format_decimal(int n)",
+    'char *text = format_decimal(atoi(argv[1])); if (!text) return 1; fputs(text, stdout); free(text);',
+    [(("0",), "0"), (("-207",), "-207"), (("5000",), "5000"),
+     (("-2147483648",), "-2147483648"), (("2147483647",), "2147483647")], permitidas=("malloc",))
+executavel(2, "medium", "normalize_word_spaces",
+    "Com um texto, separe as palavras por um único espaço. São separadores o espaço e a tabulação. Remova separadores do começo e do fim e preserve a ordem das palavras. Termine sempre com quebra de linha. Com outra quantidade de argumentos, escreva só a quebra.",
+    "With one string, print its words separated by one space. Spaces and tabs act as delimiters. Drop leading and trailing delimiters and keep word order. Always finish with a newline. With the wrong argument count, print only the newline.",
+    [((" \tduas\t\tpalavras  ",), "duas palavras\n"), (("um\tdois tres",), "um dois tres\n"),
+     (("so",), "so\n"), (("   ",), "\n"), ((), "\n")])
+executavel(2, "medium", "rotate_first_word",
+    "Com um texto, passe a primeira palavra para depois de todas as outras. Use um espaço entre as palavras e nenhum nas pontas. Espaços e tabulações separam as palavras. Termine sempre com quebra de linha. Com outra quantidade de argumentos, escreva só a quebra.",
+    "With one string, move its first word after all the others. Output one space between words and none at the ends. Spaces and tabs separate words. Always finish with a newline. With the wrong argument count, print only the newline.",
+    [(("  uma\tduas tres ",), "duas tres uma\n"), (("sozinha",), "sozinha\n"),
+     ((" \t",), "\n"), (("a b",), "b a\n"), (("a", "b"), "\n")])
+desafio(1, "hard", "match_brackets",
+    "Retorne 1 se parênteses (), colchetes [] e chaves {} estiverem corretamente aninhados. Cada fechamento deve corresponder à abertura ainda pendente mais recente. Ignore os demais bytes. A entrada tem até 512 bytes e o texto vazio vale 1.",
+    "Return 1 if parentheses (), square brackets [], and braces {} are properly nested. Each closing delimiter must match the latest unmatched opening delimiter. Ignore other bytes. Input contains up to 512 bytes, and the empty string returns 1.",
+    "int match_brackets(const char *text)", 'printf("%d", match_brackets(argv[1]));',
+    [(("f(x[y]{z})",), "1"), (("([)]",), "0"), (("x]",), "0"), (("{{a}",), "0"),
+     (("a + b",), "1"), (("",), "1"), (("[" * 256 + "]" * 256,), "1")])
+executavel(2, "medium", "reverse_word_order",
+    "Com um texto, escreva suas palavras em ordem inversa. Espaços e tabulações são separadores. Use um espaço entre as palavras e termine com uma quebra de linha. Se não receber exatamente um texto, escreva só a quebra.",
+    "With one string, print its words in reverse order. Spaces and tabs act as delimiters. Put one space between words and finish with a newline. If exactly one string is not supplied, print only the newline.",
+    [(("sol  e\tlua",), "lua e sol\n"), ((" \tmare\t  baixa ",), "baixa mare\n"),
+     (("uma",), "uma\n"), (("\t ",), "\n"), ((), "\n"), (("a", "b"), "\n")])
+executavel(7, "hard", "run_brainfuck",
+    """Execute o programa Brainfuck recebido em um único argumento. Use 256 células de 8 bits, iniciadas em zero, e comece na célula 0.
+Os comandos > e < movem a posição uma célula, com retorno circular nas pontas. Os comandos + e - somam ou subtraem 1 módulo 256. O ponto escreve o byte atual e a vírgula zera a célula. Em [, pule para depois do ] correspondente se a célula for zero. Em ], volte ao [ correspondente se a célula for diferente de zero. Ignore os demais bytes.
+O argumento tem até 4096 bytes, com colchetes balanceados. Os programas terminam e só escrevem bytes ASCII. Sem exatamente um argumento, deixe a saída vazia. Escreva somente os bytes produzidos pelo programa.""",
+    """Run the Brainfuck program supplied as the only argument. Use 256 zero-initialized 8-bit cells, starting at cell 0.
+The > and < commands move one cell, wrapping at either end. The + and - commands add or subtract 1 modulo 256. A dot writes the current byte, and a comma clears the current cell. At [, skip past its matching ] if the cell is zero. At ], jump back to its matching [ if the cell is nonzero. Ignore all other bytes.
+The argument has up to 4096 bytes and balanced brackets. Programs terminate and write only ASCII bytes. With the wrong argument count, leave the output empty. Print exactly the bytes produced by the program.""",
+    [(("++++++++[>++++++++<-]>+.",), "A"), (("[+[+]-]++++++++++.",), "\n"),
+     (("++[>+++[>+++<-]<-]>>----- ----.",), "\t"), (("<-+ +.>,.",), "\x01\x00"), (("abc",), ""), ((), "")])
+executavel(2, "medium", "letter_frequencies",
+    "Com um texto ASCII, conte as ocorrências de cada letra sem distinguir maiúsculas de minúsculas. Escreva a letra em minúscula, dois-pontos e a contagem em decimal. Use um espaço entre resultados e siga a ordem da primeira ocorrência. Ignore os bytes que não são letras. Termine sempre com quebra de linha, inclusive se a quantidade de argumentos for diferente de um.",
+    "With one ASCII string, count occurrences of each letter case-insensitively. Print the lowercase letter, a colon, and its decimal count. Separate entries with spaces in first-seen order. Ignore nonletters. Always finish with a newline, including when the argument count is not one.",
+    [(("Lua, SOL e lua",), "l:3 u:2 a:2 s:1 o:1 e:1\n"), (("bAaB!",), "b:2 a:2\n"),
+     (("zyx",), "z:1 y:1 x:1\n"), (("Z" * 12,), "z:12\n"), (("123?",), "\n"), ((), "\n")])
+executavel(5, "hard", "sort_words_by_length",
+    "Com um texto de até 512 bytes ASCII, ordene as palavras da mais curta para a mais longa. Para palavras de mesmo comprimento, use a ordem crescente dos bytes ASCII. Espaços e tabulações separam as palavras. Preserve as repetições. Escreva um espaço entre palavras e uma quebra no fim. Se não houver exatamente um texto, escreva só a quebra.",
+    "With one string of up to 512 ASCII bytes, sort its words from shortest to longest. Break ties in ascending ASCII byte order. Spaces and tabs separate words. Keep duplicates. Print one space between words and a final newline. With the wrong argument count, print only the newline.",
+    [(("lua\t sol a mar",), "a lua mar sol\n"), ((" b Ab a bb a B ",), "B a a b Ab bb\n"),
+     (("casa",), "casa\n"), ((" \t",), "\n"), ((), "\n")])
+executavel(5, "hard", "label_islands",
+    """Cada argumento é uma linha de um mapa retangular. São de 1 a 20 linhas, cada uma com 1 a 20 caracteres, formados por . (água) e # (terra). Uma ilha é um grupo de células de terra ligadas por cima, baixo, esquerda ou direita.
+Numere as ilhas de 1 a 9, atribuindo o próximo número quando encontrar a primeira célula de uma ilha ao ler o mapa por linhas, da esquerda para a direita. A entrada contém no máximo nove ilhas. Escreva o mapa com cada # substituído pelo dígito da sua ilha. Termine cada linha com uma quebra. Sem linhas, deixe a saída vazia.""",
+    """Each argument is one row of a rectangular map. There are 1 to 20 rows of 1 to 20 characters consisting of . (water) and # (land). An island is a group of land cells connected vertically or horizontally.
+Number islands from 1 to 9, assigning the next number when you encounter an island's first cell in left-to-right row order. The input has at most nine islands. Print the map with each # replaced by its island digit. End each row with a newline. With no rows, leave the output empty.""",
+    [(("##..#", ".#..#", "...#."), "11..2\n.1..2\n...3.\n"),
+     (("#.", ".#"), "1.\n.2\n"), (("#.#", "###"), "1.1\n111\n"),
+     (("...", "..."), "...\n...\n"), (("#.#.#", ".....", "#.#.#", ".....", "#.#.#"),
+      "1.2.3\n.....\n4.5.6\n.....\n7.8.9\n"), ((), "")])
+executavel(3, "hard", "add_decimal_strings",
+    "Receba duas cadeias com inteiros decimais de até 256 dígitos cada. Cada valor pode começar com + ou - e pode ter zeros à esquerda. Escreva a soma exata, com sinal somente quando for negativa, sem zeros à esquerda e com quebra de linha. Com outra quantidade de argumentos, escreva só a quebra.",
+    "Take two strings representing decimal integers of up to 256 digits each. Either may start with + or - and may contain leading zeroes. Print their exact sum with a sign only if negative, no extra leading zeroes, and a final newline. With the wrong argument count, print only the newline.",
+    [(("99999999999999999999", "1"), "100000000000000000000\n"),
+     (("-100000000000000000000", "1"), "-99999999999999999999\n"),
+     (("+0017", "-00017"), "0\n"), (("-999", "-1"), "-1000\n"),
+     (("-003", "+1000"), "997\n"), (("9", "-10"), "-1\n"),
+     (("9" * 256, "1"), "1" + "0" * 256 + "\n"), ((), "\n")])
+executavel(7, "hard", "longest_graph_cycle",
+    """Cada argumento, no formato a-b, liga dois vértices distintos, identificados por A a H. As ligações valem nos dois sentidos e podem ser repetidas.
+Encontre o maior ciclo simples, um percurso com pelo menos três vértices distintos em que a última aresta leva de volta ao primeiro. Escreva a quantidade de arestas desse ciclo, ou 0 se não houver ciclo. Termine com uma quebra de linha.""",
+    """Each argument, in the form a-b, connects two distinct vertices labeled A through H. Edges are undirected and may be repeated.
+Find the longest simple cycle, a route through at least three distinct vertices whose final edge leads back to the first. Print that cycle's edge count, or zero if there is no cycle. End with a newline.""",
+    [(("A-B", "B-C", "C-A", "C-D"), "3\n"),
+     (("A-B", "B-C", "C-D", "D-A", "A-C"), "4\n"),
+     (("A-B", "B-A", "B-C"), "0\n"), (("A-B", "B-C", "C-A", "D-E", "E-F", "F-G", "G-D"), "4\n"),
+     (("A-B", "B-C", "C-D", "D-E", "E-F", "F-G", "G-H", "H-A"), "8\n"), ((), "0\n")])
+desafio(8, "hard", "md5_text",
+    "Calcule o MD5 dos bytes de text, sem incluir o terminador, conforme a seção 3 da RFC 1321. Grave os 32 dígitos hexadecimais minúsculos e o terminador em out, que tem espaço para 33 bytes e não se sobrepõe a text. A entrada tem até 1024 bytes.",
+    "Compute the MD5 digest of text up to its terminator according to RFC 1321 section 3. Store 32 lowercase hexadecimal digits and the terminator in out, which has room for 33 bytes and does not overlap text. Input contains up to 1024 bytes.",
+    "void md5_text(const char *text, char out[33])",
+    """
+    char out[34];
+    memset(out, '!', sizeof(out));
+    md5_text(argv[1], out);
+    if (out[32] != '\\0' || out[33] != '!')
+        return 1;
+    fputs(out, stdout);
+    """,
+    [(("lago",), "f9397c0b3e304f4906529b2922644cd2"),
+     (("",), "d41d8cd98f00b204e9800998ecf8427e"), (("abc",), "900150983cd24fb0d6963f7d28e17f72"),
+     (("a" * 55,), "ef1772b6dff9a122358552954ad0df65"),
+     (("a" * 56,), "3b0c8ac703f828b04c6c197006d17218"),
+     (("a" * 64,), "014842d480b571495a4a0363793f7367"),
+     (("a" * 1024,), "c9a34cfc85d982698c6ac89f76071abd")])
+desafio(3, "medium", "parse_ascii_decimal",
+    "Implemente a conversão decimal de atoi em locale C. Ignore os espaços em branco ASCII iniciais, códigos 9 a 13 e 32. Aceite um único sinal opcional antes dos dígitos e pare no primeiro byte que não seja dígito. Retorne zero quando não houver dígitos. O resultado cabe em int de 32 bits.",
+    "Implement atoi's decimal conversion in the C locale. Skip leading ASCII whitespace, codes 9 through 13 and 32. Accept one optional sign before the digits and stop at the first nondigit. Return zero if no digits are read. The result fits a 32-bit int.",
+    "int parse_ascii_decimal(const char *text)", 'printf("%d", parse_ascii_decimal(argv[1]));',
+    [(("\t\n\v\f\r -71m",), "-71"), ((" +0042",), "42"), (("--4",), "0"),
+     (("+ 4",), "0"), (("-2147483648",), "-2147483648"), (("2147483647",), "2147483647"),
+     (("0xA",), "0"), (("",), "0")])
+
+executavel(2, "medium", "match_subsequence",
+    "Receba dois textos. Escreva o primeiro se todos os seus bytes ocorrerem no segundo na mesma ordem, mesmo que existam bytes extras entre eles. Cada posição do segundo texto só pode ser usada uma vez. Termine sempre com uma quebra de linha. Com outra quantidade de argumentos, escreva só a quebra.",
+    "Take two strings. Print the first if all its bytes occur in the second in the same order, allowing extra bytes between matches. Each position in the second string can be used once. Always finish with a newline. With the wrong argument count, print only the newline.",
+    [(("lua", "_l--u**a"), "lua\n"), (("abc", "acb"), "\n"),
+     (("aac", "abc"), "\n"), (("aaa", "abaca"), "aaa\n"), (("", "abc"), "\n"), ((), "\n")])
+
+executavel(0, "easy", "print_literal_a",
+    "Em qualquer execução, a saída deve conter a letra a minúscula e uma quebra de linha. Use a mesma saída com qualquer quantidade ou conteúdo de argumentos.",
+    "In every run, print one lowercase a followed by a newline. Use the same output regardless of the number or contents of the arguments.",
+    [(("areia",), "a\n"), (("rio",), "a\n"), ((), "a\n"), (("um", "dois"), "a\n")])
+executavel(2, "easy", "show_first_argument",
+    "Escreva o argumento imediatamente após o nome do programa, seguido de uma quebra de linha. Ignore os argumentos posteriores. Sem argumentos, escreva só a quebra.",
+    "Print the argument immediately after the program name, followed by a newline. Ignore subsequent arguments. With no arguments, print only the newline.",
+    [(("rio claro", "lua"), "rio claro\n"), (("ilha",), "ilha\n"), (("", "lua"), "\n"), ((), "\n")])
+desafio(10, "hard", "split_ascii_whitespace",
+    """Separe text nos espaços em branco ASCII de códigos 9 a 13 e 32. Pule trechos vazios entre separadores. Aloque cada palavra com seu terminador e um vetor de ponteiros terminado por NULL. Se não houver palavras, aloque um vetor cujo primeiro elemento é NULL. Se uma alocação falhar, libere o que já alocou e retorne NULL. Preserve a entrada. O teste imprime cada palavra entre colchetes.""",
+    """Split text on ASCII whitespace bytes 9 through 13 and 32. Skip empty fields. Allocate each word with its terminator and a NULL-terminated pointer array. With no words, allocate an array containing just NULL. If allocation fails, free previous allocations and return NULL. Preserve the input. The grader prints each word inside square brackets.""",
+    "char **split_ascii_whitespace(const char *text)",
+    """
+    char **words = split_ascii_whitespace(argv[1]);
+    if (!words)
+        return 1;
+    for (unsigned int i = 0; words[i]; i++) {
+        printf("[%s]", words[i]);
+        free(words[i]);
+    }
+    free(words);
+    """,
+    [((" \tlinha\ncom  partes ",), "[linha][com][partes]"), (("a\rb\vc\fd",), "[a][b][c][d]"),
+     (("lua|sol",), "[lua|sol]"), (("\t \n",), ""), (("",), "")], permitidas=("malloc", "free"))
+desafio(13, "hard", "sort_linked_list",
+    """Reordene os nós da lista de acordo com before(a, b), que retorna um valor diferente de 0 quando a deve aparecer antes de b. Preserve a ordem relativa dos nós equivalentes. Retorne o início da lista reordenada, ou NULL para a lista vazia. Altere apenas os ponteiros proximo dos nós. O primeiro valor de teste é a para ordem crescente ou d para decrescente. Os demais são os valores dos nós.""",
+    """Reorder the list nodes according to before(a, b), which returns nonzero when a belongs before b. Keep the relative order of equivalent nodes. Return the new head, or NULL for an empty list. Modify only the nodes' proximo links. The first test argument is a for ascending or d for descending. The remaining arguments are the node values.""",
+    "struct s_item *sort_linked_list(struct s_item *start, int (*before)(int, int))",
+    """
+    struct s_item items[32];
+    for (int i = 2; i < argc; i++)
+        items[i - 2] = (struct s_item){atoi(argv[i]), i + 1 < argc ? &items[i - 1] : NULL};
+    struct s_item *current = sort_linked_list(argc > 2 ? items : NULL, argv[1][0] == 'a' ? ascending : descending);
+    unsigned int seen = 0;
+    int last_value = 0;
+    int last_position = -1;
+    for (int i = 2; i < argc; i++) {
+        int position = 0;
+        while (position < argc - 2 && current != &items[position])
+            position++;
+        if (position == argc - 2 || seen & (1u << position))
+            return 1;
+        if (current->valor != atoi(argv[position + 2]))
+            return 1;
+        if (i > 2 && last_value == current->valor && last_position > position)
+            return 1;
+        seen |= 1u << position;
+        last_position = position;
+        last_value = current->valor;
+        printf(i == 2 ? "%d" : " %d", current->valor);
+        current = current->proximo;
+    }
+    return current != NULL;
+    """,
+    [(("a", "9", "2", "-1", "2"), "-1 2 2 9"), (("d", "0", "4", "0", "-3"), "4 0 0 -3"),
+     (("a", "6"), "6"), (("d", "2", "2", "2"), "2 2 2"), (("a",), "")],
+    anexo=ITEM, preludio="""
+    static int ascending(int a, int b) { return a < b; }
+    static int descending(int a, int b) { return a > b; }
+    """)
+desafio(13, "medium", "visit_linked_list",
+    """Percorra a lista da cabeça à cauda e chame visit uma vez por nó, passando o endereço de valor. A função visit pode alterar esse valor. Preserve os vínculos entre os nós. Uma lista vazia não faz chamadas. O teste mostra os valores finais na ordem da lista e, depois da barra vertical, a quantidade de chamadas.""",
+    """Walk the list from head to tail and call visit exactly once per node with the address of valor. The callback may update the value. Preserve the node links. An empty list makes no calls. The grader prints the final values in list order, then a vertical bar and the callback count.""",
+    "void visit_linked_list(struct s_item *start, void (*visit)(int *))",
+    """
+    struct s_item items[32];
+    for (int i = 1; i < argc; i++)
+        items[i - 1] = (struct s_item){atoi(argv[i]), i + 1 < argc ? &items[i] : NULL};
+    visit_linked_list(argc > 1 ? items : NULL, add_position);
+    for (int i = 1; i < argc; i++) {
+        if (items[i - 1].proximo != (i + 1 < argc ? &items[i] : NULL))
+            return 1;
+        printf(i == 1 ? "%d" : " %d", items[i - 1].valor);
+    }
+    printf("|%d", calls);
+    """,
+    [(("2", "0", "4"), "3 2 7|3"), (("-1", "0"), "0 2|2"), (("7",), "8|1"), ((), "|0")],
+    anexo=ITEM, preludio="""
+    static int calls;
+    static void add_position(int *value) { *value += ++calls; }
+    """)
+
+
+# Exercícios dos exames semanais e das listas comunitárias de preparação.
+# https://github.com/AlexandreDesponds/42-Piscine-C/tree/master/Exam
+# https://github.com/BTahraoui/1337_Pool#exams
+# https://github.com/gcamerli/examshell
+executavel(0, "easy", "decimal_countdown",
+    "Escreva os dígitos decimais em ordem decrescente, de 9 a 0, sem separadores. Termine com uma quebra de linha. Ignore os argumentos.",
+    "Print the decimal digits in descending order from 9 to 0 without separators. End with a newline. Ignore arguments.",
+    [((), "9876543210\n"), (("3",), "9876543210\n")])
+executavel(0, "easy", "show_decimal_digits",
+    "Escreva todos os dígitos decimais em ordem crescente, sem separadores. Termine com uma quebra de linha. Ignore os argumentos.",
+    "Print the decimal digits in ascending order without separators. End with a newline. Ignore arguments.",
+    [((), "0123456789\n"), (("3",), "0123456789\n")])
+executavel(0, "easy", "alternate_alphabet_case",
+    "Escreva o alfabeto ASCII em ordem crescente. Use minúsculas nas posições ímpares e maiúsculas nas pares, começando por aB. Termine com uma quebra de linha, qualquer que seja a quantidade de argumentos.",
+    "Print the ASCII alphabet in order. Use lowercase at odd positions and uppercase at even ones, beginning with aB. End with a newline regardless of the number of arguments.",
+    [((), "aBcDeFgHiJkLmNoPqRsTuVwXyZ\n"), (("xyz",), "aBcDeFgHiJkLmNoPqRsTuVwXyZ\n")])
+executavel(2, "medium", "show_last_word",
+    "Com um argumento, escreva a última palavra. Espaços e tabulações separam palavras e podem aparecer nas pontas. Sempre termine com uma quebra de linha. Sem exatamente um argumento, escreva só a quebra.",
+    "With one argument, print its last word. Spaces and tabs separate words and may appear at either end. Always end with a newline. With any other argument count, print just the newline.",
+    [(("  sol\tlua  ",), "lua\n"), (("mar",), "mar\n"), (("a\tb",), "b\n"),
+     ((" \t",), "\n"), (("",), "\n"), (("um", "dois"), "\n"), ((), "\n")])
+executavel(2, "medium", "expand_word_spacing",
+    "Com um argumento, escreva as palavras na mesma ordem com três espaços entre vizinhas. Espaços e tabulações separam palavras. Pule separadores no começo e no fim. Termine sempre com uma quebra de linha. Sem exatamente um argumento, escreva só a quebra.",
+    "With one argument, print its words in order with three spaces between neighbors. Spaces and tabs separate words. Skip leading and trailing delimiters. Always end with a newline. With any other argument count, print just the newline.",
+    [(("  uma\t\tduas tres ",), "uma   duas   tres\n"), (("uma",), "uma\n"),
+     ((" \t",), "\n"), (("a", "b"), "\n"), ((), "\n")])
+desafio(1, "medium", "alphabet_mirror",
+    "Troque cada letra ASCII pela sua correspondente na ordem inversa do alfabeto. A vira Z, B vira Y, a vira z e assim por diante. Preserve a caixa e os demais bytes. Altere o próprio vetor.",
+    "Replace each ASCII letter with its counterpart in the reversed alphabet. A becomes Z, B becomes Y, a becomes z, and so on. Preserve case and nonletter bytes. Modify the supplied array in place.",
+    "void alphabet_mirror(char *text)", 'alphabet_mirror(argv[1]); fputs(argv[1], stdout);',
+    [(("Abz 42!",), "Zya 42!"), (("aAzZ",), "zZaA"), (("mnMN",), "nmNM"),
+     (("@[{}09",), "@[{}09"), (("",), "")])
+desafio(1, "medium", "is_text_palindrome",
+    "Retorne 1 se os bytes do texto forem iguais quando lidos de trás para frente e 0 caso contrário. Conte espaços, sinais e diferenças de caixa. Retorne 1 para texto vazio.",
+    "Return 1 when the string has the same bytes in reverse order and 0 otherwise. Spaces, punctuation and letter case matter. Return 1 for an empty string.",
+    "int is_text_palindrome(const char *text)", 'printf("%d", is_text_palindrome(argv[1]));',
+    [(("radar",), "1"), (("ab ba",), "1"), (("Ada",), "0"),
+     (("ab",), "0"), (("",), "1"), (("!",), "1")])
+inteiro(3, "medium", "is_decimal_palindrome",
+    "Retorne 1 se os dígitos decimais de n forem iguais na ordem inversa e 0 caso contrário. Zero vale 1 e números negativos valem 0. Trate todos os valores de int de 32 bits.",
+    "Return 1 if the decimal digits of n are unchanged in reverse order and 0 otherwise. Zero returns 1 and negative values return 0. Support all 32-bit int values.",
+    "n", [(("1221",), "1"), (("10",), "0"), (("-121",), "0"), (("0",), "1"),
+          (("2147447412",), "1"), (("2147483647",), "0"), (("-2147483648",), "0")])
+desafio(8, "medium", "reverse_byte_bits",
+    "Inverta a ordem dos oito bits de byte, do mais significativo para o menos significativo. Retorne o byte resultante.",
+    "Reverse the order of the eight bits of byte, from most to least significant. Return the resulting byte.",
+    "unsigned char reverse_byte_bits(unsigned char byte)",
+    'printf("%u", (unsigned int)reverse_byte_bits((unsigned char)atoi(argv[1])));',
+    [(("13",), "176"), (("128",), "1"), (("240",), "15"), (("0",), "0"),
+     (("129",), "129"), (("255",), "255")])
+desafio(8, "medium", "is_power_of_two",
+    "Retorne 1 se n for uma potência de 2 e 0 caso contrário. Inclua 1 como 2 elevado a zero. Considere todos os valores de unsigned int de 32 bits.",
+    "Return 1 if n is a power of two and 0 otherwise. Include 1 as two to the power of zero. Support every 32-bit unsigned int value.",
+    "int is_power_of_two(unsigned int n)", 'printf("%d", is_power_of_two((unsigned int)strtoul(argv[1], NULL, 10)));',
+    [(("8",), "1"), (("12",), "0"), (("0",), "0"), (("1",), "1"),
+     (("2147483648",), "1"), (("4294967295",), "0")])
+inteiro(7, "medium", "sum_primes",
+    "Some os números primos menores ou iguais a n. Retorne zero se n for menor que 2. A entrada vai de -10000 a 10000.",
+    "Sum the prime numbers up to and including n. Return zero if n is below 2. Input ranges from -10000 through 10000.",
+    "n", [(("11",), "28"), (("12",), "28"), (("2",), "2"), (("1",), "0"),
+          (("-6",), "0"), (("10000",), "5736396")])
+desafio(7, "medium", "greatest_common_divisor",
+    "Retorne o maior divisor comum dos dois inteiros sem sinal. Se um for zero, retorne o outro. Para dois zeros, retorne zero.",
+    "Return the greatest common divisor of the two unsigned integers. If one is zero, return the other. Return zero for two zeroes.",
+    "unsigned int greatest_common_divisor(unsigned int a, unsigned int b)",
+    'unsigned int a = strtoul(argv[1], NULL, 10), b = strtoul(argv[2], NULL, 10); printf("%u", greatest_common_divisor(a, b));',
+    [(("81", "54"), "27"), (("17", "4"), "1"), (("0", "9"), "9"),
+     (("9", "0"), "9"), (("0", "0"), "0"), (("4294967295", "65535"), "65535")])
+desenho(7, "medium", "prime_factorization",
+    "Escreva os fatores primos de n em ordem crescente, repetindo os fatores com multiplicidade maior que 1. Use * entre fatores. Para n igual a 1, escreva 1. Termine com uma quebra de linha. n vai de 1 a 1000000.",
+    "Print the prime factors of n in ascending order, repeating factors according to their multiplicity. Put * between factors. For 1, print 1. Finish with a newline. n ranges from 1 to 1000000.",
+    "n", [(("84",), "2*2*3*7\n"), (("1",), "1\n"), (("97",), "97\n"),
+          (("49",), "7*7\n"), (("1024",), "2*2*2*2*2*2*2*2*2*2\n"),
+          (("999983",), "999983\n")])
+desafio(10, "hard", "format_integer_base",
+    "Aloque e retorne uma cadeia que representa n na base fornecida, de 2 a 16. Use os dígitos minúsculos 0123456789abcdef, um sinal de menos se n for negativo e nenhum zero à esquerda. Zero vira 0. Retorne NULL se a base for inválida ou a alocação falhar. Trate todos os valores de int de 32 bits.",
+    "Allocate and return a string representing n in the given base from 2 to 16. Use lowercase digits 0123456789abcdef, a minus sign for negative numbers, and no leading zeroes. Zero becomes 0. Return NULL for an invalid base or if allocation fails. Support all 32-bit int values.",
+    "char *format_integer_base(int n, unsigned int base)",
+    """
+    char *text = format_integer_base(atoi(argv[1]), (unsigned int)atoi(argv[2]));
+    if (text) { fputs(text, stdout); free(text); }
+    else fputs("NULL", stdout);
+    """,
+    [(("255", "16"), "ff"), (("-10", "2"), "-1010"), (("0", "7"), "0"),
+     (("-2147483648", "16"), "-80000000"), (("2147483647", "10"), "2147483647"),
+     (("81", "3"), "10000"), (("1", "1"), "NULL"), (("1", "17"), "NULL")], permitidas=("malloc",))
+desafio(8, "hard", "show_memory_rows",
+    """Escreva até 16 bytes por linha, em duas colunas. Na primeira, escreva dois dígitos hexadecimais minúsculos por byte, juntando os bytes de dois em dois e separando os grupos com um espaço. Complete essa coluna com espaços até a largura de 39 caracteres. Depois de dois espaços, mostre os caracteres imprimíveis da linha (ASCII 32 a 126) e substitua os outros por ponto. Termine cada linha com uma quebra. Para size igual a zero, não há saída. Os bytes de teste são fornecidos em decimal.""",
+    """Print up to 16 bytes per line in two columns. In the first, use two lowercase hexadecimal digits per byte, grouping two bytes together and placing one space between groups. Pad that column to 39 characters with spaces. After two spaces, print the line's printable characters (ASCII 32 through 126), using a period for each other byte. End each line with a newline. With size zero, print nothing. Test values give the bytes in decimal.""",
+    "void show_memory_rows(const void *data, unsigned int size)",
+    """
+    unsigned char bytes[32];
+    for (int i = 1; i < argc; i++)
+        bytes[i - 1] = (unsigned char)atoi(argv[i]);
+    show_memory_rows(bytes, (unsigned int)(argc - 1));
+    """,
+    [(("65", "66", "0", "255", "33"), "4142 00ff 21".ljust(39) + "  AB..!\n"),
+     (("32", "126", "127"), "207e 7f".ljust(39) + "   ~.\n"), ((), ""),
+     (("65",) * 16 + ("90",), " ".join(["4141"] * 8) + "  " + "A" * 16 + "\n" + "5a".ljust(39) + "  Z\n")],
+    permitidas=("write",))
+desafio(13, "hard", "remove_matching_nodes",
+    """Remova e libere todos os nós cujo valor seja igual a target. Atualize a cabeça por meio de head. Mantenha a ordem e preserve os demais nós. A lista pode estar vazia. Cada nó foi alocado separadamente com malloc. No teste, o primeiro valor é o alvo e os demais são os nós da lista na ordem original.""",
+    """Remove and free every node whose value equals target. Update the head through head. Keep the remaining nodes and their order. The list may be empty. Each node has been individually allocated with malloc. The grader uses the first value as the target and the remaining values as the original list.""",
+    "void remove_matching_nodes(struct s_item **head, int target)",
+    """
+    struct s_item *head = NULL;
+    struct s_item **tail = &head;
+    for (int i = 2; i < argc; i++) {
+        *tail = malloc(sizeof(**tail));
+        if (!*tail) return 1;
+        **tail = (struct s_item){atoi(argv[i]), NULL};
+        tail = &(*tail)->proximo;
+    }
+    remove_matching_nodes(&head, atoi(argv[1]));
+    int printed = 0;
+    while (head) {
+        struct s_item *next = head->proximo;
+        printf(printed ? " %d" : "%d", head->valor);
+        printed = 1;
+        free(head);
+        head = next;
+    }
+    """,
+    [(("3", "3", "2", "3", "3", "5", "3"), "2 5"), (("7", "7", "7"), ""),
+     (("4", "0", "-2"), "0 -2"), (("0",), ""), (("-1", "-1", "8", "8"), "8 8")],
+    anexo=ITEM, permitidas=("free",))
+executavel(2, "medium", "camel_to_snake",
+    "Com um argumento, escreva o texto em minúsculas, acrescentando um sublinhado imediatamente antes de cada letra maiúscula, exceto na primeira posição. Preserve os dígitos. Cada argumento de teste contém apenas letras ASCII e dígitos. Termine sempre com uma quebra de linha. Sem exatamente um argumento, escreva só a quebra.",
+    "With one argument, print it in lowercase, inserting an underscore before each uppercase letter except in the first position. Preserve digits. Input strings contain only ASCII letters and digits. Always end with a newline. With any other argument count, print just the newline.",
+    [(("luzDoDia",), "luz_do_dia\n"), (("HTTP2Port",), "h_t_t_p2_port\n"),
+     (("onda9",), "onda9\n"), (("A",), "a\n"), (("",), "\n"), ((), "\n")])
+executavel(7, "hard", "evaluate_rpn",
+    """Avalie uma expressão em notação polonesa inversa. Cada argumento contém um inteiro decimal com sinal opcional ou um operador entre +, -, *, / e %. Há até 64 argumentos. Para cada operador, use os dois últimos valores, com o primeiro deles como operando da esquerda, e guarde o resultado. A divisão trunca em direção a zero.
+Ao fim, escreva o único resultado seguido de quebra de linha. Escreva Error com quebra se faltar operando, se sobrar mais de um valor, se houver divisão por zero, se encontrar um token inválido ou se um valor ou resultado sair da faixa de int de 32 bits.""",
+    """Evaluate an expression in reverse Polish notation. Each argument is a decimal integer with an optional sign or one of +, -, *, /, and %. There are up to 64 arguments. For each operator, consume the two latest values, with the earlier one as the left operand, and save the result. Division truncates toward zero.
+Print the sole result followed by a newline. Print Error and a newline if an operand is missing, more than one value remains, division by zero occurs, a token is invalid, or a value or result is outside the 32-bit int range.""",
+    [(("4", "2", "-", "3", "*"), "6\n"), (("-7", "3", "/"), "-2\n"),
+     (("-7", "3", "%"), "-1\n"), (("9", "0", "/"), "Error\n"), (("1", "+"), "Error\n"),
+     (("1", "2"), "Error\n"), (("x",), "Error\n"), ((), "Error\n"),
+     (("2147483647", "1", "+"), "Error\n"), (("-2147483648", "-1", "/"), "Error\n"),
+     (("-2147483648",), "-2147483648\n"), (("+12", "3", "+"), "15\n")])

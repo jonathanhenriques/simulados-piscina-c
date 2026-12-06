@@ -77,6 +77,8 @@ DIFICULDADE_FACIL = {
     "arg_initials", "draw_meter", "last_digit", "mask_digits",
     "list_count_even", "order_two_bounds", "print_double_band", "print_gate",
     "print_signal_panel", "record_bounds", "short_label",
+    "find_letter", "print_first_word", "print_literal_a", "show_first_argument", "show_last_argument",
+    "alternate_alphabet_case", "decimal_countdown", "show_decimal_digits",
 }
 DIFICULDADE_AVANCADA = {
     "max_window_sum", "stair_paths", "count_leaves", "sum_tree", "even_report", "sign_panel",
