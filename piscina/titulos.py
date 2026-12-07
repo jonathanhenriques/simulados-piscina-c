@@ -1,5 +1,6 @@
 """Títulos de leitura para o catálogo, separados dos identificadores em C."""
 from .modelos import COLECOES
+from .listas42 import TITULOS_42
 
 TITULOS_PT = {
     "alternate_alphabet_case": "Exibir o alfabeto com letras alternadas por caixa",
@@ -194,4 +195,6 @@ TITULOS_MODELOS = {nome: titulo for lista in COLECOES for nome, titulo in lista.
 
 
 def titulo_exercicio(nome, idioma="pt"):
+    if nome in TITULOS_42:
+        return TITULOS_42[nome]
     return TITULOS_MODELOS.get(nome, TITULOS_PT.get(nome, nome)) if idioma == "pt" else nome

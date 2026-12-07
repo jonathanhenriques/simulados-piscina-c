@@ -7,6 +7,7 @@ import shlex
 from .banco import BANCO as PROPRIOS, Caso, FORMATOS_DE_TESTE
 from .corretor import SEPARADOR_TEXTO, esperado_visivel
 from .modelos import COLECOES, LISTAS
+from .listas42 import ENTREGAS_42, LISTAS_42
 from .modulos import BANCO as ESTUDO, EXTRAS_POR_TEMA, TEMAS_AUTORAIS
 from .novos_desafios import DESAFIOS_NOVOS, DIFICULDADES_NOVAS
 from .primeiros_exercicios import BANCO_CABECALHOS
@@ -139,13 +140,14 @@ def _construir_catalogo():
     if diferenca_titulos:
         raise ValueError(f"Catálogo e títulos divergentes: {sorted(diferenca_titulos)}")
     dificuldades = {nome: dificuldade_de(nome) for nome in exercicios}
-    for lista in COLECOES:
+    for lista in (*COLECOES, *LISTAS_42):
         for nome, ex in lista.exercicios.items():
             if nome in exercicios:
                 raise ValueError(f"Exercício duplicado: {nome}")
             exercicios[nome] = ex
             solucoes[nome] = lista.solucoes[nome]
-            modulo_por_exercicio[nome] = f"Modelo lista {lista.codigo}" if lista in LISTAS else lista.codigo
+            modulo_por_exercicio[nome] = (", ".join(ENTREGAS_42[nome]) if nome in ENTREGAS_42 else
+                                         f"Modelo lista {lista.codigo}" if lista in LISTAS else lista.codigo)
             dificuldades[nome] = lista.niveis[nome]
     return exercicios, solucoes, modulos, modulo_por_exercicio, dificuldades, formatos
 
@@ -162,10 +164,10 @@ def _construir_catalogo():
 
 def comando_compilacao_exercicio(exercicio):
     comando = "cc -Wall -Wextra -Werror"
-    if exercicio.prototipo:
-        return f"{comando} -c {exercicio.arquivo}"
     arquivos = (exercicio.arquivo,) if exercicio.arquivo else exercicio.obrigatorios
     fontes = [nome for nome in arquivos if nome.endswith(".c")]
+    if exercicio.prototipo:
+        return f"{comando} -c {' '.join(fontes)}"
     if not fontes:
         cabecalhos = " ".join(arquivos)
         return f"{comando} -fsyntax-only {cabecalhos}"
@@ -191,6 +193,9 @@ def formatar_subject(exercicio, idioma="pt", *, no_terminal=False, treino=False)
         f"||| {rotulos[1]}: {', '.join(arquivos)}",
         f"||| {rotulos[2]}: {permitidas}",
     ]
+    if exercicio.nome in ENTREGAS_42:
+        rotulo_lista = "Entrega na 42" if pt else "42 turn-in directory"
+        linhas.append(f"||| {rotulo_lista}: {', '.join(ENTREGAS_42[exercicio.nome])}")
     if exercicio.anexo:
         rotulo_anexo = "Cabeçalho fornecido" if pt else "Provided header"
         linhas.append(f"||| {rotulo_anexo}: {exercicio.anexo[0]}")
@@ -224,8 +229,8 @@ def formatar_subject(exercicio, idioma="pt", *, no_terminal=False, treino=False)
             sem = "sem argumentos" if pt else "no arguments"
             linhas.append(f"||| {'Exemplo' if pt else 'Example'} {numero}")
             linhas.append(f"{in_lbl}: {entrada or sem}")
-            if not exercicio.prototipo and any(a.endswith(".c") for a in arquivos):
-                cmd = shlex.join((f"./{exercicio.nome}", *caso.entrada))
+            if not exercicio.prototipo and (exercicio.argv0 or any(a.endswith(".c") for a in arquivos)):
+                cmd = shlex.join((caso.argv0 or exercicio.argv0 or f"./{exercicio.nome}", *caso.entrada))
                 linhas.append(f"$ {cmd}")
             if caso.stdin is not None:
                 rotulo = "Entrada padrão (stdin)" if pt else "Standard input (stdin)"

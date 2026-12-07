@@ -2,6 +2,7 @@
 from .banco import BANCO as PROPRIOS
 from .modulos import BANCO as ESTUDO, EXTRAS_POR_TEMA
 from .unificado import DIFICULDADES_UNIFICADAS, MODULOS_UNIFICADOS
+from .listas42 import LISTAS_42
 
 
 BANCO = {**PROPRIOS, **ESTUDO}
@@ -41,11 +42,12 @@ TREINO_LIVRE = ("Treino de C", None, 0, GRUPOS_TERMINAL)
 
 def _recortes_prova():
     extras_disponiveis = set(next(grupo for codigo, _, _, grupo in MODULOS_UNIFICADOS if codigo == "VARIADOS"))
-    listas, extras, recortes = [], [], {}
+    oficiais = {lista.codigo: lista.ordem for lista in LISTAS_42}
+    listas, extras, recortes = {}, [], {}
     for codigo, _, _, grupo in MODULOS_UNIFICADOS:
         if codigo == "VARIADOS":
             continue
-        listas.extend(grupo)
+        listas.update(dict.fromkeys((*grupo, *oficiais.get(codigo, ()))))
         novos_extras = EXTRAS_POR_TEMA.get(codigo, ())
         if not set(novos_extras) <= extras_disponiveis:
             raise ValueError(f"Desafio extra desconhecido em {codigo}")

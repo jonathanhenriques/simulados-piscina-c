@@ -19,7 +19,7 @@ from .corretor import Resultado
 from .dicas import dicas_para
 from .exercicios_linux import (
     ALIASES_TEMAS, ASSUNTOS_TREINO, BANCO_LINUX, CONTEXTOS_TREINO,
-    DIFICULDADES_LINUX, MODULO_DO_EXERCICIO, NIVEIS, ORDEM_PRATICA, TEMAS,
+    DIFICULDADES_LINUX, LISTAS_42_TREINO, MODULO_DO_EXERCICIO, NIVEIS, ORDEM_PRATICA, TEMAS,
     filtrar_treino, resolver_assunto, resolver_exercicio_linux,
 )
 from .entrega_git import corrigir_enviado, iniciar_git
@@ -663,6 +663,12 @@ def escolher_filtros():
     return TREINO_LIVRE[0], None
 
 
+def treino_lista_42(codigo, dificuldade=None):
+    _, grupo = LISTAS_42_TREINO[codigo]
+    nomes = [nome for nome in grupo if not dificuldade or DIFICULDADES_UNIFICADAS[nome] == dificuldade]
+    return f"Treino · 42 · {codigo}", nomes
+
+
 def escolher_treino(valor, dificuldade=None):
     tema = _resolver_tema(valor)
     if tema:
@@ -679,11 +685,18 @@ def escolher_treino(valor, dificuldade=None):
             ("Treino variado", "Dez exercícios sorteados."),
             ("Modelos e assuntos", "Escolha o que praticar."),
             ("Por dificuldade", "Escolha entre fácil, médio e difícil."),
+            ("Listas da 42", "Pratique C00 a C08 na ordem de entrega."),
         ))
         if tipo == "1":
             return TREINO_LIVRE[0], None
         if tipo == "2":
             return escolher_filtros()
+        if tipo == "4":
+            codigo = escolher_filtro("Listas da 42", [(c, c) for c in LISTAS_42_TREINO], inicio=0)
+            if codigo:
+                return treino_lista_42(codigo)
+            return "Treino · Listas da 42", list(dict.fromkeys(
+                nome for _, grupo in LISTAS_42_TREINO.values() for nome in grupo))
         dificuldade = escolher_dificuldade()
     return f"Treino · {ROTULO_DIFICULDADE[dificuldade]}", sortear_por_dificuldade(dificuldade)
 
@@ -695,6 +708,7 @@ def main():
     modo = parser.add_mutually_exclusive_group()
     modo.add_argument("--treino", nargs="?", const="", metavar="EXERCÍCIO")
     modo.add_argument("--exame", nargs="?", const="", metavar="TEMA")
+    modo.add_argument("--lista", metavar="C00–C08", help="abre os exercícios da lista da 42 em ordem")
     parser.add_argument("--dificuldade", metavar="NÍVEL", help="filtra o treino por facil, medio ou dificil")
     parser.add_argument("--contexto", metavar="C00–C13", help="seleciona um contexto de treino")
     parser.add_argument("--assunto", metavar="ASSUNTO", help="filtra por assunto, como ponteiros, listas ou recursao")
@@ -706,6 +720,7 @@ def main():
         print("Sem opções, escolha 1 para Exame ou 2 para Treino. Use os argumentos para abrir diretamente.")
         print("Use --exame 3 para praticar até o tema Dígitos e frações.")
         print("Use --exame 14 para exercícios fora dos temas ou --exame todos para o catálogo completo.")
+        print("Use --lista C00 até C08 para praticar a lista da 42 na ordem dos exercícios.")
         print("Use --treino [0..13, fora-dos-temas ou EXERCÍCIO] e opcionalmente --dificuldade.")
         print('Para abrir pelo título, use --treino "Buscar marcador".')
         print("Para combinar filtros de treino, use --contexto C01 --assunto ponteiros --dificuldade facil.")
@@ -723,8 +738,13 @@ def main():
             parser.exit(2, f"Dificuldade desconhecida: {args.dificuldade}. Use facil, medio ou dificil.\n")
     valor_treino = args.treino.strip() if args.treino else None
     treino_filtrado = None
+    if args.lista is not None:
+        codigo = args.lista.strip().upper()
+        if codigo not in LISTAS_42_TREINO:
+            parser.error("Lista inválida. Escolha de C00 a C08.")
+        treino_filtrado = treino_lista_42(codigo, dificuldade_cli)
     if args.contexto is not None or args.assunto is not None:
-        if args.exame is not None or valor_treino:
+        if args.exame is not None or args.lista is not None or valor_treino:
             parser.error("Use --contexto e --assunto com --treino sem valor ou diretamente.")
         contexto = args.contexto.strip().upper() if args.contexto is not None else None
         if contexto is not None and contexto not in CONTEXTOS_TREINO:

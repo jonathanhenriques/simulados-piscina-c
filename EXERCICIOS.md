@@ -324,6 +324,74 @@ O navegador e o Linux usam este catálogo.
 | Modelo lista C08 | Declarar uma célula em um cabeçalho | `grid_cell.h` | Cabeçalho | 3 |
 | Modelo lista C08 | Montar registros com a primeira palavra | `build_word_entries` | Função | 3 |
 | Modelo lista C08 | Exibir as cópias dos registros entre colchetes | `show_bracketed_entries` | Função | 4 |
+| 42 · C00/ex00 | ft_putchar | `ft_putchar` | Função | 3 |
+| 42 · C00/ex01 | ft_print_alphabet | `ft_print_alphabet` | Função | 1 |
+| 42 · C00/ex02 | ft_print_reverse_alphabet | `ft_print_reverse_alphabet` | Função | 1 |
+| 42 · C00/ex03 | ft_print_numbers | `ft_print_numbers` | Função | 1 |
+| 42 · C00/ex04 | ft_is_negative | `ft_is_negative` | Função | 3 |
+| 42 · C00/ex05 | ft_print_comb | `ft_print_comb` | Função | 1 |
+| 42 · C00/ex06 | ft_print_comb2 | `ft_print_comb2` | Função | 1 |
+| 42 · C00/ex07 | ft_putnbr | `ft_putnbr` | Função | 5 |
+| 42 · C00/ex08 | ft_print_combn | `ft_print_combn` | Função | 4 |
+| 42 · C01/ex00 | ft_ft | `ft_ft` | Função | 2 |
+| 42 · C01/ex01 | ft_ultimate_ft | `ft_ultimate_ft` | Função | 2 |
+| 42 · C01/ex02 | ft_swap | `ft_swap` | Função | 2 |
+| 42 · C01/ex03 | ft_div_mod | `ft_div_mod` | Função | 4 |
+| 42 · C01/ex04 | ft_ultimate_div_mod | `ft_ultimate_div_mod` | Função | 4 |
+| 42 · C01/ex05 | ft_putstr | `ft_putstr` | Função | 3 |
+| 42 · C01/ex06 | ft_strlen | `ft_strlen` | Função | 3 |
+| 42 · C01/ex07 | ft_rev_int_tab | `ft_rev_int_tab` | Função | 4 |
+| 42 · C01/ex08 | ft_sort_int_tab | `ft_sort_int_tab` | Função | 4 |
+| 42 · C02/ex00 | ft_strcpy | `ft_strcpy` | Função | 3 |
+| 42 · C02/ex01 | ft_strncpy | `ft_strncpy` | Função | 4 |
+| 42 · C02/ex02 | ft_str_is_alpha | `ft_str_is_alpha` | Função | 3 |
+| 42 · C02/ex03 | ft_str_is_numeric | `ft_str_is_numeric` | Função | 3 |
+| 42 · C02/ex04 | ft_str_is_lowercase | `ft_str_is_lowercase` | Função | 3 |
+| 42 · C02/ex05 | ft_str_is_uppercase | `ft_str_is_uppercase` | Função | 3 |
+| 42 · C02/ex06 | ft_str_is_printable | `ft_str_is_printable` | Função | 3 |
+| 42 · C02/ex07 | ft_strupcase | `ft_strupcase` | Função | 3 |
+| 42 · C02/ex08 | ft_strlowcase | `ft_strlowcase` | Função | 3 |
+| 42 · C02/ex09 | ft_strcapitalize | `ft_strcapitalize` | Função | 3 |
+| 42 · C02/ex10 | ft_strlcpy | `ft_strlcpy` | Função | 4 |
+| 42 · C02/ex11 | ft_putstr_non_printable | `ft_putstr_non_printable` | Função | 4 |
+| 42 · C02/ex12 | ft_print_memory | `ft_print_memory` | Função | 4 |
+| 42 · C03/ex00 | ft_strcmp | `ft_strcmp` | Função | 3 |
+| 42 · C03/ex01 | ft_strncmp | `ft_strncmp` | Função | 5 |
+| 42 · C03/ex02 | ft_strcat | `ft_strcat` | Função | 3 |
+| 42 · C03/ex03 | ft_strncat | `ft_strncat` | Função | 3 |
+| 42 · C03/ex04 | ft_strstr | `ft_strstr` | Função | 5 |
+| 42 · C03/ex05 | ft_strlcat | `ft_strlcat` | Função | 5 |
+| 42 · C04/ex00 | ft_strlen | `ft_strlen` | Função | 3 |
+| 42 · C04/ex01 | ft_putstr | `ft_putstr` | Função | 3 |
+| 42 · C04/ex02 | ft_putnbr | `ft_putnbr` | Função | 5 |
+| 42 · C04/ex03 | ft_atoi | `ft_atoi` | Função | 5 |
+| 42 · C04/ex04 | ft_putnbr_base | `ft_putnbr_base` | Função | 7 |
+| 42 · C04/ex05 | ft_atoi_base | `ft_atoi_base` | Função | 6 |
+| 42 · C05/ex00 | ft_iterative_factorial | `ft_iterative_factorial` | Função | 5 |
+| 42 · C05/ex01 | ft_recursive_factorial | `ft_recursive_factorial` | Função | 5 |
+| 42 · C05/ex02 | ft_iterative_power | `ft_iterative_power` | Função | 4 |
+| 42 · C05/ex03 | ft_recursive_power | `ft_recursive_power` | Função | 4 |
+| 42 · C05/ex04 | ft_fibonacci | `ft_fibonacci` | Função | 6 |
+| 42 · C05/ex05 | ft_sqrt | `ft_sqrt` | Função | 6 |
+| 42 · C05/ex06 | ft_is_prime | `ft_is_prime` | Função | 6 |
+| 42 · C05/ex07 | ft_find_next_prime | `ft_find_next_prime` | Função | 5 |
+| 42 · C05/ex08 | The Ten Queens | `ft_ten_queens_puzzle` | Função | 1 |
+| 42 · C06/ex00 | ft_print_program_name | `ft_print_program_name` | Programa | 3 |
+| 42 · C06/ex01 | ft_print_params | `ft_print_params` | Programa | 3 |
+| 42 · C06/ex02 | ft_rev_params | `ft_rev_params` | Programa | 3 |
+| 42 · C06/ex03 | ft_sort_params | `ft_sort_params` | Programa | 3 |
+| 42 · C07/ex00 | ft_strdup | `ft_strdup` | Função | 3 |
+| 42 · C07/ex01 | ft_range | `ft_range` | Função | 4 |
+| 42 · C07/ex02 | ft_ultimate_range | `ft_ultimate_range` | Função | 4 |
+| 42 · C07/ex03 | ft_strjoin | `ft_strjoin` | Função | 4 |
+| 42 · C07/ex04 | ft_convert_base | `ft_convert_base` | Função | 6 |
+| 42 · C07/ex05 | ft_split | `ft_split` | Função | 5 |
+| 42 · C08/ex00 | ft.h | `ft.h` | Cabeçalho | 1 |
+| 42 · C08/ex01 | ft_boolean.h | `ft_boolean.h` | Cabeçalho | 3 |
+| 42 · C08/ex02 | ft_abs.h | `ft_abs.h` | Cabeçalho | 3 |
+| 42 · C08/ex03 | ft_point.h | `ft_point.h` | Cabeçalho | 1 |
+| 42 · C08/ex04 | ft_strs_to_tab | `ft_strs_to_tab` | Função | 3 |
+| 42 · C08/ex05 | ft_show_tab | `ft_show_tab` | Função | 3 |
 | Fundamentos | Converter um dígito em caractere | `digit_to_char` | Função | 3 |
 | Fundamentos | Converter um caractere em dígito | `char_to_digit` | Função | 3 |
 | Fundamentos | Verificar se recebeu um argumento | `has_argument` | Programa | 4 |

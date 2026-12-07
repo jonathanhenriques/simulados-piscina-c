@@ -6,7 +6,7 @@ import { compileC, matches, sourceLocation } from "../web/compile-c.js";
 import { submission } from "../web/grader.js";
 import { starterCode } from "../web/quick.js";
 import { translate } from "../web/i18n.js";
-import { runC } from "../web/run-c.js";
+import { normalizeOutput, runC } from "../web/run-c.js";
 import {
   approveExamExercise, canOpenExamExercise, createExam, examFinished, migrateDrafts,
   nextExercise, remaining, restoreExam, sessionToSave,
@@ -18,6 +18,7 @@ const catalog = JSON.parse(await new Response(python.stdout).text());
 const { exercises, introductory, limits } = catalog;
 const encoder = new TextEncoder();
 const exercise = exercises.wave_line;
+const official = new Set(catalog.officialLists.flatMap(({ group }) => group));
 
 test("trace shows only tests reached, the actual compiler command and the failed diff", () => {
   const t = (key, args) => translate("pt", key, args);
@@ -39,11 +40,13 @@ async function checkCases(exercise, sources) {
   assert.equal(result.kind, "built", `${exercise.name}: ${result.raw ?? result.forbidden?.join(", ") ?? result.kind}`);
   const module = await WebAssembly.compile(result.wasm);
   for (const item of exercise.cases) {
-    const output = runC(module, [exercise.name, ...item.args], item.stdin, limits.bytes);
-    assert.equal(output.exit, 0);
-    assert.equal(output.error, "");
-    assert.equal(output.stderr.length, 0);
-    assert.ok(matches(output.stdout, encoder.encode(item.out)));
+    const output = runC(module, [item.argv0 ?? exercise.argv0 ?? exercise.name, ...item.args], item.stdin, limits.bytes);
+    const label = `${exercise.name} ${JSON.stringify(item.args)}`;
+    assert.equal(output.error, "", label);
+    assert.equal(output.exit, 0, `${label} exit ${output.exit}`);
+    assert.equal(output.stderr.length, 0, label);
+    const normalized = normalizeOutput(output.stdout, exercise.normalization);
+    assert.ok(matches(normalized, encoder.encode(item.out)), `${label} received ${new TextDecoder().decode(normalized)}`);
   }
 }
 
@@ -51,20 +54,20 @@ test("the workspace catalog exports eligible exercises without legacy exam modes
   assert.equal(introductory.length, 3);
   assert.equal(catalog.modules.length, 15);
   assert.deepEqual(catalog.modules[0].name, { pt: "Fora dos temas", en: "Beyond the topics" });
-  assert.equal(Object.keys(exercises).length, 328);
+  assert.equal(Object.keys(exercises).length, 393);
   assert.equal("referenceCoverage" in catalog, false);
-  assert.equal(new Set(Object.values(exercises).map(({ title }) => title.pt)).size, 328);
+  assert.equal(new Set(Object.values(exercises).map(({ title }) => title.pt)).size, 393);
   for (const item of Object.values(exercises)) {
     assert.equal(item.subject.pt.split("\n")[0].replace(/^\*\* Exercício: \d+ · (?:Variação · )?/, "** Exercício: "), `** Exercício: ${item.title.pt} **`);
     assert.match(item.subject.pt, /^\|\|\| Arquivos da entrega:/m);
     assert.match(item.subject.pt, /^-{4,}$/m);
     assert.ok(item.subject.en.includes(item.name));
-    for (const file of item.files) assert.ok(item.subject.pt.includes(file));
+    for (const file of item.files) assert.ok(item.subject.pt.includes(file), `${item.name}: ${file}`);
     assert.match(item.subject.pt, /Exemplos:/);
     assert.match(item.practiceSubject.en, /Examples:/);
+    assert.ok(item.cases.length);
     assert.equal(item.hints.pt.length, 2);
     assert.equal(item.hints.en.length, 2);
-    assert.ok(item.cases.length);
   }
   assert.match(exercises.draw_meter.subject.pt, /Valores de teste: "3"/);
   assert.match(exercises.common_prefix.practiceSubject.pt, /Funções externas permitidas: nenhuma/);
@@ -91,7 +94,17 @@ test("practice contexts and topics reference the same original challenges", () =
     assert.equal(new Set(group).size, group.length);
     assert.ok(group.every((name) => exercises[name]?.solution));
   }
-  assert.equal(new Set(catalog.topics.flatMap(({ group }) => group)).size, Object.keys(exercises).length);
+  assert.equal(new Set([...catalog.topics.flatMap(({ group }) => group), ...official]).size, Object.keys(exercises).length);
+});
+
+test("42 lists preserve their original exercise numbers, names and turn-in files", () => {
+  assert.equal(official.size, 65);
+  assert.equal(catalog.officialLists.reduce((total, { group }) => total + group.length, 0), 68);
+  assert.deepEqual(catalog.officialLists.map(({ id }) => id), Array.from({ length: 9 }, (_, i) => `official-C0${i}`));
+  assert.match(exercises.ft_split.subject.en, /C07\/ex05/);
+  assert.equal(exercises.ft_list_push_front, undefined);
+  assert.equal(exercises.ft_ten_queens_puzzle.title.en, "The Ten Queens");
+  assert.deepEqual(exercises.ft_convert_base.files, ["ft_convert_base.c", "ft_convert_base2.c"]);
 });
 
 test("each practice list scope draws three easy, five medium and two hard exercises", () => {
@@ -99,7 +112,9 @@ test("each practice list scope draws three easy, five medium and two hard exerci
   const lists = catalog.contexts;
   assert.deepEqual(catalog.exam.scopes.map(({ id }) => id), lists.map(({ id }) => id.replace("context-", "")));
   for (const [index, scope] of catalog.exam.scopes.entries()) {
-    const base = [...new Set(lists.slice(0, index + 1).flatMap(({ group }) => group))];
+    const base = [...new Set(lists.slice(0, index + 1).flatMap(({ group }, i) => [
+      ...group, ...(catalog.officialLists[i]?.group ?? []),
+    ]))];
     assert.deepEqual(scope.lists, base);
     for (let run = 0; run < 8; run++) {
       const { queue } = createExam(exercises, catalog.exam, scope.id);
@@ -242,7 +257,7 @@ test("header-only exercises accept a header for compilation and grading", async 
 });
 
 test("each workspace reference solution passes the browser grader cases", async () => {
-  const names = new Set([...introductory, ...catalog.topics.flatMap(({ group }) => group)]);
+  const names = new Set([...introductory, ...catalog.topics.flatMap(({ group }) => group), ...official]);
   assert.deepEqual(names, new Set(Object.keys(exercises)));
   for (const name of names) {
     const exercise = exercises[name];

@@ -4,7 +4,7 @@ TL;DR — MERGULHO C — COMO UTILIZAR
 1. Clique com o botão direito no espaço vazio e escolha “Abrir no terminal”.
 2. Digite exatamente ./exameshell (com o ponto). Escolha Exame ou Treino.
    O exame tem dez exercícios, cinco horas e dez pontos por acerto.
-   Em Modelos e assuntos, digite o número da lista ou aperte Enter para todas.
+   Em Treino, escolha Listas da 42 ou rode ./exameshell --lista C07.
 3. No prompt mergulho>, digite o comando da pasta que quer abrir.
 
        rendu    entrega e compilação

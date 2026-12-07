@@ -44,7 +44,8 @@ export function createQuickPractice(catalog, { saved, save, savedReview, saveRev
     .filter((name) => solutionFor(name))
     .sort((a, b) => difficulties.indexOf(exerciseLevel(a)) - difficulties.indexOf(exerciseLevel(b)));
   const contexts = catalog.contexts;
-  const themes = new Map([["", all], ...[...contexts, ...catalog.modules].map(({ id, group }) => [id, group])]);
+  const lists = catalog.officialLists;
+  const themes = new Map([["", all], ...[...lists, ...contexts, ...catalog.modules].map(({ id, group }) => [id, group])]);
   const topics = new Map(catalog.topics.map(({ id, group }) => [id, new Set(group)]));
   const firstExercise = (names, exclude) => {
     const easiest = difficulties.find((level) => names.some((name) => exerciseLevel(name) === level));
@@ -60,7 +61,7 @@ export function createQuickPractice(catalog, { saved, save, savedReview, saveRev
   const pool = filteredGroup(theme, topic, difficulty);
   const renamed = catalog.renamedExercises;
   const lastExercise = renamed[saved?.exercise] ?? saved?.exercise;
-  const initial = pool.includes(lastExercise) ? lastExercise : theme.startsWith("context-") ? pool[0] : firstExercise(pool);
+  const initial = pool.includes(lastExercise) ? lastExercise : /^(?:context|official)-/.test(theme) ? pool[0] : firstExercise(pool);
   const exam = restoreExam(saved?.exam, all, renamed);
   if (exam && !canOpenExamExercise(exam, exam.current)) exam.current = pendingExercise(exam);
   let archivedExam = restoreExam(savedReview, all, renamed);
@@ -99,6 +100,8 @@ export function createQuickPractice(catalog, { saved, save, savedReview, saveRev
   const exerciseTitle = (name) => catalog.exercises[name].title?.[language] ?? name;
   const drafts = () => inExam() ? viewedExam().drafts : state.drafts;
   const exerciseNames = () => inExam() ? viewedExam().queue : filteredGroup(state.theme, state.topic, state.difficulty);
+  const currentList = () => lists.find(({ id }) => id === state.theme);
+  const listNumber = (name) => `ex${String(currentList().group.indexOf(name)).padStart(2, "0")} · `;
   const diffLabel = (level) => t(difficultyLabels[level] ?? "diffMedium");
   const fileList = () => [...exercise().files, ...(exercise().attachment ? [exercise().attachment[0]] : [])];
   const codeFor = (file) => drafts()[currentName()]?.[file] ?? starterCode(exercise(), file, t("quickBody"));
@@ -285,6 +288,7 @@ export function createQuickPractice(catalog, { saved, save, savedReview, saveRev
           </div>
           ${exam ? "" : `${selectField("quickPath", "quick-theme", `
               <option value="">${t("quickAll")}</option>
+              <optgroup label="${t("quickOfficialLists")}">${options(lists, state.theme)}</optgroup>
               <optgroup label="${t("quickContexts")}">${options(contexts, state.theme)}</optgroup>
               <optgroup label="${t("quickThemes")}">${options(catalog.modules, state.theme)}</optgroup>
             `)}
@@ -299,7 +303,7 @@ export function createQuickPractice(catalog, { saved, save, savedReview, saveRev
             `)}`}
           ${selectField("quickExercise", "quick-exercise-choice", `
               ${exerciseNames().map((name, i) => `<option value="${escape(name)}"${name === currentName() ? " selected" : ""}${exam && !canOpenExamExercise(exam, name) ? " disabled" : ""}>
-                ${exam ? `${i + 1}/${exam.queue.length} · ` : ""}${escape(exerciseTitle(name))} · ${escape(diffLabel(catalog.exercises[name]?.difficulty))}${exam?.approved.includes(name) ? " ✓" : ""}</option>`).join("")}
+                ${exam ? `${i + 1}/${exam.queue.length} · ` : currentList() ? listNumber(name) : ""}${escape(exerciseTitle(name))} · ${escape(diffLabel(catalog.exercises[name]?.difficulty))}${exam?.approved.includes(name) ? " ✓" : ""}</option>`).join("")}
             `, ` title="${escape(exerciseTitle(currentName()))}"`)}
           <div class="quick-timer"><span>${t(exam ? "examTime" : "quickElapsed")}</span><strong id="quick-clock" role="timer"></strong></div>
           ${exam ? `<span class="quick-theme">${escape(scopeName(exam.scope))}</span>
@@ -789,7 +793,9 @@ export function createQuickPractice(catalog, { saved, save, savedReview, saveRev
           if (!filteredGroup(state.theme, state.topic, state.difficulty).length) state.difficulty = "";
           const matches = exerciseNames();
           const current = currentName();
-          const next = filter === "theme" ? matches.find((name) => name !== current) ?? current : pickRandom(matches, current);
+          const next = filter === "theme"
+            ? currentList() ? matches[0] : matches.find((name) => name !== current) ?? current
+            : pickRandom(matches, current);
           if (next !== current) choose(next);
           else {
             persist();

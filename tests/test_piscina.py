@@ -10,6 +10,7 @@ from io import StringIO
 from pathlib import Path
 from unittest.mock import patch
 
+from piscina.listas42 import ENTREGAS_42, LISTAS_42
 from piscina.__main__ import jogar, mostrar_status, normalizar_recorte, revisar, sortear_temas
 from piscina.catalogo import (
     BANCO, GRUPOS_TERMINAL, PROVA_LOCAL, PROVA_POR_DIFICULDADE, PROVA_VARIADOS, RECORTES_PROVA, TREINO_LIVRE, grupos_do_perfil,
@@ -122,7 +123,7 @@ class SessaoTest(unittest.TestCase):
     def test_catalogo_e_sorteio(self):
         self.assertEqual(len(ORDEM_PRATICA), 15)
         self.assertEqual(len(DESAFIOS_NOVOS), 121)
-        self.assertEqual(len(BANCO_LINUX), 328)
+        self.assertEqual(len(BANCO_LINUX), 393)
         self.assertEqual(set(EXERCICIOS_POR_TITULO.values()), set(BANCO_LINUX))
         novos_por_tema = [10, 12, 20, 8, 5, 8, 5, 11, 11, 5, 8, 5, 5, 8]
         for i, quantidade in enumerate(novos_por_tema):
@@ -141,6 +142,17 @@ class SessaoTest(unittest.TestCase):
         self.assertIn("sensor_band.h", ORDEM_PRATICA["C11"])
         self.assertEqual({p.parent.name for p in Path("piscina/gabaritos").glob("*/*")},
                          {nome for grupo in ORDEM_PRATICA.values() for nome in grupo})
+
+    def test_listas_da_42_no_treino(self):
+        self.assertEqual([len(lista.ordem) for lista in LISTAS_42], [9, 9, 13, 6, 6, 9, 4, 6, 6])
+        self.assertEqual(ENTREGAS_42["ft_split"], ["C07/ex05"])
+        self.assertNotIn("ft_list_push_front", BANCO_LINUX)
+        self.assertIn("sensor_band.h", BANCO_LINUX)
+        self.assertEqual(titulo_exercicio("ft_ten_queens_puzzle"), "The Ten Queens")
+        self.terminal("", "--lista", "C04")
+        conteudo = next(self.pasta.glob("t*/subjects/ft_strlen/subject.ft_strlen.txt")).read_text()
+        self.assertIn("Nome do exercício: ft_strlen", conteudo)
+        self.assertIn("C04/ex00", conteudo)
 
     def test_modelos_e_assuntos_de_entrada(self):
         self.assertEqual([len(grupo) for _, grupo in MODELOS], [18, 18, 26, 12, 12, 18, 8, 12, 12])
@@ -413,7 +425,8 @@ class SessaoTest(unittest.TestCase):
         enunciado, = self.pasta.glob("t01/subjects/*/subject.*.txt")
         self.assertIn(enunciado.parent.name, TEMAS["c01"][1])
         saida_dif = self.terminal("3\n3\n\nfinish\ns\n", "--treino")
-        self.assertIn("3. Por dificuldade\n       Escolha entre fácil, médio e difícil.\n\n    Escolha > ", saida_dif)
+        self.assertIn("3. Por dificuldade\n       Escolha entre fácil, médio e difícil.\n", saida_dif)
+        self.assertIn("4. Listas da 42\n       Pratique C00 a C08 na ordem de entrega.\n\n    Escolha > ", saida_dif)
         self.assertIn("1. Fácil\n    2. Médio\n    3. Difícil\n\n    Escolha > ", saida_dif)
         self.assertIn("Treino · Difícil", saida_dif)
         enunciado_dif, = self.pasta.glob("t02/subjects/*/subject.*.txt")

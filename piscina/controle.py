@@ -6,11 +6,13 @@ from .catalogo import PROVA_POR_DIFICULDADE, RECORTES_PROVA, TREINO_LIVRE, grupo
 from .exercicios_linux import BANCO_LINUX, DIFICULDADES_LINUX, MODULO_DO_EXERCICIO
 from .titulos import titulo_exercicio
 from .modelos import fundamentos
+from .listas42 import LISTAS_42
 from .unificado import MODELOS, MODULOS_UNIFICADOS
 
 GRUPOS_CATALOGO = (
     *MODULOS_UNIFICADOS,
     *((codigo, f"Modelo lista {codigo}", "", grupo) for codigo, grupo in MODELOS),
+    *((lista.codigo, f"42 · {lista.codigo}", "", lista.ordem) for lista in LISTAS_42),
     ("FUNDAMENTOS", "Fundamentos", "", fundamentos.exercicios),
 )
 
@@ -21,11 +23,12 @@ def documento():
         "| Tema | Exercício | Identificador | Tipo | Casos |", "| --- | --- | --- | --- | ---: |",
     ]
     for _, titulo, _, grupo in GRUPOS_CATALOGO:
-        for nome in grupo:
+        for numero, nome in enumerate(grupo):
             ex = BANCO_LINUX[nome]
             arquivos = ex.obrigatorios or (ex.arquivo,)
             tipo = "Função" if ex.prototipo else "Cabeçalho" if all(a.endswith(".h") for a in arquivos) else "Programa"
-            linhas.append(f"| {titulo} | {titulo_exercicio(nome)} | `{nome}` | {tipo} | {len(ex.casos)} |")
+            exibicao = f"{titulo}/ex{numero:02d}" if titulo.startswith("42 · ") else titulo
+            linhas.append(f"| {exibicao} | {titulo_exercicio(nome)} | `{nome}` | {tipo} | {len(ex.casos)} |")
     return "\n".join(linhas) + "\n"
 
 

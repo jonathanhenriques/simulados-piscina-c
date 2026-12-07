@@ -1,5 +1,6 @@
 """Percursos por competências e assuntos transversais do catálogo próprio."""
 from .modelos import COLECOES
+from .listas42 import LISTAS_42
 from .unificado import DIFICULDADES_UNIFICADAS, MODELOS
 
 # A ordem de cada contexto vai dos fundamentos às aplicações.
@@ -169,14 +170,14 @@ _NUMERADOS = {"ponteiros-1", "ponteiros-2", "listas-1", "listas-2"}
 
 def _exercicios_do_assunto(codigo, existentes):
     tags = {
-        "ponteiros": {"ponteiros-1", "ponteiros-2"},
-        "listas": {"listas-1", "listas-2"},
+        "ponteiros": {"ponteiros", "ponteiros-1", "ponteiros-2"},
+        "listas": {"listas", "listas-1", "listas-2"},
         "memoria": {"malloc"},
-        "argumentos": {"argc", "argv"},
+        "argumentos": {"argumentos", "argc", "argv"},
         "lacos": {"whiles", "condicoes", "write"},
     }.get(codigo, {codigo})
     nomes = dict.fromkeys((*existentes, *(
-        nome for lista in COLECOES for nome, assuntos in lista.assuntos.items()
+        nome for lista in (*COLECOES, *LISTAS_42) for nome, assuntos in lista.assuntos.items()
         if tags.intersection(assuntos)
     )))
     if codigo in _NUMERADOS:

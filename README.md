@@ -2,11 +2,11 @@
 
 Projeto independente de treino de C com desafios próprios, disponível no terminal Linux e no navegador.
 
-Os modelos C00–C08 seguem a ordem das listas de referência. Cada item tem dois enunciados próprios com exemplos de saída, dicas e solução.
+As **Listas da 42** reúnem os exercícios C00–C08 com nomes em inglês, diretórios `exNN`, arquivos e contratos dos [cadernos públicos de referência](https://ilsyabri.github.io/42-1337-piscine-pool-experience-c-shell/). Os modelos e desafios próprios continuam disponíveis, incluindo os exercícios similares de C09 a C13. Os enunciados do Mergulho C têm versões em português e inglês, exemplos, dicas e soluções.
 
 ## Navegador
 
-Acesse o [Mergulho C no GitHub Pages](https://jonathanhenriques.github.io/simulados-piscina-c/). A página abre direto no editor. Em **Treino**, use **Percurso** para escolher um **Modelo lista C00–C13** ou um tema do Mergulho C. Combine com **Assunto** e **Dificuldade**. A troca de dificuldade sorteia um exercício do nível escolhido. Os assuntos incluem `argc`, `argv`, Ponteiros 1 e 2, `while`, saída padrão com `write` e `malloc`. O cronômetro do treino mostra o tempo decorrido, sem limite.
+Acesse o [Mergulho C no GitHub Pages](https://jonathanhenriques.github.io/simulados-piscina-c/). A página abre direto no editor. Em **Treino**, use **Percurso → Listas da 42** para escolher C00 a C08 e seguir pelos exercícios em ordem. Também há modelos de lista e temas do Mergulho C. Combine com **Assunto** e **Dificuldade**. A troca de dificuldade sorteia um exercício do nível escolhido. Os assuntos incluem `argc`, `argv`, Ponteiros 1 e 2, `while`, saída padrão com `write` e `malloc`. O cronômetro do treino mostra o tempo decorrido, sem limite.
 
 Em **Simular exame**, escolha até qual modelo de lista vai a prova, de C00 a C13. Aguarde o compilador ficar pronto e clique em **Começar prova** para iniciar as cinco horas. Resolva três exercícios fáceis, cinco médios e dois difíceis, nessa ordem.
 
@@ -23,6 +23,8 @@ Compartilhe a pasta `simulado-piscina-c`. Depois de extrair ou copiar a pasta, e
 No menu, escolha **1. Exame** para começar uma prova de cinco horas com dez exercícios. Cada acerto vale dez pontos. Em **2. Treino**, pratique sem limite de tempo.
 
 As pastas `subjects/`, `rendu/` e `traces/` ficam juntas em `Documentos/Simulados/p01/`. Digite `subject`, `rendu` ou `trace` no prompt `exam>` para abrir uma nova janela de terminal na pasta correspondente.
+
+Use `./exameshell --lista C07` para treinar uma lista da 42 em ordem.
 
 Use `./exameshell --exame` para começar direto ou passe um recorte, como em `./exameshell --exame 3`. O comando `./exameshell --treino` aceita uma lista como `C01`, o número de um tema, um atalho ou o nome de um exercício, como em `./exameshell --treino ponteiros` ou `./exameshell --treino draw_meter`. No treino, use `dica` para revelar uma pista por vez e `solucao` para ver o código no terminal. No exame, esses comandos aparecem na revisão após o resultado final. A prova e o treino já criam um repositório em `rendu/`. Teste a compilação com o comando mostrado no terminal. O `grademe` mostra os comandos do Git antes da confirmação e corrige o último commit enviado ao remoto local da sessão. No treino, use `pular` para avançar com uma falha registrada.
 

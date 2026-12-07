@@ -194,13 +194,13 @@ def formatar_enunciado_linux(exercicio, *, treino=False):
         if formato:
             linhas += [formato[0], ""]
         for caso in exemplos:
-            if programa and caso.stdin is None:
+            if programa and caso.stdin is None and not exercicio.argv0:
                 comando = shlex.join((f"./{exercicio.nome}", *caso.entrada))
                 saida = caso.saida.decode("ascii").replace("\n", "$\n").removesuffix("\n")
                 linhas += [f"$ {comando} | cat -e", saida or "(sem saída)", ""]
             else:
                 if programa:
-                    comando = shlex.join((f"./{exercicio.nome}", *caso.entrada))
+                    comando = shlex.join((caso.argv0 or exercicio.argv0 or f"./{exercicio.nome}", *caso.entrada))
                     linhas.append(f"$ {comando}")
                 elif caso.entrada:
                     valores = ", ".join(esperado_visivel(arg.encode("utf-8")) for arg in caso.entrada)
@@ -223,7 +223,7 @@ def formatar_enunciado_linux(exercicio, *, treino=False):
         linhas.append("Entrega de programa. Inclua main.")
     elif cabecalho:
         linhas.append("Entrega de cabeçalho (.h). Não inclua main.")
-    else:
+    elif exercicio.prototipo:
         linhas.append("Entrega de função. O corretor fornece a main de teste.")
     linhas += [
         f"Pasta de entrega: rendu/{exercicio.nome}/",
@@ -270,7 +270,7 @@ def guardar_trace(pasta, exercicio, resultado, nivel, tentativa, *, com_dicas=Tr
             argumentos = " ".join(esperado_visivel(a.encode("utf-8")) for a in caso.entrada)
             linhas.append(f"Teste do corretor · Valores do teste  {argumentos or '()'}")
         else:
-            linhas.append(f"$> {shlex.join((f'./{exercicio.nome}', *caso.entrada))}")
+            linhas.append(f"$> {shlex.join((caso.argv0 or exercicio.argv0 or f'./{exercicio.nome}', *caso.entrada))}")
         if caso.stdin is not None:
             linhas.append(f"Entrada padrão  {esperado_visivel(caso.stdin)}")
         if numero != resultado.teste_falhou:

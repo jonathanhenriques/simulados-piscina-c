@@ -21,7 +21,7 @@ export function formatTrace(result, exercise, command, text, t) {
     if (exercise.driver) {
       lines.push(`${t("traceDriver")} · ${t("traceInput")}  ${item.args.map(quote).join(" ") || "()"}`);
     } else {
-      lines.push(`$> ${[`./${exercise.name}`, ...item.args].map(shellArg).join(" ")}`);
+      lines.push(`$> ${[item.argv0 ?? exercise.argv0 ?? `./${exercise.name}`, ...item.args].map(shellArg).join(" ")}`);
     }
     if (item.stdin !== null) lines.push(`${t("stdin")}  ${quote(item.stdin)}`);
     if (index < passed) {

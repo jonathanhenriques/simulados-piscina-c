@@ -7,6 +7,7 @@ class Caso:
     entrada: tuple[str, ...]
     saida: bytes
     stdin: bytes | None = None
+    argv0: str | None = None
 
 
 @dataclass(frozen=True)
@@ -22,6 +23,8 @@ class Exercicio:
     obrigatorios: tuple[str, ...] = ()
     anexo: tuple[str, str] | None = None
     preludio: str = ""
+    argv0: str | None = None
+    normalizacao: str | None = None
 
     @property
     def arquivo(self):

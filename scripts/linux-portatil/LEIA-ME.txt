@@ -14,7 +14,7 @@ possa criar arquivos e executar programas.
 No prompt mergulho>, digite rendu, trace ou subject para abrir uma nova
 janela em rendu/, traces/ ou subjects/, com o compilador e o Git
 incluídos. O exame tem dez exercícios em cinco horas e vale dez
-pontos por acerto. No treino, use Modelos e assuntos para filtrar.
+pontos por acerto. No treino, escolha Listas da 42 para praticar C00–C08.
 
 Se o simulador pedir para abrir a janela manualmente, abra um terminal
 e copie o comando completo exibido pelo simulador. Compile

@@ -3,6 +3,7 @@ import json
 import sys
 
 from .catalogo import PROVA_LOCAL, PROVA_POR_DIFICULDADE, PROVA_QUANTIDADE
+from .listas42 import LISTAS_42
 from .corretor import LIMITE_BYTES, LIMITE_EXECUCAO, montar_driver
 from .dicas import dicas_para
 from .percursos import ASSUNTOS, CONTEXTOS
@@ -35,6 +36,8 @@ def exportar():
             "hints": {idioma: dicas_para(ex, idioma) for idioma in ("pt", "en")},
             "files": arquivos,
             "multiple": ex.varios_arquivos,
+            "argv0": ex.argv0,
+            "normalization": ex.normalizacao,
             "prototype": ex.prototipo,
             "driver": (
                 montar_driver(ex) if ex.prototipo
@@ -46,6 +49,7 @@ def exportar():
             "cases": [
                 {
                     "args": caso.entrada,
+                    "argv0": caso.argv0,
                     "out": caso.saida.decode("utf-8"),
                     "stdin": caso.stdin.decode("utf-8") if caso.stdin is not None else None,
                 }
@@ -56,8 +60,9 @@ def exportar():
             exercicios[nome]["solution"] = referencias
     modelos_ate = {}
     recortes = []
+    oficiais = {lista.codigo: lista.ordem for lista in LISTAS_42}
     for codigo, _, _, grupo in CONTEXTOS:
-        modelos_ate.update(dict.fromkeys(grupo))
+        modelos_ate.update(dict.fromkeys((*grupo, *oficiais.get(codigo, ()))))
         recortes.append({"id": codigo, "lists": list(modelos_ate)})
     return {
         "exercises": exercicios,
@@ -77,6 +82,10 @@ def exportar():
         "contexts": [
             {"id": f"context-{codigo}", "name": {"pt": pt, "en": en}, "group": grupo}
             for codigo, pt, en, grupo in CONTEXTOS
+        ],
+        "officialLists": [
+            {"id": f"official-{lista.codigo}", "name": {"pt": lista.codigo, "en": lista.codigo}, "group": lista.ordem}
+            for lista in LISTAS_42
         ],
         "topics": [
             {"id": codigo, "name": {"pt": pt, "en": en}, "group": grupo}

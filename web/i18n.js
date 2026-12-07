@@ -18,6 +18,7 @@ const messages = {
   examReview: ["Rever último exame", "Review last exam"],
   examScore: ["Nota {points}/100", "Score {points}/100"],
   quickPath: ["Percurso", "Practice path"], quickAll: ["Catálogo completo", "Full catalog"],
+  quickOfficialLists: ["Listas da 42", "42 Piscine lists"],
   quickContexts: ["Modelos de lista C00–C13", "Practice lists C00–C13"],
   quickThemes: ["Temas do Mergulho C", "Mergulho C topics"],
   quickTopic: ["Assunto", "Skill"], quickAllTopics: ["Todos os assuntos", "All skills"],

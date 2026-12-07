@@ -1,6 +1,7 @@
 """Compilação local e resultados de correção para os exercícios de C."""
 import json
 import os
+import re
 import resource
 import shlex
 import shutil
@@ -61,7 +62,7 @@ def limitar_arquivos():
     resource.setrlimit(resource.RLIMIT_CORE, (0, max_core))
 
 
-def executar(comando, pasta, limite, stdin=None):
+def executar(comando, pasta, limite, stdin=None, *, programa=None):
     ambiente = {
         "PATH": os.environ.get("PATH", os.defpath),
         "LC_ALL": "C",
@@ -77,7 +78,7 @@ def executar(comando, pasta, limite, stdin=None):
             entrada.write(stdin)
             entrada.seek(0)
         with subprocess.Popen(
-            comando, cwd=pasta, env=ambiente, stdin=entrada,
+            comando, executable=programa, cwd=pasta, env=ambiente, stdin=entrada,
             stdout=saida, stderr=erros, start_new_session=True, preexec_fn=limitar_arquivos,
         ) as processo:
             expirou = False
@@ -183,7 +184,7 @@ def falha_teste(exercicio, caso, numero, executado):
         else:
             reproducao = tr(f"Chamada de {exercicio.nome} sem valores de entrada.", f"{exercicio.nome} was called without input values.")
     else:
-        reproducao = tr("Comando do teste\n", "Test command\n") + shlex.join((f"./{exercicio.nome}", *caso.entrada))
+        reproducao = tr("Comando do teste\n", "Test command\n") + shlex.join((caso.argv0 or exercicio.argv0 or f"./{exercicio.nome}", *caso.entrada))
     base = tr(f"Teste {numero} de {len(exercicio.casos)}\n{reproducao}", f"Test {numero} of {len(exercicio.casos)}\n{reproducao}")
     if caso.stdin is not None:
         base += tr(f"\nEntrada padrão  {esperado_visivel(caso.stdin)}", f"\nStandard input  {esperado_visivel(caso.stdin)}")
@@ -245,6 +246,24 @@ def montar_driver(exercicio):
         "int main(int argc, char **argv) {\n(void)argc;\n(void)argv;\n"
         f"{exercicio.corpo_teste}\nreturn 0;\n}}\n"
     )
+
+
+def saida_normalizada(exercicio, saida):
+    if exercicio.normalizacao != "memory-address":
+        return saida
+    base, separador, corpo = saida.partition(b"\n")
+    if not separador or not re.fullmatch(rb"[a-f0-9]{16}", base):
+        return saida
+    endereco = int(base, 16)
+    linhas = []
+    for linha in corpo.splitlines(keepends=True):
+        if not re.match(rb"[a-f0-9]{16}: ", linha):
+            return saida
+        offset = int(linha[:16], 16) - endereco
+        if offset < 0:
+            return saida
+        linhas.append(f"{offset:016x}".encode("ascii") + linha[16:])
+    return b"".join(linhas)
 
 
 def corrigir(exercicio, entrega, *, caminho_exibido=None):
@@ -379,7 +398,11 @@ def corrigir(exercicio, entrega, *, caminho_exibido=None):
                 comandos=tuple(comandos),
             )
         for numero, caso in enumerate(exercicio.casos, 1):
-            executado = executar([str(executavel), *caso.entrada], pasta, LIMITE_EXECUCAO, stdin=caso.stdin)
+            nome = caso.argv0 or exercicio.argv0 or str(executavel)
+            executado = executar([nome, *caso.entrada], pasta, LIMITE_EXECUCAO,
+                                stdin=caso.stdin, programa=executavel)
+            if exercicio.normalizacao:
+                executado = replace(executado, saida=saida_normalizada(exercicio, executado.saida))
             if executado.expirou or executado.codigo != 0 or executado.saida != caso.saida or executado.erros:
                 return replace(falha_teste(exercicio, caso, numero, executado),
                                comandos=tuple(comandos), teste_falhou=numero)
