@@ -69,7 +69,11 @@ for suffix, pt, en, cond, yes, no in (
         [((yes,), "1"), ((no,), "0"), (("",), "1")],
         f"while (*str)\n{{\n    if (!({cond}))\n        return 0;\n    str++;\n}}\nreturn 1;")
 
-FORMATADO = 'if (@(argv[1]) != argv[1]) return 1; fputs(argv[1], stdout);'
+FORMATADO = '''
+if (@(argv[1]) != argv[1])
+    return 1;
+fputs(argv[1], stdout);
+'''
 for nome, origem, final, pt, en, out in (
     ("ft_strupcase", "'a'", "'z'", "maiúsculas", "uppercase", "ABC-9"),
     ("ft_strlowcase", "'A'", "'Z'", "minúsculas", "lowercase", "abc-9"),
@@ -182,8 +186,8 @@ lista.f("ft_print_memory", "hard", "bits strings write",
             offset += count;
         }
         return addr;
-        ''''''''',
-        auxiliares=r'''''''''
+        ''',
+        auxiliares=r'''
         static void print_address(uintptr_t address)
         {
             char digits[16];
@@ -234,7 +238,7 @@ lista.f("ft_print_memory", "hard", "bits strings write",
             }
             write(1, "\n", 1);
         }
-        ''''''''',
+        ''',
         includes="<unistd.h> <stdint.h>", preludio="#include <stdint.h>", permitidas=("write",))
 
 lista.exercicios["ft_print_memory"] = replace(lista.exercicios["ft_print_memory"], normalizacao="memory-address")

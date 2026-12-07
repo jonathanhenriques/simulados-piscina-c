@@ -10,8 +10,8 @@ lista.f("ft_strdup", "medium", "malloc strings classicas",
     'char *r = @(argv[1]); if (!r || r == argv[1]) return 1; fputs(r, stdout); free(r);',
     [(("Lago",), "Lago"), (("",), ""), (("um dois",), "um dois")],
     """
-    int length;
-    int i;
+    size_t length;
+    size_t i;
     char *copy;
 
     length = 0;
