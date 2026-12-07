@@ -10,20 +10,24 @@ lista.f("ft_strdup", "medium", "malloc strings classicas",
     'char *r = @(argv[1]); if (!r || r == argv[1]) return 1; fputs(r, stdout); free(r);',
     [(("Lago",), "Lago"), (("",), ""), (("um dois",), "um dois")],
     """
-    unsigned int i = 0;
-    while (src[i])
-        i++;
-    char *r = malloc(i + 1);
-    if (r)
+    int length;
+    int i;
+    char *copy;
+
+    length = 0;
+    while (src[length] != '\\0')
+        length++;
+    copy = malloc(length + 1);
+    if (copy == NULL)
+        return NULL;
+    i = 0;
+    while (i < length)
     {
-        r[i] = 0;
-        while (i > 0)
-        {
-            i--;
-            r[i] = src[i];
-        }
+        copy[i] = src[i];
+        i++;
     }
-    return r;
+    copy[i] = '\\0';
+    return copy;
     """, **ALLOC)
 
 lista.f("ft_range", "medium", "malloc vetores",
@@ -85,8 +89,8 @@ lista.f("ft_ultimate_range", "medium", "malloc vetores ponteiros",
     """, includes="<limits.h> <stdlib.h>", permitidas=("malloc",))
 
 lista.f("ft_strjoin", "medium", "malloc strings",
-    "Junte as primeiras size cadeias de strs usando sep entre vizinhas. Retorne a nova cadeia alocada. Com size zero, aloque uma cadeia vazia.",
-    "Join the first size strings of strs with sep between neighboring entries. Return the allocated string. With size zero, allocate an empty string.",
+    "Junte as primeiras size cadeias de strs usando sep entre vizinhas. Retorne a nova cadeia alocada. Com size zero, aloque uma cadeia vazia. Nos exemplos, o primeiro valor é o separador e os demais são as cadeias a juntar.",
+    "Join the first size strings of strs with sep between neighboring entries. Return the allocated string. With size zero, allocate an empty string. The examples list the separator first and then the strings to join.",
     "char *@(int size, char **strs, char *sep)",
     'char *r = @(argc-2, argv+2, argv[1]); if (!r) return 1; fputs(r, stdout); free(r);',
     [(("/", "sol", "lua"), "sol/lua"), ((":", "", "x", ""), ":x:"), ((",",), ""), (("", "a", "b"), "ab")],
@@ -175,8 +179,8 @@ lista.f("ft_convert_base", "hard", "malloc conversao strings",
     includes="<stdlib.h>", permitidas=("malloc", "free"))
 
 lista.f("ft_split", "hard", "malloc strings vetores",
-    "Divida str usando cada byte de charset como separador. Aloque o vetor de palavras terminadas em zero, com NULL no fim do vetor. Omita palavras vazias e preserve str.",
-    "Split str at any character in charset. Allocate an array of null-terminated words with a final NULL pointer. Skip empty fields and preserve str.",
+    "Divida str usando cada byte de charset como separador. Aloque o vetor de palavras terminadas em zero, com NULL no fim do vetor. Omita palavras vazias e preserve str. Nos exemplos, cada par de colchetes contém uma palavra.",
+    "Split str at any character in charset. Allocate an array of null-terminated words with a final NULL pointer. Skip empty fields and preserve str. In the examples, each pair of brackets contains one word.",
     "char **@(char *str, char *charset)",
     """
     char **words = @(argv[1], argv[2]);
@@ -186,58 +190,79 @@ lista.f("ft_split", "hard", "malloc strings vetores",
     """,
     [(("  a,,b;c,", " ,;"), "[a][b][c]"), (("x y", ""), "[x y]"), (("", ":"), ""), ((":::","::"), ""), (("one", " "), "[one]")],
     """
-    const char *next = skip(str, charset);
-    size_t words = 0;
+    const char *start = str;
+    size_t word_count = count_words(str, charset);
+    char **words = malloc((word_count + 1) * sizeof(*words));
     size_t i = 0;
-    while (*next)
-    {
-        words++;
-        next = skip(next + span(next, charset), charset);
-    }
-    char **out = malloc((words + 1) * sizeof(*out));
-    if (!out)
+
+    if (words == NULL)
         return NULL;
-    next = skip(str, charset);
-    while (i < words)
+    while (i < word_count)
     {
-        size_t len = span(next, charset);
-        out[i] = malloc(len + 1);
-        if (!out[i])
+        size_t length;
+
+        while (*start && is_separator(*start, charset))
+            start++;
+        length = word_length(start, charset);
+        words[i] = copy_word(start, length);
+        if (words[i] == NULL)
             return NULL;
-        size_t j = 0;
-        while (j < len)
-        {
-            out[i][j] = next[j];
-            j++;
-        }
-        out[i++][len] = 0;
-        next = skip(next + len, charset);
+        start += length;
+        i++;
     }
-    out[i] = NULL;
-    return out;
-    """, auxiliares="""
-    static int separator(char c, const char *charset)
+    words[i] = NULL;
+    return words;
+    """, auxiliares=r"""
+    static int is_separator(char c, const char *charset)
     {
         while (*charset)
         {
-            if (*charset++ == c)
+            if (*charset == c)
                 return 1;
+            charset++;
         }
         return 0;
     }
 
-    static const char *skip(const char *s, const char *charset)
+    static size_t word_length(const char *s, const char *charset)
     {
-        while (*s && separator(*s, charset))
-            s++;
-        return s;
+        size_t length = 0;
+
+        while (s[length] && !is_separator(s[length], charset))
+            length++;
+        return length;
     }
 
-    static size_t span(const char *s, const char *charset)
+    static size_t count_words(const char *start, const char *charset)
     {
-        size_t n = 0;
-        while (s[n] && !separator(s[n], charset))
-            n++;
-        return n;
+        size_t count = 0;
+
+        while (*start)
+        {
+            while (*start && is_separator(*start, charset))
+                start++;
+            if (*start)
+            {
+                count++;
+                start += word_length(start, charset);
+            }
+        }
+        return count;
+    }
+
+    static char *copy_word(const char *start, size_t length)
+    {
+        char *word = malloc(length + 1);
+        size_t i = 0;
+
+        if (word == NULL)
+            return NULL;
+        while (i < length)
+        {
+            word[i] = start[i];
+            i++;
+        }
+        word[i] = '\0';
+        return word;
     }
     """, **ALLOC)

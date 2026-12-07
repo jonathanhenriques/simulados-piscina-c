@@ -30,17 +30,23 @@ f("write_text", "Escrever uma cadeia na saída padrão", "easy", "whiles write s
   }
   """, **saida)
 
-f("write_count", "Escrever um contador em decimal", "medium", "write para-caracteres recursao classicas",
+f("write_count", "Escrever um contador em decimal", "medium", "write para-caracteres whiles classicas",
   "Exiba o contador não negativo n em decimal. Para zero, exiba 0. Termine no último dígito.",
   "Print the unsigned counter n in decimal. For zero print 0. Stop at the final digit.",
   "void @(unsigned int n)", "@((unsigned int)strtoul(argv[1], NULL, 10));",
   [(("42",), "42"), (("0",), "0"), (("8005",), "8005"), (("4294967295",), "4294967295")],
   """
-  char c = '0' + n % 10;
+  unsigned int divisor = 1;
+  char digit;
 
-  if (n >= 10)
-      write_count(n / 10);
-  write(1, &c, 1);
+  while (n / divisor >= 10)
+      divisor *= 10;
+  while (divisor > 0)
+  {
+      digit = '0' + (n / divisor) % 10;
+      write(1, &digit, 1);
+      divisor /= 10;
+  }
   """, **saida)
 
 f("read_signed_decimal", "Ler um número decimal com sinal", "medium", "para-numeros whiles classicas",
@@ -90,7 +96,7 @@ static unsigned int base_size(const char *alphabet)
 }
 """
 
-f("write_with_alphabet", "Escrever um número usando um alfabeto de dígitos", "hard", "write para-caracteres recursao classicas",
+f("write_with_alphabet", "Escrever um número usando um alfabeto de dígitos", "hard", "write para-caracteres whiles classicas",
   "Exiba n usando os caracteres de alphabet como dígitos. O primeiro vale zero e a quantidade define a base. Um alfabeto com menos de dois caracteres, repetições, sinais ou espaços e controles ASCII é inválido. Nesse caso, a saída fica vazia.",
   "Write n using alphabet as the digit characters. Its first digit represents zero and its length is the base. Alphabets with fewer than two characters, duplicates, signs, spaces, or ASCII controls are invalid and yield no output.",
   "void @(unsigned int n, const char *alphabet)", "@((unsigned int)strtoul(argv[1], NULL, 10), argv[2]);",
@@ -104,9 +110,17 @@ f("write_with_alphabet", "Escrever um número usando um alfabeto de dígitos", "
   """, auxiliares=BASE_VALIDATION + """
   static void emit_number(unsigned int n, const char *alphabet, unsigned int size)
   {
-      if (n >= size)
-          emit_number(n / size, alphabet, size);
-      write(1, &alphabet[n % size], 1);
+      unsigned int divisor = 1;
+      unsigned int digit;
+
+      while (n / divisor >= size)
+          divisor *= size;
+      while (divisor > 0)
+      {
+          digit = (n / divisor) % size;
+          write(1, &alphabet[digit], 1);
+          divisor /= size;
+      }
   }
   """, **saida)
 
@@ -181,17 +195,23 @@ v("read_signed_decimal", "read_decimal_after_tabs", "Ler um inteiro após espaç
   [(("\t -17A",), "-17"), ((" +10",), "10"), (("\t",), "0"), (("--7",), "0"), (("-2147483648",), "-2147483648")],
   mudancas=(("while (*s == ' ')", r"while (*s == ' ' || *s == '\t')"),))
 
-f("write_octal", "Exibir um inteiro em octal", "medium", "write para-caracteres recursao",
+f("write_octal", "Exibir um inteiro em octal", "medium", "write para-caracteres whiles",
   "Exiba n na base oito. Para zero, exiba 0. Termine no último dígito.",
   "Print n in base eight. For zero print 0. Stop at the final digit.",
   "void @(unsigned int n)", "@((unsigned int)strtoul(argv[1], NULL, 10));",
   [(("15",), "17"), (("0",), "0"), (("8",), "10"), (("4294967295",), "37777777777")],
   """
-  char digit = '0' + n % 8;
+  unsigned int divisor = 1;
+  char digit;
 
-  if (n >= 8)
-      write_octal(n / 8);
-  write(1, &digit, 1);
+  while (n / divisor >= 8)
+      divisor *= 8;
+  while (divisor > 0)
+  {
+      digit = '0' + (n / divisor) % 8;
+      write(1, &digit, 1);
+      divisor /= 8;
+  }
   """, **saida)
 
 f("read_octal_digits", "Converter octal para número", "medium", "para-numeros caracteres classicas",

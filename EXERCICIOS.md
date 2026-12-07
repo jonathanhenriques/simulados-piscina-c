@@ -331,7 +331,7 @@ O navegador e o Linux usam este catálogo.
 | 42 · C00/ex04 | ft_is_negative | `ft_is_negative` | Função | 3 |
 | 42 · C00/ex05 | ft_print_comb | `ft_print_comb` | Função | 1 |
 | 42 · C00/ex06 | ft_print_comb2 | `ft_print_comb2` | Função | 1 |
-| 42 · C00/ex07 | ft_putnbr | `ft_putnbr` | Função | 5 |
+| 42 · C00/ex07 | ft_putnbr | `ft_putnbr` | Função | 6 |
 | 42 · C00/ex08 | ft_print_combn | `ft_print_combn` | Função | 4 |
 | 42 · C01/ex00 | ft_ft | `ft_ft` | Função | 2 |
 | 42 · C01/ex01 | ft_ultimate_ft | `ft_ultimate_ft` | Função | 2 |
@@ -363,8 +363,8 @@ O navegador e o Linux usam este catálogo.
 | 42 · C03/ex05 | ft_strlcat | `ft_strlcat` | Função | 5 |
 | 42 · C04/ex00 | ft_strlen | `ft_strlen` | Função | 3 |
 | 42 · C04/ex01 | ft_putstr | `ft_putstr` | Função | 3 |
-| 42 · C04/ex02 | ft_putnbr | `ft_putnbr` | Função | 5 |
-| 42 · C04/ex03 | ft_atoi | `ft_atoi` | Função | 5 |
+| 42 · C04/ex02 | ft_putnbr | `ft_putnbr` | Função | 6 |
+| 42 · C04/ex03 | ft_atoi | `ft_atoi` | Função | 7 |
 | 42 · C04/ex04 | ft_putnbr_base | `ft_putnbr_base` | Função | 7 |
 | 42 · C04/ex05 | ft_atoi_base | `ft_atoi_base` | Função | 6 |
 | 42 · C05/ex00 | ft_iterative_factorial | `ft_iterative_factorial` | Função | 5 |

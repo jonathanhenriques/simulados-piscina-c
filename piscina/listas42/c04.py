@@ -62,34 +62,62 @@ lista.f("ft_atoi", "medium", "strings classicas para-numeros",
     "Converta o prefixo de str para inteiro decimal. " + SIGNS_PT,
     "Convert the prefix of str to a decimal integer. " + SIGNS_EN,
     "int @(char *str)", 'printf("%d", @(argv[1]));',
-    [((" \t---+42kg",), "-42"), (("--+05!",), "5"), (("+ 2",), "0"), (("",), "0"), (("-2147483648",), "-2147483648")],
-    'return parse_base(str, "0123456789", 10);', auxiliares="static " + PARSE.lstrip())
+    [(("42abc",), "42"), (("---42",), "-42"), ((" \t---+42kg",), "-42"), (("--+05!",), "5"), (("+ 2",), "0"), (("",), "0"), (("-2147483648",), "-2147483648")],
+    r"""
+    int i;
+    int sign;
+    long long number;
 
-lista.f("ft_putnbr_base", "hard", "write para-caracteres recursao",
+    i = 0;
+    sign = 1;
+    number = 0;
+    while (str[i] == ' ' || (str[i] >= '\t' && str[i] <= '\r'))
+        i++;
+    while (str[i] == '+' || str[i] == '-')
+    {
+        if (str[i] == '-')
+            sign = -sign;
+        i++;
+    }
+    while (str[i] >= '0' && str[i] <= '9')
+    {
+        number = number * 10 + (str[i] - '0');
+        i++;
+    }
+    return (int)(number * sign);
+    """)
+
+lista.f("ft_putnbr_base", "hard", "write para-caracteres whiles",
     "Exiba nbr usando os símbolos de base como dígitos, do zero em diante. Anteponha - para negativos. Uma base com menos de dois símbolos, repetição ou sinal + ou - produz saída vazia.",
     "Print nbr with base supplying its digit symbols in order from zero. Prefix negatives with a minus sign. A base with fewer than two symbols, repeated symbols, or a plus or minus sign produces no output.",
     "void @(int nbr, char *base)", "@(atoi(argv[1]), argv[2]);",
     [(("42", "0123456789ABCDEF"), "2A"), (("-4", "01"), "-100"), (("0", "ab"), "a"),
      (("7", "ab+a"), ""), (("1", "a"), ""), (("2", "a "), " a"), (("-2147483648", "0123456789"), "-2147483648")],
     """
-    unsigned int size = base_size(base, 0);
-    unsigned int magnitude = (unsigned int)nbr;
-    if (!size)
+    unsigned int size;
+    long long number;
+    long long divisor;
+    int digit;
+
+    size = base_size(base, 0);
+    if (size == 0)
         return;
-    if (nbr < 0)
+    number = nbr;
+    if (number < 0)
     {
         write(1, "-", 1);
-        magnitude = 0u - magnitude;
+        number = -number;
     }
-    print_base(magnitude, base, size);
-    """, auxiliares="static " + BASE_SIZE.lstrip() + """
-    static void print_base(unsigned int n, const char *base, unsigned int size)
+    divisor = 1;
+    while (number / divisor >= size)
+        divisor *= size;
+    while (divisor > 0)
     {
-        if (n >= size)
-            print_base(n / size, base, size);
-        write(1, base + n % size, 1);
+        digit = (number / divisor) % size;
+        write(1, &base[digit], 1);
+        divisor /= size;
     }
-    """, includes="<unistd.h>", permitidas=("write",))
+    """, auxiliares="static " + BASE_SIZE.lstrip(), includes="<unistd.h>", permitidas=("write",))
 
 lista.f("ft_atoi_base", "hard", "strings para-numeros classicas",
     "Leia str usando os símbolos em base como dígitos. " + SIGNS_PT + " Retorne zero para base inválida: menos de dois símbolos, repetição, sinal ou espaço em branco.",

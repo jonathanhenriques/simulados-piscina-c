@@ -36,7 +36,16 @@ lista.f("ft_putstr", "easy", "write strings classicas",
     "Exiba os caracteres de str até o terminador, sem incluir o terminador ou acrescentar uma quebra.",
     "Write the characters before the terminator of str, with no added newline.",
     "void @(char *str)", "@(argv[1]);", [(("lua cheia",), "lua cheia"), (("",), ""), (("a\nb",), "a\nb")],
-    "while (*str)\n    write(1, str++, 1);", permitidas=("write",), includes="<unistd.h>")
+    r"""
+    int i;
+
+    i = 0;
+    while (str[i] != '\0')
+    {
+        write(1, &str[i], 1);
+        i++;
+    }
+    """, permitidas=("write",), includes="<unistd.h>")
 
 lista.f("ft_strlen", "easy", "strings whiles classicas",
     "Retorne a quantidade de bytes em str antes do terminador nulo.",
@@ -66,22 +75,29 @@ lista.f("ft_rev_int_tab", "medium", "vetores ponteiros",
     }
     """)
 lista.f("ft_sort_int_tab", "medium", "vetores ordenacao",
-    "Ordene os primeiros size inteiros de tab em ordem crescente, no mesmo vetor.",
-    "Sort the first size integers of tab into ascending order in place.",
+    "Ordene os primeiros size inteiros de tab em ordem crescente, no mesmo vetor. Por exemplo, [3, 1, 2] vira [1, 2, 3].",
+    "Sort the first size integers of tab into ascending order in place. For example, [3, 1, 2] becomes [1, 2, 3].",
     "void @(int *tab, int size)", ARRAY,
     [(("1", "5", "-3", "5"), "-3 1 5 5"), (("5", "7"), "5 7"), (("2",), "2"), ((), "")],
     """
-    int i = 1;
-    while (i < size)
+    int limit;
+    int i;
+    int saved;
+
+    limit = size;
+    while (limit > 1)
     {
-        int value = tab[i];
-        int pos = i;
-        while (pos > 0 && tab[pos - 1] > value)
+        i = 0;
+        while (i + 1 < limit)
         {
-            tab[pos] = tab[pos - 1];
-            pos--;
+            if (tab[i] > tab[i + 1])
+            {
+                saved = tab[i];
+                tab[i] = tab[i + 1];
+                tab[i + 1] = saved;
+            }
+            i++;
         }
-        tab[pos] = value;
-        i++;
+        limit--;
     }
     """)

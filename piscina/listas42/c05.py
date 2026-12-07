@@ -9,7 +9,7 @@ def inteiro(nome, nivel, assunto, pt, en, parametros, valores, corpo, *, auxilia
             [(tuple(map(str, dados)), str(esperado)) for dados, esperado in valores], corpo, auxiliares=auxiliares)
 
 for modo, corpo, assunto in (
-    ("iterative", "int result = 1;\nif (nb < 0)\n    return 0;\nwhile (nb > 1)\n    result *= nb--;\nreturn result;", "whiles"),
+    ("iterative", "int result = 1;\nif (nb < 0)\n    return 0;\nwhile (nb > 1)\n{\n    result = result * nb;\n    nb--;\n}\nreturn result;", "whiles"),
     ("recursive", "if (nb < 0)\n    return 0;\nif (nb < 2)\n    return 1;\nreturn nb * ft_recursive_factorial(nb - 1);", "recursao"),
 ):
     pt_modo = "iterativo" if modo == "iterative" else "recursivo"
@@ -19,7 +19,7 @@ for modo, corpo, assunto in (
         "nb", [((n,), v) for n, v in ((5, 120), (0, 1), (1, 1), (-2, 0), (12, 479001600))], corpo)
 
 for modo, corpo, assunto in (
-    ("iterative", "int result = 1;\nif (power < 0)\n    return 0;\nwhile (power-- > 0)\n    result *= nb;\nreturn result;", "whiles"),
+    ("iterative", "int result = 1;\nif (power < 0)\n    return 0;\nwhile (power > 0)\n{\n    result = result * nb;\n    power--;\n}\nreturn result;", "whiles"),
     ("recursive", "if (power < 0)\n    return 0;\nif (!power)\n    return 1;\nreturn nb * ft_recursive_power(nb, power - 1);", "recursao"),
 ):
     pt_modo = "iterativo" if modo == "iterative" else "recursivo"
@@ -38,8 +38,8 @@ inteiro("ft_sqrt", "medium", "whiles classicas",
     "Return the exact integer square root of nb, or zero if it does not exist.",
     "nb", [((n,), v) for n, v in ((-1, 0), (0, 0), (1, 1), (25, 5), (26, 0), (2147395600, 46340))],
     """
-    int root = 1;
-    while (nb > 0 && root <= nb / root)
+    long long root = 1;
+    while (root * root <= nb)
     {
         if (root * root == nb)
             return root;
@@ -53,7 +53,7 @@ int is_prime(int n)
     int divisor = 2;
     if (n < 2)
         return 0;
-    while (divisor <= n / divisor)
+    while ((long long)divisor * divisor <= n)
     {
         if (n % divisor == 0)
             return 0;

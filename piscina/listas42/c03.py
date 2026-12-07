@@ -30,18 +30,20 @@ for nome, limitada in (("ft_strcat", False), ("ft_strncat", True)):
         en += " Append at most nb bytes from src before terminating."
     extra = ", unsigned int nb" if limitada else ""
     argv = ", atoi(argv[3])" if limitada else ""
-    teste = f'char dest[64]; strcpy(dest, argv[1]); char *r = @(dest, argv[2]{argv}); printf("%d|%s", r == dest, dest);'
-    casos = [(("rio", "mar"), "1|riomar"), (("", "lua"), "1|lua"), (("sol", ""), "1|sol")]
+    teste = f'char dest[64]; strcpy(dest, argv[1]); if (@(dest, argv[2]{argv}) != dest) return 1; fputs(dest, stdout);'
+    casos = [(("rio", "mar"), "riomar"), (("", "lua"), "lua"), (("sol", ""), "sol")]
     if limitada:
-        casos = [(("rio", "mar", "2"), "1|rioma"), (("rio", "mar", "0"), "1|rio"), (("", "sol", "7"), "1|sol")]
+        casos = [(("rio", "mar", "2"), "rioma"), (("rio", "mar", "0"), "rio"), (("", "sol", "7"), "sol")]
     limite = "nb && " if limitada else ""
     passo = "\n    nb--;" if limitada else ""
     lista.f(nome, "medium", TXT, pt, en, f"char *@(char *dest, char *src{extra})", teste, casos,
         f"char *p = dest;\nwhile (*p)\n    p++;\nwhile ({limite}*src)\n{{\n    *p++ = *src++;{passo}\n}}\n*p = 0;\nreturn dest;")
 
 lista.f("ft_strstr", "medium", TXT,
-    "Retorne um ponteiro para a primeira ocorrência de to_find em str, ou NULL se não houver. Com to_find vazio, retorne str.",
-    "Return a pointer to the first occurrence of to_find in str, or NULL if absent. For an empty to_find, return str.",
+    "Retorne um ponteiro para a primeira ocorrência de to_find em str, ou NULL se não houver. Com to_find vazio, retorne str. "
+    "O teste mostra a posição apontada, contando a partir de zero, ou NULL.",
+    "Return a pointer to the first occurrence of to_find in str, or NULL if absent. For an empty to_find, return str. "
+    "The grader shows the zero-based position pointed to, or NULL.",
     "char *@(char *str, char *to_find)",
     r'char *r = @(argv[1], argv[2]); if (!r) puts("NULL"); else printf("%td\n", r - argv[1]);',
     [(("ababa", "ba"), "1\n"), (("abc", "d"), "NULL\n"), (("abc", ""), "0\n"), (("", ""), "0\n"), (("", "a"), "NULL\n")],

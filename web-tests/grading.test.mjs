@@ -107,6 +107,21 @@ test("42 lists preserve their original exercise numbers, names and turn-in files
   assert.deepEqual(exercises.ft_convert_base.files, ["ft_convert_base.c", "ft_convert_base2.c"]);
 });
 
+test("the C00–C04 practice solutions use loops before C05 introduces recursion", () => {
+  const early = [...catalog.contexts.slice(0, 5), ...catalog.officialLists.slice(0, 5)];
+  for (const exercise of new Set(early.flatMap(({ group }) => group))) {
+    for (const source of Object.values(exercises[exercise].solution)) {
+      for (const [, , name, body] of source.matchAll(/^( *)[A-Za-z_][\w* ]*?\b(\w+)\([^\n]*\)\n\1\{\n([\s\S]*?)^\1\}/gm)) {
+        assert.doesNotMatch(body, new RegExp(`\\b${name}\\s*\\(`), `${exercise}: ${name}`);
+      }
+    }
+  }
+  const combo = exercises.ft_print_comb;
+  assert.equal(combo.solution["ft_print_comb.c"].match(/\bwhile\s*\(/g)?.length, 3);
+  assert.match(combo.practiceSubject.pt, /termina com 689, 789/);
+  assert.match(exercises.ft_recursive_factorial.solution["ft_recursive_factorial.c"], /return nb \* ft_recursive_factorial\(/);
+});
+
 test("each practice list scope draws three easy, five medium and two hard exercises", () => {
   const levels = ["easy", "easy", "easy", ...Array(5).fill("medium"), "hard", "hard"];
   const lists = catalog.contexts;

@@ -106,58 +106,74 @@ f("show_ticket_pairs", "Mostrar pares de fichas", "medium", "whiles write para-c
   }
   """, **saida)
 
-f("show_decimal_value", "Mostrar um inteiro em decimal", "medium", "write para-caracteres recursao classicas",
+f("show_decimal_value", "Mostrar um inteiro em decimal", "medium", "write para-caracteres whiles classicas",
   "Escreva o inteiro n em decimal, com o sinal '-' para valores negativos. Inclua zero e todos os valores de int de 32 bits. Termine no último dígito.",
   "Write n in decimal with a minus sign for negative values. Support zero and all 32-bit int values. Stop at the last digit.",
   "void @(int n)", "@(atoi(argv[1]));",
   [((str(n),), str(n)) for n in (42, -12, 0, -2147483648, 2147483647)],
   """
-  unsigned int magnitude = (unsigned int)n;
+  long long magnitude = n;
 
   if (n < 0)
   {
       write(1, "-", 1);
-      magnitude = 0u - magnitude;
+      magnitude = -magnitude;
   }
   show_unsigned(magnitude);
   """, auxiliares="""
-  static void show_unsigned(unsigned int n)
+  static void show_unsigned(long long n)
   {
-      char digit = '0' + n % 10;
+      long long divisor = 1;
+      char digit;
 
-      if (n >= 10)
-          show_unsigned(n / 10);
-      write(1, &digit, 1);
+      while (n / divisor >= 10)
+          divisor *= 10;
+      while (divisor > 0)
+      {
+          digit = '0' + (n / divisor) % 10;
+          write(1, &digit, 1);
+          divisor /= 10;
+      }
   }
   """, **saida)
 
-f("show_digit_groups", "Mostrar combinações de tamanho n", "hard", "write recursao caracteres",
+f("show_digit_groups", "Mostrar combinações de tamanho n", "hard", "write whiles caracteres",
   "Receba n entre 1 e 6. Mostre todos os grupos crescentes de n dígitos distintos escolhidos de 0 a 5. Exiba os grupos em ordem e use ' | ' entre eles, sem separador no fim.",
   "Take n from 1 through 6. Print all groups of n distinct increasing digits taken from 0 through 5. Print groups in order with ' | ' between them.",
   "void @(int n)", "@(atoi(argv[1]));",
   [((str(n),), " | ".join(map("".join, combinations("012345", n)))) for n in (2, 1, 3, 6)],
   """
   char digits[6];
-  int first = 1;
+  int i = 0;
 
-  emit_groups(digits, n, 0, '0', &first);
-  """, auxiliares="""
-  static void emit_groups(char *digits, int n, int index, char next, int *first)
+  while (i < n)
   {
-      if (index == n)
+      digits[i] = '0' + i;
+      i++;
+  }
+  write(1, digits, n);
+  while (next_group(digits, n))
+  {
+      write(1, " | ", 3);
+      write(1, digits, n);
+  }
+  """, auxiliares="""
+  static int next_group(char *digits, int n)
+  {
+      int i = n - 1;
+
+      while (i >= 0 && digits[i] == '5' - (n - 1 - i))
+          i--;
+      if (i < 0)
+          return 0;
+      digits[i]++;
+      i++;
+      while (i < n)
       {
-          if (!*first)
-              write(1, " | ", 3);
-          write(1, digits, n);
-          *first = 0;
-          return;
+          digits[i] = digits[i - 1] + 1;
+          i++;
       }
-      while (next <= '5' - (n - index - 1))
-      {
-          digits[index] = next;
-          emit_groups(digits, n, index + 1, next + 1, first);
-          next++;
-      }
+      return 1;
   }
   """, **saida)
 
@@ -233,4 +249,4 @@ v("show_digit_groups", "show_letter_groups", "Exibir combinações de letras",
   "Take n from 1 through 6. Write all increasing groups of n distinct letters from A through F. Separate groups with a comma.",
   [((str(n),), ",".join(map("".join, combinations("ABCDEF", n)))) for n in (2, 6, 1, 4)],
   mudancas=(("'0'", "'A'"), ("'5'", "'F'"), ('" | ", 3', '",", 1')),
-  assuntos="write recursao caracteres")
+  assuntos="write whiles caracteres")

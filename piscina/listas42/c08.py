@@ -107,8 +107,8 @@ typedef struct s_stock_str {
 #endif
 """)
 lista.f("ft_strs_to_tab", "hard", "malloc vetores estruturas",
-    "Aloque um vetor de registros para os ac textos de av, na ordem original. Cada registro contém o tamanho, o endereço original e uma cópia alocada. O último registro tem str igual a NULL. Retorne NULL em caso de erro.",
-    "Allocate records for the ac strings in av in their original order. Each stores the length, original address and allocated copy. Terminate the array with a record whose str is NULL. Return NULL on error.",
+    "Aloque um vetor de registros para os ac textos de av, na ordem original. Cada registro contém o tamanho, o endereço original e uma cópia alocada. O último registro tem str igual a NULL. Retorne NULL em caso de erro. O teste mostra cada registro como tamanho:cópia, seguido de |.",
+    "Allocate records for the ac strings in av in their original order. Each stores the length, original address and allocated copy. Terminate the array with a record whose str is NULL. Return NULL on error. The grader shows each record as length:copy followed by |.",
     "struct s_stock_str *@(int ac, char **av)",
     """
     t_stock_str *r = @(argc - 1, argv + 1);
@@ -146,10 +146,14 @@ lista.f("ft_strs_to_tab", "hard", "malloc vetores estruturas",
             copy[j] = av[i][j];
             j++;
         }
-        out[i] = (t_stock_str){len, av[i], copy};
+        out[i].size = len;
+        out[i].str = av[i];
+        out[i].copy = copy;
         i++;
     }
-    out[i] = (t_stock_str){0, NULL, NULL};
+    out[i].size = 0;
+    out[i].str = NULL;
+    out[i].copy = NULL;
     return out;
     """, anexo=STOCK, includes="<stdlib.h>", permitidas=("malloc", "free"))
 lista.f("ft_show_tab", "medium", "write vetores estruturas",

@@ -1,6 +1,78 @@
 """Pistas de treino, da abordagem geral ao próximo passo."""
 
 PISTAS = {
+    "ft_print_comb": (
+        ("Use três variáveis char e três laços while. O primeiro dígito só precisa ir até '7', pois ainda faltam dois maiores.",
+         "Use three char variables and three while loops. The first digit only needs to reach '7', because two larger digits must follow."),
+        ("Para cada primeiro dígito, comece o segundo um acima dele. Faça o mesmo para o terceiro. Depois de 789, pule a vírgula e o espaço.",
+         "For each first digit, start the second one higher. Do the same for the third digit. Skip the comma and space after 789."),
+    ),
+    "ft_print_comb2": (
+        ("Use dois laços. Para cada a, comece b em a + 1. A última dupla é 98 99.",
+         "Use two loops. For each a, start b at a + 1. The last pair is 98 99."),
+        ("Divida por 10 para achar a dezena e use % 10 para a unidade. Some '0' a cada valor antes de escrever o caractere.",
+         "Divide by 10 for the tens digit and use % 10 for the units digit. Add '0' to each value before writing the character."),
+    ),
+    "ft_putnbr": (
+        ("Em 305, os divisores 100, 10 e 1 revelam os dígitos da esquerda para a direita. A cada passo, calcule (n / divisor) % 10.",
+         "For 305, the divisors 100, 10 and 1 reveal the digits from left to right. At each step, compute (n / divisor) % 10."),
+        ("Copie nb para um long long antes de trocar o sinal. Assim, até -2147483648 pode virar uma magnitude positiva. Para zero, comece com divisor 1.",
+         "Copy nb into a long long before changing its sign. That lets even -2147483648 become a positive magnitude. For zero, start with divisor 1."),
+    ),
+    "ft_print_combn": (
+        ("Guarde os n dígitos em um vetor. Para n = 3, comece com 012 e tente avançar a partir do último dígito.",
+         "Store the n digits in an array. For n = 3, start at 012 and try to advance from the last digit."),
+        ("Em 019, o 9 já chegou ao seu limite. Avance o 1 para 2 e coloque o menor dígito possível depois dele. O próximo grupo é 023.",
+         "In 019, the 9 has reached its limit. Advance the 1 to 2 and put the smallest possible digit after it. The next group is 023."),
+    ),
+    "ft_print_memory": (
+        ("Trate uma linha por vez. Use no máximo 16 bytes da entrada e separe o endereço, os bytes em hexadecimal e o texto em operações distintas.",
+         "Print one line at a time. Use at most 16 input bytes and handle the address, hexadecimal bytes, and text in separate steps."),
+        ("Use uintptr_t de <stdint.h> para converter o endereço em um inteiro. Para cada byte, x / 16 dá o primeiro dígito hexadecimal e x % 16 dá o segundo.",
+         "Use uintptr_t from <stdint.h> to convert the address to an integer. For each byte, x / 16 gives the first hex digit and x % 16 the second."),
+    ),
+    "ft_sort_int_tab": (
+        ("Compare dois vizinhos. Se o da esquerda for maior, troque os dois, como no ft_swap.",
+         "Compare two neighbors. If the left one is greater, swap them as in ft_swap."),
+        ("Uma passagem completa leva o maior valor para a última posição. Encurte a próxima passagem em uma posição.",
+         "A full pass moves the largest value to the last position. Shorten the next pass by one position."),
+    ),
+    "ft_atoi": (
+        ("Use um laço para pular os espaços em branco e outro para ler os sinais. Troque o sinal a cada '-'.",
+         "Use one loop to skip whitespace and another to read signs. Flip the sign for each '-'."),
+        ("Ao ler '4' e depois '2', converta cada caractere subtraindo '0'. Multiplique o total por 10 antes de somar o próximo dígito.",
+         "When reading '4' then '2', convert each character by subtracting '0'. Multiply the total by 10 before adding the next digit."),
+    ),
+    "ft_putnbr_base": (
+        ("Antes de escrever, conte os símbolos e confira se a base contém sinais ou símbolos repetidos.",
+         "Before writing, count the symbols and check for signs or repeated symbols in the base."),
+        ("Reaproveite o ft_putnbr. Troque o 10 pelo tamanho da base e use base[dígito] para escolher o caractere.",
+         "Reuse the approach from ft_putnbr. Replace 10 with the base size and use base[digit] to choose the character."),
+    ),
+    "ft_atoi_base": (
+        ("Valide o alfabeto e reaproveite a leitura de espaços e sinais do ft_atoi.",
+         "Validate the alphabet and reuse the whitespace and sign handling from ft_atoi."),
+        ("Em base \"0123456789ABCDEF\", A vale 10 porque está no índice 10. Multiplique o total pelo tamanho da base antes de somar esse índice.",
+         "In base \"0123456789ABCDEF\", A has value 10 because it is at index 10. Multiply the total by the base size before adding that index."),
+    ),
+    "ft_recursive_factorial": (
+        ("Comece pelos mesmos casos do fatorial com while. Entrada negativa dá 0, e 0! e 1! dão 1.",
+         "Start with the same cases as the factorial with while. Negative input gives 0, and 0! and 1! give 1."),
+        ("Em vez de continuar multiplicando no laço, escreva 4! como 4 × 3!. A chamada recebe um número menor e para ao chegar a 1.",
+         "Instead of continuing to multiply in a loop, write 4! as 4 × 3!. Each call takes a smaller number and stops at 1."),
+    ),
+    "ft_strdup": (
+        ("Conte os caracteres como em ft_strlen. Aloque também um byte para '\\0'.",
+         "Count the characters as in ft_strlen. Allocate one extra byte for '\\0'."),
+        ("Confira o retorno de malloc antes de escrever. Copie da esquerda para a direita como em ft_strcpy.",
+         "Check the result of malloc before writing. Copy from left to right as in ft_strcpy."),
+    ),
+    "ft_split": (
+        ("Percorra a cadeia pulando os separadores. Quando encontrar um caractere que não é separador, conte uma palavra e avance até o fim dela.",
+         "Walk the string and skip separators. When you find a character that is not a separator, count one word and advance to its end."),
+        ("Aloque um ponteiro para cada palavra mais uma posição para NULL. Em uma segunda passagem, copie cada palavra como no ft_strdup.",
+         "Allocate one pointer for each word plus a slot for NULL. On a second pass, copy each word as in ft_strdup."),
+    ),
     "add_decimal_strings": (
         ("Separe sinal e magnitude e descarte os zeros à esquerda antes de comparar os números.",
          "Separate sign from magnitude and skip leading zeroes before comparing numbers."),
@@ -234,8 +306,9 @@ ABORDAGENS = (
     ("show_even_digits", "Use um char que começa em '0' e avança de dois em dois em um while.", "Use a char starting at '0' and increment it by two in a while loop."),
     ("show_zero_sign show_temperature_tag", "Declare um char para guardar o símbolo a imprimir e use if para escolher seu valor antes de chamar write.", "Declare a char to hold the output symbol and set it with if before calling write."),
     ("show_increasing_triplets show_decreasing_triplets show_ticket_pairs show_gap_pairs", "Use um laço por posição do grupo. Os limites do próximo laço dependem da posição já escolhida.", "Use one loop per position in the group. The next loop's bounds depend on the position already chosen."),
-    ("show_digit_groups show_letter_groups count_queen_layouts count_corner_queen_layouts", "Crie uma função recursiva que resolva uma posição de cada vez. Use o índice da posição para detectar quando o arranjo está completo.", "Write a recursive function that handles one position at a time. Use the position index to detect a complete arrangement."),
-    ("show_decimal_value show_bracketed_integer write_count write_octal write_fixed_counter show_text_entries show_bracketed_entries", "Separe os dígitos com divisão inteira e resto. Converta cada dígito de 0 a 9 para char somando '0'.", "Separate the digits with integer division and remainder. Convert each digit from 0 to 9 to char by adding '0'."),
+    ("show_digit_groups show_letter_groups", "Guarde o grupo atual em um vetor. Avance a última posição que ainda pode mudar e complete as posições seguintes em ordem crescente.", "Store the current group in an array. Advance the last position that can still change and fill the following positions in increasing order."),
+    ("count_queen_layouts count_corner_queen_layouts", "Crie uma função recursiva que resolva uma posição de cada vez. Use o índice da posição para detectar quando o arranjo está completo.", "Write a recursive function that handles one position at a time. Use the position index to detect a complete arrangement."),
+    ("show_decimal_value show_bracketed_integer write_count write_octal write_fixed_counter show_text_entries show_bracketed_entries", "Use divisão inteira e resto para obter os dígitos. Some '0' para converter um dígito em char.", "Separate the digits with integer division and remainder. Convert each digit from 0 to 9 to char by adding '0'."),
     ("digit_to_char", "Some o inteiro recebido ao caractere '0'. Os caracteres de '0' a '9' ficam em posições consecutivas.", "Add the received integer to '0'. The characters from '0' through '9' are consecutive."),
     ("char_to_digit", "Subtraia '0' do char recebido para obter um inteiro de 0 a 9.", "Subtract '0' from the input char to obtain an integer from 0 to 9."),
     ("set_to_zero increment_at_address set_through_two set_through_three", "Use * para seguir um endereço. Repita a operação para cada nível do ponteiro até chegar ao int que deve mudar.", "Use * to follow an address. Repeat once per pointer level until you reach the int you need to modify."),

@@ -7,8 +7,14 @@ lista = Lista42("C06")
 SAIDA = r"""
 static void print_line(const char *str)
 {
-    while (*str)
-        write(1, str++, 1);
+    int i;
+
+    i = 0;
+    while (str[i] != '\0')
+    {
+        write(1, &str[i], 1);
+        i++;
+    }
     write(1, "\n", 1);
 }
 """
@@ -26,9 +32,9 @@ lista.exercicios[nome.nome] = replace(
 
 for nome, pt, en, corpo, extras in (
     ("ft_print_params", "Escreva os argumentos em ordem de entrada.", "Print the arguments in their original order.",
-     "int i = 1;\n    while (i < argc)\n        print_line(argv[i++]);", ""),
+     "int i;\n\n    i = 1;\n    while (i < argc)\n    {\n        print_line(argv[i]);\n        i++;\n    }", ""),
     ("ft_rev_params", "Escreva os argumentos do último ao primeiro.", "Print the arguments from last to first.",
-     "while (argc > 1)\n        print_line(argv[--argc]);", ""),
+     "int i;\n\n    i = argc - 1;\n    while (i > 0)\n    {\n        print_line(argv[i]);\n        i--;\n    }", ""),
     ("ft_sort_params", "Escreva os argumentos em ordem ASCII crescente.", "Print the arguments in ascending ASCII order.",
      "int i = 1;\n    sort_args(argc, argv);\n    while (i < argc)\n        print_line(argv[i++]);", """
 static int compare(const char *a, const char *b)

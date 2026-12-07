@@ -2,11 +2,17 @@
 
 static void write_number(unsigned int n)
 {
-    char digit = '0' + n % 10;
+    unsigned int divisor = 1;
+    char digit;
 
-    if (n >= 10)
-        write_number(n / 10);
-    write(1, &digit, 1);
+    while (n / divisor >= 10)
+        divisor *= 10;
+    while (divisor > 0)
+    {
+        digit = '0' + (n / divisor) % 10;
+        write(1, &digit, 1);
+        divisor /= 10;
+    }
 }
 
 void fizz_buzz(unsigned int n)
