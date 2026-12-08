@@ -13,7 +13,8 @@ from .catalogo import (
 )
 from .corretor import SEPARADOR_TEXTO, esperado_visivel
 from .solucoes import arquivos_esperados, copiar_solucao
-from .titulos import titulo_exercicio
+from .titulos import nome_exibido
+from .provas42 import EXAME_POR_EXERCICIO, rotulo_nivel
 from .unificado import (
     DIFICULDADES_UNIFICADAS, FORMATOS_UNIFICADOS, MODULO_DO_EXERCICIO, NOMES_INGLES, ROTULO_DIFICULDADE,
     comando_compilacao_exercicio,
@@ -194,7 +195,7 @@ def formatar_enunciado_linux(exercicio, *, treino=False):
         if formato:
             linhas += [formato[0], ""]
         for caso in exemplos:
-            if programa and caso.stdin is None and not exercicio.argv0:
+            if programa and caso.stdin is None and not exercicio.argv0 and not caso.arquivos:
                 comando = shlex.join((f"./{exercicio.nome}", *caso.entrada))
                 saida = caso.saida.decode("ascii").replace("\n", "$\n").removesuffix("\n")
                 linhas += [f"$ {comando} | cat -e", saida or "(sem saída)", ""]
@@ -207,16 +208,20 @@ def formatar_enunciado_linux(exercicio, *, treino=False):
                     linhas.append(f"Valores de teste: {valores}")
                 if caso.stdin is not None:
                     linhas.append(f"Entrada padrão: {esperado_visivel(caso.stdin)}")
+                for arquivo, conteudo in caso.arquivos:
+                    linhas.append(f"Arquivo de teste {arquivo}: {esperado_visivel(conteudo.encode())}")
                 linhas += [f"Resultado esperado: {esperado_visivel(caso.saida)}", ""]
         if treino and programa and any(caso.stdin is None for caso in exemplos):
             linhas += ["No exemplo, $ marca a quebra de linha exibida por cat -e.", ""]
 
     if linhas[-1]:
         linhas.append("")
-    linhas += [SEPARADOR_TEXTO, f"Título: {titulo_exercicio(nome_catalogo)}"]
+    linhas += [SEPARADOR_TEXTO, f"Título: {nome_exibido(nome_catalogo)}"]
     modulo = MODULO_DO_EXERCICIO.get(nome_catalogo, "—")
     dificuldade = ROTULO_DIFICULDADE[DIFICULDADES_UNIFICADAS.get(nome_catalogo, "medium")]
     linhas.append(f"Módulo: {modulo} · Dificuldade: {dificuldade}")
+    if nome_catalogo in EXAME_POR_EXERCICIO and not modulo.startswith("Exame ·"):
+        linhas.append(f"Exame · {rotulo_nivel(EXAME_POR_EXERCICIO[nome_catalogo])}")
     if exercicio.anexo:
         linhas.append(f"Cabeçalho fornecido: {exercicio.anexo[0]}")
     if programa:

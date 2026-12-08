@@ -316,12 +316,15 @@ def corrigir(exercicio, entrega, *, caminho_exibido=None):
             shutil.copyfile(arquivo, pasta / "entrega" / arquivo.name)
 
         assinatura = []
-        include = ""
+        headers = [nome for nome in exercicio.obrigatorios if nome.endswith(".h")]
         if exercicio.anexo:
             nome, conteudo = exercicio.anexo
             (pasta / "entrega" / nome).write_text(conteudo, encoding="utf-8")
-            include = f'#include "entrega/{nome}"\n'
+            headers.append(nome)
         if exercicio.prototipo:
+            include = "".join(f'#include "entrega/{nome}"\n' for nome in headers)
+            if "size_t" in exercicio.prototipo:
+                include = "#include <stddef.h>\n" + include
             (pasta / "assinatura.h").write_text(f"{include}{exercicio.prototipo};\n", encoding="utf-8")
             assinatura = ["-include", "assinatura.h"]
         objetos = []
@@ -397,9 +400,16 @@ def corrigir(exercicio, entrega, *, caminho_exibido=None):
                 dicas=(tr(f"Confira se os arquivos entregues definem {alvo} exatamente uma vez.", f"Check that the submitted files define {alvo} exactly once."),),
                 comandos=tuple(comandos),
             )
+        com_arquivos = any(c.arquivos for c in exercicio.casos)
         for numero, caso in enumerate(exercicio.casos, 1):
+            destino_caso = pasta
+            if com_arquivos:
+                destino_caso = pasta / f"teste-{numero}"
+                destino_caso.mkdir()
+                for arquivo, conteudo in caso.arquivos:
+                    (destino_caso / arquivo).write_text(conteudo, encoding="utf-8")
             nome = caso.argv0 or exercicio.argv0 or str(executavel)
-            executado = executar([nome, *caso.entrada], pasta, LIMITE_EXECUCAO,
+            executado = executar([nome, *caso.entrada], destino_caso, LIMITE_EXECUCAO,
                                 stdin=caso.stdin, programa=executavel)
             if exercicio.normalizacao:
                 executado = replace(executado, saida=saida_normalizada(exercicio, executado.saida))

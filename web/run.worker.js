@@ -7,7 +7,7 @@ self.onmessage = async ({ data: { wasm, exercise, limit } }) => {
     const encoder = new TextEncoder();
     for (const [index, test] of exercise.cases.entries()) {
       self.postMessage({ kind: "started", index });
-      const result = runC(module, [test.argv0 ?? exercise.argv0 ?? exercise.name, ...test.args], test.stdin, limit);
+      const result = runC(module, [test.argv0 ?? exercise.argv0 ?? exercise.name, ...test.args], test.stdin, limit, exercise.fixtureFiles ? test.files : undefined);
       result.stdout = normalizeOutput(result.stdout, exercise.normalization);
       if (result.error || result.exit !== 0 || result.stderr.length
           || !matches(result.stdout, encoder.encode(test.out))) {

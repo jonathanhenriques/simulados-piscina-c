@@ -6,7 +6,7 @@ As **Listas da 42** reúnem os exercícios C00–C08 com nomes em inglês, diret
 
 ## Navegador
 
-Acesse o [Mergulho C no GitHub Pages](https://jonathanhenriques.github.io/simulados-piscina-c/). A página abre direto no editor. Em **Treino**, use **Percurso → Listas da 42** para escolher C00 a C08 e seguir pelos exercícios em ordem. Também há modelos de lista e temas do Mergulho C. Combine com **Assunto** e **Dificuldade**. A troca de dificuldade sorteia um exercício do nível escolhido. Os assuntos incluem `argc`, `argv`, Ponteiros 1 e 2, `while`, saída padrão com `write` e `malloc`. O cronômetro do treino mostra o tempo decorrido, sem limite.
+Acesse o [Mergulho C no GitHub Pages](https://jonathanhenriques.github.io/simulados-piscina-c/). A página abre direto no editor. Em **Treino**, use **Percurso → Listas da 42** para escolher C00 a C08 e seguir pelos exercícios em ordem. Use **Buscar exercício** para abrir um nome como `count_words` ou **Percurso → Exame** para selecionar um nível. Também há modelos de lista e temas do Mergulho C. Combine com **Assunto** e **Dificuldade**. A troca de dificuldade sorteia um exercício do nível escolhido. Os assuntos incluem `argc`, `argv`, Ponteiros 1 e 2, `while`, saída padrão com `write` e `malloc`. O cronômetro do treino mostra o tempo decorrido, sem limite.
 
 Em **Simular exame**, escolha até qual modelo de lista vai a prova, de C00 a C13. Aguarde o compilador ficar pronto e clique em **Começar prova** para iniciar as cinco horas. Resolva três exercícios fáceis, cinco médios e dois difíceis, nessa ordem.
 
@@ -24,7 +24,9 @@ No menu, escolha **1. Exame** para começar uma prova de cinco horas com dez exe
 
 As pastas `subjects/`, `rendu/` e `traces/` ficam juntas em `Documentos/Simulados/p01/`. Digite `subject`, `rendu` ou `trace` no prompt `exam>` para abrir uma nova janela de terminal na pasta correspondente.
 
-Use `./exameshell --lista C07` para treinar uma lista da 42 em ordem.
+Use `./exameshell --lista C07` para treinar uma lista da 42 em ordem. Veja os exercícios de exame com `./exameshell --listar-exame`, pratique um nível com `./exameshell --nivel-exame 2` ou abra um exercício com `./exameshell --treino count_words`. As variantes de prova têm a indicação **(Exam)** e um identificador próprio, como `ft_atoi_exam`.
+
+Os níveis 0 a 5 seguem as pastas das coleções comunitárias [C-Piscine-exam](https://github.com/ayoub0x1/C-Piscine-exam) e [42exams](https://github.com/DKMR/42exams). **Relatos sem nível confirmado** reúne desafios adicionais que aparecem em [coleções de provas intermediárias](https://github.com/samuelkarani/42-intermediate-exams) e em [relatos de participantes](https://github.com/Evan-Lim/42Piscine).
 
 Use `./exameshell --exame` para começar direto ou passe um recorte, como em `./exameshell --exame 3`. O comando `./exameshell --treino` aceita uma lista como `C01`, o número de um tema, um atalho ou o nome de um exercício, como em `./exameshell --treino ponteiros` ou `./exameshell --treino draw_meter`. No treino, use `dica` para revelar uma pista por vez e `solucao` para ver o código no terminal. No exame, esses comandos aparecem na revisão após o resultado final. A prova e o treino já criam um repositório em `rendu/`. Teste a compilação com o comando mostrado no terminal. O `grademe` mostra os comandos do Git antes da confirmação e corrige o último commit enviado ao remoto local da sessão. No treino, use `pular` para avançar com uma falha registrada.
 

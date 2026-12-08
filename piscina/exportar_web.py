@@ -4,11 +4,12 @@ import sys
 
 from .catalogo import PROVA_LOCAL, PROVA_POR_DIFICULDADE, PROVA_QUANTIDADE
 from .listas42 import LISTAS_42
+from .provas42 import APELIDOS_EXAME, NIVEIS_EXAME, EXAME_POR_EXERCICIO, rotulo_nivel
 from .corretor import LIMITE_BYTES, LIMITE_EXECUCAO, montar_driver
 from .dicas import dicas_para
 from .percursos import ASSUNTOS, CONTEXTOS
 from .preferencias import GUIA
-from .titulos import titulo_exercicio
+from .titulos import nome_exibido, titulo_exercicio
 from .unificado import (
     DIFICULDADES_UNIFICADAS, EXERCICIOS_UNIFICADOS, FORMATOS_UNIFICADOS,
     MODULOS_UNIFICADOS, NOMES_INGLES, RENOMEADOS, SOLUCOES_UNIFICADAS,
@@ -23,7 +24,9 @@ def exportar():
         referencias = SOLUCOES_UNIFICADAS.get(nome)
         exercicios[nome] = {
             "name": nome,
-            "title": {idioma: titulo_exercicio(nome, idioma) for idioma in ("pt", "en")},
+            "title": {idioma: nome_exibido(nome) for idioma in ("pt", "en")},
+            "previousTitle": titulo_exercicio(nome),
+            "examLevel": EXAME_POR_EXERCICIO.get(nome),
             "difficulty": DIFICULDADES_UNIFICADAS[nome],
             "subject": {
                 idioma: formatar_subject(ex, idioma, no_terminal=False)
@@ -46,9 +49,11 @@ def exportar():
             "attachment": ex.anexo,
             "allowed": ex.permitidas,
             "format": FORMATOS_UNIFICADOS.get(nome),
+            "fixtureFiles": any(caso.arquivos for caso in ex.casos),
             "cases": [
                 {
                     "args": caso.entrada,
+                    "files": dict(caso.arquivos),
                     "argv0": caso.argv0,
                     "out": caso.saida.decode("utf-8"),
                     "stdin": caso.stdin.decode("utf-8") if caso.stdin is not None else None,
@@ -83,6 +88,10 @@ def exportar():
             {"id": f"context-{codigo}", "name": {"pt": pt, "en": en}, "group": grupo}
             for codigo, pt, en, grupo in CONTEXTOS
         ],
+        "examLevels": [
+            {"id": f"exam-{nivel}", "name": {idioma: rotulo_nivel(nivel, idioma) for idioma in ("pt", "en")}, "group": grupo}
+            for nivel, grupo in NIVEIS_EXAME.items()
+        ],
         "officialLists": [
             {"id": f"official-{lista.codigo}", "name": {"pt": lista.codigo, "en": lista.codigo}, "group": lista.ordem}
             for lista in LISTAS_42
@@ -93,6 +102,7 @@ def exportar():
         ],
         "introductory": [NOMES_INGLES.get(n, n) for n in GUIA],
         "renamedExercises": RENOMEADOS,
+        "examAliases": APELIDOS_EXAME,
         "limits": {"bytes": LIMITE_BYTES, "seconds": LIMITE_EXECUCAO},
     }
 

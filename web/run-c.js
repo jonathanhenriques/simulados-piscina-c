@@ -1,6 +1,6 @@
-import { ConsoleStdout, File, OpenFile, WASI } from "@bjorn3/browser_wasi_shim";
+import { ConsoleStdout, File, OpenFile, PreopenDirectory, WASI } from "@bjorn3/browser_wasi_shim";
 
-export function runC(module, args, input, limit) {
+export function runC(module, args, input, limit, files) {
   const encoder = new TextEncoder();
   const stdout = [];
   const stderr = [];
@@ -14,11 +14,16 @@ export function runC(module, args, input, limit) {
     }
     for (const byte of bytes) chunks.push(byte);
   });
-  const wasi = new WASI(args, [], [
+  const fds = [
     new OpenFile(new File(encoder.encode(input ?? ""))),
     collect(stdout),
     collect(stderr),
-  ]);
+  ];
+  if (files) {
+    const contents = new Map(Object.entries(files).map(([name, data]) => [name, new File(encoder.encode(data))]));
+    fds.push(new PreopenDirectory(".", contents));
+  }
+  const wasi = new WASI(args, [], fds);
   let exit = 0;
   let error = "";
   try {

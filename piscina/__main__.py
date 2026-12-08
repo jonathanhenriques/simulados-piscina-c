@@ -28,7 +28,8 @@ from .sessao import (
     guardar_trace, preparar,
 )
 from .solucoes import arquivos_esperados, copiar_solucao, obter_solucao
-from .titulos import titulo_exercicio
+from .titulos import nome_exibido
+from .provas42 import NIVEIS_EXAME, rotulo_nivel
 from .unificado import DIFICULDADES_UNIFICADAS, ROTULO_DIFICULDADE
 
 
@@ -202,7 +203,7 @@ def mostrar_status(pasta, sessao, exercicio):
     escrever(progresso)
     mostrar_historico(sessao, exercicio)
 
-    titulo = titulo_exercicio(exercicio.nome)
+    titulo = nome_exibido(exercicio.nome)
     linha = f"Exercício atual  {titulo}"
     escrever("\n" + destacar(fill(linha, width=largura), "amarelo"))
     modulo = destacar(MODULO_DO_EXERCICIO[exercicio.nome], "ciano")
@@ -296,7 +297,7 @@ def pular_exercicio(pasta, sessao, exercicio, tentativa, resultados):
 
 
 def mostrar_solucao(pasta, exercicio, *, nova_tela=False):
-    nome_exercicio = titulo_exercicio(exercicio.nome)
+    nome_exercicio = nome_exibido(exercicio.nome)
     if nova_tela:
         titulo_menu(f"Solução de {nome_exercicio}", nova_tela=True)
     copia = copiar_solucao(pasta, exercicio)
@@ -461,7 +462,7 @@ def revisar(pasta, exercicios, resultados, *, treino=False):
         while True:
             titulo_menu(f"Revisão do {modo}", nova_tela=True)
             for nivel, exercicio in niveis.items():
-                escrever(f"  {nivel:>2}. {titulo_exercicio(exercicio.nome)}")
+                escrever(f"  {nivel:>2}. {nome_exibido(exercicio.nome)}")
             instrucoes = f"Digite um número de 1 a {len(niveis)}." if len(niveis) > 1 else "Digite 1."
             escrever(f"\n{instrucoes} Aperte Enter para sair.\n")
             prompt = destacar("Exercício > ", "amarelo")
@@ -476,7 +477,7 @@ def revisar(pasta, exercicios, resultados, *, treino=False):
 
 
 def revisar_exercicio(pasta, exercicio, resultado):
-    titulo_menu(f"Revisão de {titulo_exercicio(exercicio.nome)}", nova_tela=True)
+    titulo_menu(f"Revisão de {nome_exibido(exercicio.nome)}", nova_tela=True)
     escrever(resultado.texto() if resultado else "Nenhuma entrega corrigida neste exercício.")
 
     indice_dica = 0
@@ -493,7 +494,7 @@ def revisar_exercicio(pasta, exercicio, resultado):
         if not comando:
             return
         if comando == "dica":
-            titulo_menu(f"Dicas de {titulo_exercicio(exercicio.nome)}", nova_tela=True)
+            titulo_menu(f"Dicas de {nome_exibido(exercicio.nome)}", nova_tela=True)
             indice_dica = mostrar_dica(exercicio, indice_dica)
         elif comando in {"solucao", "solução"}:
             mostrar_solucao(pasta, exercicio, nova_tela=True)
@@ -523,7 +524,7 @@ def mostrar_resumo(pasta, sessao):
         estado = "Pendente"
         if nivel < sessao.nivel:
             estado = "Pulado" if tentativas[-1]["pulou"] else "Resolvido"
-        escrever(f"  {nivel + 1:2}. {titulo_exercicio(chave)} · {estado} · Falhas {falhas}")
+        escrever(f"  {nivel + 1:2}. {nome_exibido(chave)} · {estado} · Falhas {falhas}")
     escrever(f"\nArquivos da sessão  {caminho_curto(pasta)}\n")
 
 
@@ -669,6 +670,13 @@ def treino_lista_42(codigo, dificuldade=None):
     return f"Treino · 42 · {codigo}", nomes
 
 
+def treino_nivel_exame(nivel):
+    grupo = NIVEIS_EXAME[nivel] if nivel != "todos" else tuple(
+        nome for nomes in NIVEIS_EXAME.values() for nome in nomes)
+    rotulo = rotulo_nivel(nivel) if nivel != "todos" else "Todos os níveis"
+    return f"Treino · Exame · {rotulo}", list(grupo)
+
+
 def escolher_treino(valor, dificuldade=None):
     tema = _resolver_tema(valor)
     if tema:
@@ -686,6 +694,7 @@ def escolher_treino(valor, dificuldade=None):
             ("Modelos e assuntos", "Escolha o que praticar."),
             ("Por dificuldade", "Escolha entre fácil, médio e difícil."),
             ("Listas da 42", "Pratique C00 a C08 na ordem de entrega."),
+            ("Exame por nível", "Pratique questões de exame agrupadas por nível."),
         ))
         if tipo == "1":
             return TREINO_LIVRE[0], None
@@ -697,6 +706,10 @@ def escolher_treino(valor, dificuldade=None):
                 return treino_lista_42(codigo)
             return "Treino · Listas da 42", list(dict.fromkeys(
                 nome for _, grupo in LISTAS_42_TREINO.values() for nome in grupo))
+        if tipo == "5":
+            opcoes = [(nivel, rotulo_nivel(nivel)) for nivel in NIVEIS_EXAME]
+            nivel = escolher_filtro("Exame por nível", opcoes, inicio=0)
+            return treino_nivel_exame(nivel or "todos")
         dificuldade = escolher_dificuldade()
     return f"Treino · {ROTULO_DIFICULDADE[dificuldade]}", sortear_por_dificuldade(dificuldade)
 
@@ -708,6 +721,9 @@ def main():
     modo = parser.add_mutually_exclusive_group()
     modo.add_argument("--treino", nargs="?", const="", metavar="EXERCÍCIO")
     modo.add_argument("--exame", nargs="?", const="", metavar="TEMA")
+    modo.add_argument("--listar-exame", nargs="?", const="todos", metavar="0–5|relatos",
+                      help="mostra os nomes dos exercícios de exame")
+    modo.add_argument("--nivel-exame", metavar="0–5|relatos|todos", help="treina os exercícios de exame")
     modo.add_argument("--lista", metavar="C00–C08", help="abre os exercícios da lista da 42 em ordem")
     parser.add_argument("--dificuldade", metavar="NÍVEL", help="filtra o treino por facil, medio ou dificil")
     parser.add_argument("--contexto", metavar="C00–C13", help="seleciona um contexto de treino")
@@ -720,11 +736,24 @@ def main():
         print("Sem opções, escolha 1 para Exame ou 2 para Treino. Use os argumentos para abrir diretamente.")
         print("Use --exame 3 para praticar até o tema Dígitos e frações.")
         print("Use --exame 14 para exercícios fora dos temas ou --exame todos para o catálogo completo.")
+        print("Use --listar-exame para ver todos os nomes ou --listar-exame 2 para ver o nível 2.")
+        print("Use --nivel-exame 0–5, relatos ou todos para treinar as questões de exame.")
         print("Use --lista C00 até C08 para praticar a lista da 42 na ordem dos exercícios.")
         print("Use --treino [0..13, fora-dos-temas ou EXERCÍCIO] e opcionalmente --dificuldade.")
         print('Para abrir pelo título, use --treino "Buscar marcador".')
         print("Para combinar filtros de treino, use --contexto C01 --assunto ponteiros --dificuldade facil.")
         print("Use --solucoes para salvar soluções no treino ou depois do exame. As pastas ficam em Documentos/Simulados.")
+        return
+    if args.listar_exame is not None:
+        nivel = args.listar_exame.strip().lower()
+        if nivel not in NIVEIS_EXAME and nivel != "todos":
+            parser.error("Nível de exame inválido. Use 0 a 5 ou relatos.")
+        niveis = NIVEIS_EXAME if nivel == "todos" else (nivel,)
+        for chave in niveis:
+            print(f"Exame · {rotulo_nivel(chave)}")
+            for nome in NIVEIS_EXAME[chave]:
+                titulo = nome_exibido(nome)
+                print(f"  {titulo}" if titulo == nome else f"  {titulo}  [--treino {nome}]")
         return
     if not sys.platform.startswith("linux"):
         parser.exit(1, "Esta versão do simulador requer Linux.\n")
@@ -743,8 +772,13 @@ def main():
         if codigo not in LISTAS_42_TREINO:
             parser.error("Lista inválida. Escolha de C00 a C08.")
         treino_filtrado = treino_lista_42(codigo, dificuldade_cli)
+    if args.nivel_exame is not None:
+        nivel = args.nivel_exame.strip().lower()
+        if nivel not in NIVEIS_EXAME and nivel != "todos":
+            parser.error("Nível de exame inválido. Use 0 a 5, relatos ou todos.")
+        treino_filtrado = treino_nivel_exame(nivel)
     if args.contexto is not None or args.assunto is not None:
-        if args.exame is not None or args.lista is not None or valor_treino:
+        if args.exame is not None or args.lista is not None or args.nivel_exame is not None or valor_treino:
             parser.error("Use --contexto e --assunto com --treino sem valor ou diretamente.")
         contexto = args.contexto.strip().upper() if args.contexto is not None else None
         if contexto is not None and contexto not in CONTEXTOS_TREINO:

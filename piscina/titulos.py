@@ -1,5 +1,6 @@
 """Títulos de leitura para o catálogo, separados dos identificadores em C."""
 from .modelos import COLECOES
+from .provas42 import NOMES_EXAME, VARIANTES
 from .listas42 import TITULOS_42
 
 TITULOS_PT = {
@@ -192,6 +193,12 @@ TITULOS_PT = {
 
 
 TITULOS_MODELOS = {nome: titulo for lista in COLECOES for nome, titulo in lista.titulos.items()}
+
+
+def nome_exibido(nome):
+    if nome in VARIANTES:
+        return f"{NOMES_EXAME[nome]} (Exam)"
+    return TITULOS_42.get(nome, nome)
 
 
 def titulo_exercicio(nome, idioma="pt"):

@@ -23,9 +23,10 @@ from piscina.exercicios_linux import (
 )
 from piscina.idioma import idioma
 from piscina.novos_desafios import DESAFIOS_NOVOS, EXTRAS_NOVOS, NOVOS_POR_TEMA
-from piscina.titulos import titulo_exercicio
+from piscina.titulos import nome_exibido, titulo_exercicio
 from piscina.sessao import caminho_enunciado, criar, preparar, sortear, sortear_prova
 from piscina.unificado import DIFICULDADES_UNIFICADAS, MODELOS
+from piscina.provas42 import NIVEIS_EXAME
 from piscina.solucoes import arquivos_esperados, copiar_solucao, obter_solucao, tem_solucao
 
 
@@ -123,7 +124,7 @@ class SessaoTest(unittest.TestCase):
     def test_catalogo_e_sorteio(self):
         self.assertEqual(len(ORDEM_PRATICA), 15)
         self.assertEqual(len(DESAFIOS_NOVOS), 121)
-        self.assertEqual(len(BANCO_LINUX), 393)
+        self.assertEqual(len(BANCO_LINUX), 464)
         self.assertEqual(set(EXERCICIOS_POR_TITULO.values()), set(BANCO_LINUX))
         novos_por_tema = [10, 12, 20, 8, 5, 8, 5, 11, 11, 5, 8, 5, 5, 8]
         for i, quantidade in enumerate(novos_por_tema):
@@ -153,6 +154,16 @@ class SessaoTest(unittest.TestCase):
         conteudo = next(self.pasta.glob("t*/subjects/ft_strlen/subject.ft_strlen.txt")).read_text()
         self.assertIn("Nome do exercício: ft_strlen", conteudo)
         self.assertIn("C04/ex00", conteudo)
+
+    def test_exercicios_por_nivel_de_exame(self):
+        self.assertIn("ft_strlen", NIVEIS_EXAME["1"])
+        self.assertIn("ft_atoi_exam", NIVEIS_EXAME["2"])
+        self.assertIn("count_words", NIVEIS_EXAME["relatos"])
+        self.assertEqual(BANCO_LINUX["ft_atoi_exam"].arquivo, "ft_atoi.c")
+        self.assertEqual(resolver_exercicio_linux("ft_atoi (Exam)"), "ft_atoi_exam")
+        saida = self.terminal("", "--nivel-exame", "2")
+        self.assertIn("Exame · Nível 2", saida)
+        self.assertIn("alpha_mirror", saida)
 
     def test_modelos_e_assuntos_de_entrada(self):
         self.assertEqual([len(grupo) for _, grupo in MODELOS], [18, 18, 26, 12, 12, 18, 8, 12, 12])
@@ -189,7 +200,7 @@ class SessaoTest(unittest.TestCase):
         self.assertEqual(enunciado.name, f"subject.{enunciado.parent.name}.txt")
         self.assertNotIn("Arquivos da entrega", output)
         self.assertIn("Arquivos esperados:", enunciado.read_text())
-        self.assertIn(f"Exercício atual  {titulo_exercicio(enunciado.parent.name)}", output)
+        self.assertIn(f"Exercício atual  {nome_exibido(enunciado.parent.name)}", output)
         self.assertNotIn("pular    Avançar com falha", output)
         self.assertNotIn("Pulados", output)
         self.assertIn("Abrir novo terminal", output)
@@ -232,7 +243,7 @@ class SessaoTest(unittest.TestCase):
         self.assertNotIn("Nenhuma entrega enviada pelo Git", output)
         self.assertIn("Treino de C · Encerrada", output)
         self.assertIn("Tempo utilizado", output)
-        self.assertIn("1. Linha de ondas · Pendente · Falhas 1", output)
+        self.assertIn("1. wave_line · Pendente · Falhas 1", output)
         trace, = (pasta / "traces").iterdir()
         self.assertEqual(trace.name, "0-0_wave_line.trace")
         self.assertIn("Nenhuma entrega enviada pelo Git", trace.read_text())
@@ -248,7 +259,7 @@ class SessaoTest(unittest.TestCase):
         esperado = (
             "Você está no nível 1.", "Sua nota atual é 10/100.", "Nível 0",
             "0. show_char · 10 pontos possíveis · Falha", "1. show_char · 10 pontos obtidos · Sucesso",
-            "Nível 1", "0. set_to_ten · 10 pontos possíveis · Atual", "Exercício atual  Guardar 10 por ponteiro",
+            "Nível 1", "0. set_to_ten · 10 pontos possíveis · Atual", "Exercício atual  set_to_ten",
             f"Entrega    {pasta / 'rendu' / 'set_to_ten'}/", "A prova termina em", "Comandos",
         )
         posicoes = [texto.index(trecho) for trecho in esperado]
@@ -267,9 +278,9 @@ class SessaoTest(unittest.TestCase):
         output = self.terminal("pular\nn\npular\ny\nfinish\ns\n", "--treino", "C01")
         self.assertIn("pular    Avançar com falha", output)
         self.assertIn("Você está no nível 1.", output)
-        self.assertIn("Exercício atual  Guardar 21 por dois ponteiros", output)
+        self.assertIn("Exercício atual  set_through_two", output)
         self.assertIn("Tentativas  1 · Falhas  1", output)
-        self.assertIn("1. Guardar 10 por ponteiro · Pulado · Falhas 1", output)
+        self.assertIn("1. set_to_ten · Pulado · Falhas 1", output)
         trace, = self.pasta.glob("t01/traces/*.trace")
         self.assertEqual(trace.name, "0-0_set_to_ten.trace")
         self.assertIn("$> pular", trace.read_text())
@@ -426,7 +437,8 @@ class SessaoTest(unittest.TestCase):
         self.assertIn(enunciado.parent.name, TEMAS["c01"][1])
         saida_dif = self.terminal("3\n3\n\nfinish\ns\n", "--treino")
         self.assertIn("3. Por dificuldade\n       Escolha entre fácil, médio e difícil.\n", saida_dif)
-        self.assertIn("4. Listas da 42\n       Pratique C00 a C08 na ordem de entrega.\n\n    Escolha > ", saida_dif)
+        self.assertIn("4. Listas da 42\n       Pratique C00 a C08 na ordem de entrega.", saida_dif)
+        self.assertIn("5. Exame por nível", saida_dif)
         self.assertIn("1. Fácil\n    2. Médio\n    3. Difícil\n\n    Escolha > ", saida_dif)
         self.assertIn("Treino · Difícil", saida_dif)
         enunciado_dif, = self.pasta.glob("t02/subjects/*/subject.*.txt")
@@ -479,7 +491,7 @@ class SessaoTest(unittest.TestCase):
             with self.subTest(exercicio=nome):
                 exercicio = BANCO_LINUX[nome]
                 saida = self.terminal("\nsolução\n\nfinish\ns\n", "--treino", nome)
-                visualizacao = saida.split(f"Solução de {titulo_exercicio(exercicio.nome)}\n", 1)[1]
+                visualizacao = saida.split(f"Solução de {nome_exibido(exercicio.nome)}\n", 1)[1]
                 codigo, depois = visualizacao.split("Pressione Enter para voltar.", 1)
                 pasta = self.pasta / f"t{numero:02}" / "solucoes" / exercicio.nome
                 fontes = obter_solucao(exercicio)
@@ -493,7 +505,7 @@ class SessaoTest(unittest.TestCase):
         self.assertEqual(resolver_exercicio_linux("converter  horario em minutos"), "ticket_minutes")
         self.assertEqual(resolver_exercicio_linux("spot_marker"), "spot_marker")
         saida = self.terminal("\nfinish\ns\n", "--treino", "Buscar marcador")
-        self.assertIn("Exercício atual  Buscar marcador", saida)
+        self.assertIn("Exercício atual  spot_marker", saida)
         subject, = self.pasta.glob("t01/subjects/spot_marker/subject.spot_marker.txt")
         self.assertIn("Arquivos esperados: spot_marker.c", subject.read_text())
         self.assertIn("cc -Wall -Wextra -Werror spot_marker.c", subject.read_text())
@@ -521,14 +533,14 @@ class SessaoTest(unittest.TestCase):
         tela = saida.getvalue()
         for prompt, titulo in (
             (r"Abrir a revisão do exame\? \[s/N\]", "Revisão do exame"),
-            ("Exercício >", "Revisão de Mostrar um caractere"),
-            ("Ação >", "Dicas de Mostrar um caractere"),
-            ("Ação >", "Solução de Mostrar um caractere"),
+            ("Exercício >", "Revisão de show_char"),
+            ("Ação >", "Dicas de show_char"),
+            ("Ação >", "Solução de show_char"),
             ("Ação >", "Revisão do exame"),
         ):
             self.assertRegex(tela, rf"{prompt} \n{{8,}}    {titulo}\n")
-        self.assertLess(tela.index("Dica 1/2 |"), tela.index("Solução de Mostrar um caractere"))
-        self.assertLess(tela.index("Solução de Mostrar um caractere"), tela.index("Dica 2/2 |"))
+        self.assertLess(tela.index("Dica 1/2 |"), tela.index("Solução de show_char"))
+        self.assertLess(tela.index("Solução de show_char"), tela.index("Dica 2/2 |"))
         self.assertTrue((self.pasta / "solucoes/show_char/show_char.c").is_file())
 
     def test_treino_oferece_revisao_dos_exercicios_alcancados(self):
@@ -548,8 +560,8 @@ class SessaoTest(unittest.TestCase):
         self.assertLess(resumo, convite)
         lista = tela.split("Revisão do treino", 1)[1].split("Exercício >", 1)[0]
         for nome in nomes[:2]:
-            self.assertIn(titulo_exercicio(nome), lista)
-        self.assertNotIn(titulo_exercicio(nomes[2]), lista)
+            self.assertIn(nome_exibido(nome), lista)
+        self.assertNotIn(nome_exibido(nomes[2]), lista)
         self.assertIn("Exercício pulado.", tela[convite:])
         self.assertIn("Nenhuma entrega corrigida neste exercício.", tela[convite:])
         self.assertIn("Dica 1/", tela[convite:])

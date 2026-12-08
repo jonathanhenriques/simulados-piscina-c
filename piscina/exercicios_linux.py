@@ -3,8 +3,9 @@ from unicodedata import combining, normalize
 
 from .catalogo import GRUPOS_TERMINAL
 from .percursos import ASSUNTOS, CONTEXTOS
-from .titulos import TITULOS_MODELOS, TITULOS_PT
+from .titulos import TITULOS_MODELOS, TITULOS_PT, nome_exibido
 from .listas42 import LISTAS_42, TITULOS_42
+from .provas42 import APELIDOS_EXAME
 from .unificado import (
     DIFICULDADES_UNIFICADAS, EXERCICIOS_UNIFICADOS, MODULO_DO_EXERCICIO,
     MODULOS_UNIFICADOS, RENOMEADOS, ROTULO_DIFICULDADE,
@@ -80,9 +81,14 @@ EXERCICIOS_POR_TITULO = {
 }
 
 
+EXERCICIOS_POR_TITULO.update({normalizar_titulo(nome_exibido(nome)): nome for nome in BANCO_LINUX})
+
+
 def resolver_exercicio_linux(chave):
     if not chave:
         return None
+    chave = chave.strip().lower()
+    chave = APELIDOS_EXAME.get(chave.removesuffix(".c"), chave.removesuffix(".c"))
     if chave in BANCO_LINUX:
         return chave
     if chave in RENOMEADOS and RENOMEADOS[chave] in BANCO_LINUX:

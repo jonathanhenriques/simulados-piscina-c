@@ -21,7 +21,8 @@ export function starterCode(exercise, file, comment) {
   if (file !== exercise.files[0] || !file.endsWith(".c")) return "";
   const takesArgs = exercise.multiple || exercise.cases.some(({ args }) => args.length);
   const signature = exercise.prototype || (takesArgs ? "int main(int argc, char **argv)" : "int main(void)");
-  const include = attachment ? `#include "${attachment}"\n\n` : "";
+  const header = attachment ?? (exercise.prototype ? exercise.files.find((name) => name.endsWith(".h")) : null);
+  const include = header ? `#include "${header}"\n\n` : "";
   return `${include}${signature}\n{\n    /* ${comment} */\n}\n`;
 }
 
@@ -35,6 +36,24 @@ function pickRandom(list, exclude) {
   return pool[Math.floor(Math.random() * pool.length)];
 }
 
+const searchKey = (text) => text.toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g, "");
+
+export function searchExercises(catalog, query) {
+  const raw = query.trim().toLowerCase().replace(/\.c$/, "");
+  const key = searchKey(catalog.examAliases?.[raw] ?? raw);
+  if (!key) return [];
+  return Object.values(catalog.exercises).flatMap((item) => {
+    const title = searchKey(item.title.en.replace(/ \(Exam\)$/, ""));
+    const id = searchKey(item.name);
+    const previous = searchKey(item.previousTitle ?? "");
+    const rank = id === key || title === key ? 0
+      : id.startsWith(key) || title.startsWith(key) ? 1
+        : id.includes(key) || title.includes(key) || previous.includes(key) ? 2 : -1;
+    return rank < 0 ? [] : [{ name: item.name, rank }];
+  }).sort((a, b) => a.rank - b.rank || a.name.localeCompare(b.name))
+    .map(({ name }) => name);
+}
+
 export function createQuickPractice(catalog, { saved, save, savedReview, saveReview, escape, showDialog }) {
   const difficultyLabels = { easy: "diffEasy", medium: "diffMedium", hard: "diffHard" };
   const difficulties = Object.keys(difficultyLabels);
@@ -45,7 +64,12 @@ export function createQuickPractice(catalog, { saved, save, savedReview, saveRev
     .sort((a, b) => difficulties.indexOf(exerciseLevel(a)) - difficulties.indexOf(exerciseLevel(b)));
   const contexts = catalog.contexts;
   const lists = catalog.officialLists;
-  const themes = new Map([["", all], ...[...lists, ...contexts, ...catalog.modules].map(({ id, group }) => [id, group])]);
+  const examLevels = [
+    { id: "exam-all", name: { pt: "Todos os exercícios de exame", en: "All exam exercises" },
+      group: catalog.examLevels.flatMap(({ group }) => group) },
+    ...catalog.examLevels,
+  ];
+  const themes = new Map([["", all], ...[...examLevels, ...lists, ...contexts, ...catalog.modules].map(({ id, group }) => [id, group])]);
   const topics = new Map(catalog.topics.map(({ id, group }) => [id, new Set(group)]));
   const firstExercise = (names, exclude) => {
     const easiest = difficulties.find((level) => names.some((name) => exerciseLevel(name) === level));
@@ -61,7 +85,7 @@ export function createQuickPractice(catalog, { saved, save, savedReview, saveRev
   const pool = filteredGroup(theme, topic, difficulty);
   const renamed = catalog.renamedExercises;
   const lastExercise = renamed[saved?.exercise] ?? saved?.exercise;
-  const initial = pool.includes(lastExercise) ? lastExercise : /^(?:context|official)-/.test(theme) ? pool[0] : firstExercise(pool);
+  const initial = pool.includes(lastExercise) ? lastExercise : /^(?:context|official|exam)-/.test(theme) ? pool[0] : firstExercise(pool);
   const exam = restoreExam(saved?.exam, all, renamed);
   if (exam && !canOpenExamExercise(exam, exam.current)) exam.current = pendingExercise(exam);
   let archivedExam = restoreExam(savedReview, all, renamed);
@@ -286,8 +310,14 @@ export function createQuickPractice(catalog, { saved, save, savedReview, saveRev
             ${archivedExam && (!exam || examEnd) ? `<button type="button" data-quick-action="mode" data-value="review"
               aria-pressed="${Boolean(examEnd)}"${disabled}>${t("examReview")}</button>` : ""}
           </div>
-          ${exam ? "" : `${selectField("quickPath", "quick-theme", `
+          ${exam ? "" : `<form class="quick-search" role="search" id="quick-search">
+            <label for="quick-search-input">${t("quickSearch")}</label>
+            <input id="quick-search-input" type="search" placeholder="count_words" autocomplete="off" spellcheck="false"${disabled}>
+            <div class="quick-search-results" id="quick-search-results" hidden></div>
+          </form>
+          ${selectField("quickPath", "quick-theme", `
               <option value="">${t("quickAll")}</option>
+              <optgroup label="${t("quickExamLevels")}">${options(examLevels, state.theme)}</optgroup>
               <optgroup label="${t("quickOfficialLists")}">${options(lists, state.theme)}</optgroup>
               <optgroup label="${t("quickContexts")}">${options(contexts, state.theme)}</optgroup>
               <optgroup label="${t("quickThemes")}">${options(catalog.modules, state.theme)}</optgroup>
@@ -424,6 +454,43 @@ export function createQuickPractice(catalog, { saved, save, savedReview, saveRev
     commandText = "";
     persist();
     render();
+  }
+
+  function searchDetail(name) {
+    const level = catalog.exercises[name].examLevel;
+    const exam = catalog.examLevels.find(({ id }) => id === `exam-${level}`);
+    const memberships = lists.flatMap(({ name: label, group }) => {
+      const index = group.indexOf(name);
+      return index < 0 ? [] : [`${label[language]}/ex${String(index).padStart(2, "0")}`];
+    });
+    if (exam) memberships.push(`${t("quickExamLevels")} · ${exam.name[language]}`);
+    return memberships.join(" · ");
+  }
+
+  function paintSearch(input) {
+    const results = container.querySelector("#quick-search-results");
+    const matches = searchExercises(catalog, input.value);
+    results.hidden = !input.value.trim();
+    results.innerHTML = matches.length ? matches.slice(0, 12).map((name) => {
+      const detail = searchDetail(name);
+      return `<button type="button" data-quick-action="search" data-value="${escape(name)}">
+        <strong>${escape(exerciseTitle(name))}</strong>${detail ? `<small>${escape(detail)}</small>` : ""}
+      </button>`;
+    }).join("") : `<p role="status">${t("quickSearchEmpty")}</p>`;
+    if (matches.length > 12) results.insertAdjacentHTML("beforeend",
+      `<p role="status">${t("quickSearchMore", { count: matches.length })}</p>`);
+  }
+
+  function chooseSearch(name) {
+    if (!name || inExam() || busy) return;
+    if (!exerciseNames().includes(name)) {
+      const level = catalog.exercises[name].examLevel;
+      state.theme = level === null ? "" : `exam-${level}`;
+      state.topic = "";
+      state.difficulty = "";
+    }
+    choose(name);
+    container.querySelector("#quick-exercise-choice").focus({ preventScroll: true });
   }
 
   function choose(name) {
@@ -715,10 +782,13 @@ export function createQuickPractice(catalog, { saved, save, savedReview, saveRev
   }
 
   function onClick(event) {
+    const results = container.querySelector("#quick-search-results");
+    if (results && !event.target.closest("#quick-search")) results.hidden = true;
     const button = event.target.closest("[data-quick-action]");
     if (!button) return;
     const { quickAction: action, value } = button.dataset;
     if (action === "mode") changeMode(value);
+    else if (action === "search") chooseSearch(value);
     else if (action === "end-exam") endExam();
     else if (action === "tab") showTab(value);
     else if (action === "error") jumpToError();
@@ -739,6 +809,7 @@ export function createQuickPractice(catalog, { saved, save, savedReview, saveRev
   }
 
   function onInput(event) {
+    if (event.target.id === "quick-search-input") return paintSearch(event.target);
     if (event.target.id === "quick-command-input") commandText = event.target.value;
     if (event.target.id !== "quick-code" || event.target.readOnly) return;
     (drafts()[currentName()] ??= {})[selectedFile] = event.target.value;
@@ -755,6 +826,18 @@ export function createQuickPractice(catalog, { saved, save, savedReview, saveRev
   }
 
   function onKeydown(event) {
+    if (event.key === "Escape" && event.target.closest("#quick-search")) {
+      container.querySelector("#quick-search-results").hidden = true;
+      container.querySelector("#quick-search-input").focus();
+    }
+    if (event.key === "ArrowDown" && event.target.id === "quick-search-input") {
+      paintSearch(event.target);
+      const first = container.querySelector("#quick-search-results button");
+      if (first) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
     if (event.target.id === "quick-code" && (event.ctrlKey || event.metaKey) && event.key === "Enter") {
       event.preventDefault();
       run();
@@ -794,7 +877,7 @@ export function createQuickPractice(catalog, { saved, save, savedReview, saveRev
           const matches = exerciseNames();
           const current = currentName();
           const next = filter === "theme"
-            ? currentList() ? matches[0] : matches.find((name) => name !== current) ?? current
+            ? (currentList() || state.theme.startsWith("exam-")) ? matches[0] : matches.find((name) => name !== current) ?? current
             : pickRandom(matches, current);
           if (next !== current) choose(next);
           else {
@@ -807,7 +890,9 @@ export function createQuickPractice(catalog, { saved, save, savedReview, saveRev
       container.addEventListener("submit", (event) => {
         event.preventDefault();
         event.stopPropagation();
-        execute();
+        if (event.target.id === "quick-search") {
+          chooseSearch(searchExercises(catalog, container.querySelector("#quick-search-input").value)[0]);
+        } else if (event.target.id === "quick-command") execute();
       });
     },
   };

@@ -8,6 +8,7 @@ class Caso:
     saida: bytes
     stdin: bytes | None = None
     argv0: str | None = None
+    arquivos: tuple[tuple[str, str], ...] = ()
 
 
 @dataclass(frozen=True)
@@ -25,10 +26,11 @@ class Exercicio:
     preludio: str = ""
     argv0: str | None = None
     normalizacao: str | None = None
+    arquivo_entrega: str | None = None
 
     @property
     def arquivo(self):
-        return None if self.varios_arquivos else f"{self.nome}.c"
+        return None if self.varios_arquivos else self.arquivo_entrega or f"{self.nome}.c"
 
 
 BANCO = {}

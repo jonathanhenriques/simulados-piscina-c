@@ -33,12 +33,18 @@ export async function compileC(toolchain, exercise, sources, onlyFile, onCommand
     return invoke(toolchain.runClang, args, files);
   };
   const tree = { entrega: { ...sources } };
+  const options = exercise.name === "ft_list_remove_if"
+    ? [...OPTIONS, "-Wno-deprecated-non-prototype"]
+    : OPTIONS;
   const names = onlyFile ? [onlyFile] : Object.keys(sources).filter((name) => name.endsWith(".c")).sort();
   if (exercise.prototype) {
     const [name, content] = exercise.attachment || [];
     if (name) tree.entrega[name] = content;
-    const include = name ? `#include "entrega/${name}"\n` : "";
-    tree["assinatura.h"] = `${include}${exercise.prototype};\n`;
+    const headers = exercise.files.filter((file) => file.endsWith(".h"));
+    if (name) headers.push(name);
+    const include = headers.map((file) => `#include "entrega/${file}"\n`).join("");
+    const standard = exercise.prototype.includes("size_t") ? "#include <stddef.h>\n" : "";
+    tree["assinatura.h"] = `${standard}${include}${exercise.prototype};\n`;
   }
   const objects = {};
   const defines = new Set();
@@ -57,7 +63,7 @@ export async function compileC(toolchain, exercise, sources, onlyFile, onCommand
     }
     const signature = exercise.prototype ? ["-include", "assinatura.h"] : [];
     const compiled = await clang([
-      "clang", ...OPTIONS, ...signature, "-c", `entrega/${name}`, "-o", object,
+      "clang", ...options, ...signature, "-c", `entrega/${name}`, "-o", object,
     ], tree);
     if (!compiled.output?.[object]) {
       return { kind: "compile", file: name, raw: compiled.stderr || compiled.error };
@@ -82,7 +88,7 @@ export async function compileC(toolchain, exercise, sources, onlyFile, onCommand
     input.push("teste.c");
   }
   const linked = await clang([
-    "clang", ...OPTIONS, "-I", "entrega", ...input, "-Wl,--max-memory=67108864", "-o", "programa.wasm",
+    "clang", ...options, "-I", "entrega", ...input, "-Wl,--max-memory=67108864", "-o", "programa.wasm",
   ], { ...tree, ...objects });
   if (!linked.output?.["programa.wasm"]) return { kind: "link", raw: linked.stderr || linked.error };
   return { kind: "built", wasm: linked.output["programa.wasm"] };
