@@ -9,7 +9,7 @@
 
 ## No Linux
 
-1. Na raiz do projeto, rode `./exameshell`. A opção **1. Exame** abre uma prova de cinco horas com dez exercícios e dez pontos por acerto. Em **2. Treino**, escolha **Treino variado**, **Modelos e assuntos** ou **Por dificuldade**. Para escolher um recorte de exame pelo terminal, use, por exemplo, `./exameshell --exame 3`.
+1. Na raiz do projeto, rode `./exameshell`. A opção **1. Exame** abre uma prova de cinco horas com dez exercícios e dez pontos por acerto. Em **2. Treino**, abra **Buscar exercício**, digite parte do nome e escolha o número na lista. Aperte Enter com a busca vazia para listar todo o catálogo. Para abrir direto pelo nome, use `./exameshell --treino count_words`. Para escolher um recorte de exame, use, por exemplo, `./exameshell --exame 3`.
 2. Abra o arquivo `subject.<exercício>.txt` na pasta indicada pelo terminal. Ele informa o nome do exercício, os arquivos esperados, as funções permitidas e traz exemplos.
 3. Crie a subpasta de entrega em `rendu/` com o nome do exercício e salve nela o arquivo indicado. Use o comando com `cc -Wall -Wextra -Werror` indicado no enunciado e no `grademe`. Envie quando a compilação terminar sem erros. Para testar uma função sem `main`, use a opção `-c`. O corretor fornece a `main` de teste. Exercícios de programa pedem a `main` na entrega. Se o exercício trouxer um cabeçalho, copie o anexo de `subjects/` para compilar manualmente.
 4. Digite `grademe` no simulador para conferir os passos de entrega. Depois do `git push`, confirme com `s` ou `y`. A espera simulada é de cinco segundos. O terminal mostra **Sucesso** ou **Falha** e indica o caminho do trace. Após a aprovação, pressione Enter para avançar.

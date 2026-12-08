@@ -510,6 +510,29 @@ class SessaoTest(unittest.TestCase):
         self.assertIn("Arquivos esperados: spot_marker.c", subject.read_text())
         self.assertIn("cc -Wall -Wextra -Werror spot_marker.c", subject.read_text())
 
+    def test_treino_busca_por_nome_e_preserva_variantes(self):
+        saida = self.terminal("6\ncount wrods\n0\n", "--treino")
+        self.assertIn("Resultados da busca", saida)
+        self.assertIn("0. count_words", saida)
+        self.assertIn("Exercícios resolvidos  0/1", saida)
+        enunciado, = self.pasta.glob("t01/subjects/*/subject.*.txt")
+        self.assertEqual(enunciado.parent.name, "count_words")
+
+        variantes = self.terminal("6\nFT ATO\n1\n", "--treino")
+        self.assertIn("0. ft_atoi · C04", variantes)
+        self.assertIn("1. ft_atoi (Exam) · Exame", variantes)
+        assunto, = self.pasta.glob("t02/subjects/*/subject.*.txt")
+        self.assertEqual(assunto.parent.name, "ft_atoi_exam")
+
+    def test_treino_busca_permite_refazer_e_escolher_ultimo_do_catalogo(self):
+        ultimo = len(BANCO_LINUX) - 1
+        saida = self.terminal(f"6\nxyz987654321\nvoltar\n6\n\n{ultimo}\n", "--treino")
+        self.assertIn("Nenhum exercício encontrado.", saida)
+        self.assertIn("0. add_decimal_strings", saida)
+        self.assertIn(f"{ultimo}. write_with_alphabet", saida)
+        enunciado, = self.pasta.glob("t01/subjects/*/subject.*.txt")
+        self.assertEqual(enunciado.parent.name, "write_with_alphabet")
+
     def test_dicas_progressivas_e_solucoes_depois_do_exame(self):
         treino = self.terminal("\ndica\n\ndica\n\nfinish\ns\n", "--treino", "clamp_value")
         self.assertLess(treino.index("Dica 1/2 |"), treino.index("Dica 2/2 |"))

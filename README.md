@@ -22,6 +22,8 @@ Compartilhe a pasta `simulado-piscina-c`. Depois de extrair ou copiar a pasta, e
 
 No menu, escolha **1. Exame** para começar uma prova de cinco horas com dez exercícios. Cada acerto vale dez pontos. Em **2. Treino**, pratique sem limite de tempo.
 
+Em **Treino → Buscar exercício**, digite um nome, como `count_words`, ou parte dele. A busca aceita espaços no lugar de sublinhados e sugere nomes próximos quando não encontra uma correspondência. Aperte Enter com a busca vazia para listar todo o catálogo. Digite o número do exercício para praticá-lo.
+
 As pastas `subjects/`, `rendu/` e `traces/` ficam juntas em `Documentos/Simulados/p01/`. Digite `subject`, `rendu` ou `trace` no prompt `exam>` para abrir uma nova janela de terminal na pasta correspondente.
 
 Use `./exameshell --lista C07` para treinar uma lista da 42 em ordem. Veja os exercícios de exame com `./exameshell --listar-exame`, pratique um nível com `./exameshell --nivel-exame 2` ou abra um exercício com `./exameshell --treino count_words`. As variantes de prova têm a indicação **(Exam)** e um identificador próprio, como `ft_atoi_exam`.

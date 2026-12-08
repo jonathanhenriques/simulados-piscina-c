@@ -1,11 +1,13 @@
 """Catálogo do terminal Linux, com os mesmos temas e dificuldades da Web."""
+from difflib import SequenceMatcher
+from itertools import chain
 from unicodedata import combining, normalize
 
 from .catalogo import GRUPOS_TERMINAL
 from .percursos import ASSUNTOS, CONTEXTOS
 from .titulos import TITULOS_MODELOS, TITULOS_PT, nome_exibido
 from .listas42 import LISTAS_42, TITULOS_42
-from .provas42 import APELIDOS_EXAME
+from .provas42 import APELIDOS_EXAME, NOMES_EXAME
 from .unificado import (
     DIFICULDADES_UNIFICADAS, EXERCICIOS_UNIFICADOS, MODULO_DO_EXERCICIO,
     MODULOS_UNIFICADOS, RENOMEADOS, ROTULO_DIFICULDADE,
@@ -82,6 +84,48 @@ EXERCICIOS_POR_TITULO = {
 
 
 EXERCICIOS_POR_TITULO.update({normalizar_titulo(nome_exibido(nome)): nome for nome in BANCO_LINUX})
+
+
+def _chave_busca(texto):
+    texto = normalizar_titulo(texto).removesuffix(".c")
+    return "".join(c for c in texto if c.isalnum())
+
+
+def buscar_exercicios_linux(texto):
+    catalogo = sorted(BANCO_LINUX, key=lambda nome: nome_exibido(nome).casefold())
+    if not texto.strip():
+        return catalogo
+    consulta = _chave_busca(texto)
+    if not consulta:
+        return []
+
+    chaves = {nome: {_chave_busca(nome)} for nome in catalogo}
+    for apelido, nome in chain(EXERCICIOS_POR_TITULO.items(), RENOMEADOS.items(), APELIDOS_EXAME.items()):
+        if nome in chaves:
+            chaves[nome].add(_chave_busca(apelido))
+    for nome, nome_de_prova in NOMES_EXAME.items():
+        chaves[nome].add(_chave_busca(nome_de_prova))
+
+    diretos = []
+    for nome in catalogo:
+        nomes = chaves[nome]
+        if consulta in nomes:
+            diretos.append((0, nome))
+        elif any(n.startswith(consulta) for n in nomes):
+            diretos.append((1, nome))
+        elif any(consulta in n for n in nomes):
+            diretos.append((2, nome))
+    if diretos:
+        return [nome for _, nome in sorted(diretos, key=lambda item: item[0])]
+    if len(consulta) < 4:
+        return []
+
+    semelhantes = []
+    for nome in catalogo:
+        nota = max(SequenceMatcher(None, consulta, n).ratio() for n in chaves[nome])
+        if nota >= 0.76:
+            semelhantes.append((nota, nome))
+    return [nome for _, nome in sorted(semelhantes, key=lambda item: -item[0])]
 
 
 def resolver_exercicio_linux(chave):

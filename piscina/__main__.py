@@ -20,7 +20,7 @@ from .dicas import dicas_para
 from .exercicios_linux import (
     ALIASES_TEMAS, ASSUNTOS_TREINO, BANCO_LINUX, CONTEXTOS_TREINO,
     DIFICULDADES_LINUX, LISTAS_42_TREINO, MODULO_DO_EXERCICIO, NIVEIS, ORDEM_PRATICA, TEMAS,
-    filtrar_treino, resolver_assunto, resolver_exercicio_linux,
+    buscar_exercicios_linux, filtrar_treino, resolver_assunto, resolver_exercicio_linux,
 )
 from .entrega_git import corrigir_enviado, iniciar_git
 from .sessao import (
@@ -623,7 +623,7 @@ def _resolver_tema(valor):
     return None
 
 
-def escolher_filtro(rotulo, opcoes, *, inicio=1):
+def escolher_filtro(rotulo, opcoes, *, inicio=1, ao_apertar_enter="todos"):
     titulo_menu(rotulo, nova_tela=True)
     itens = [f"{i:2}. {titulo}" for i, (_, titulo) in enumerate(opcoes, inicio)]
     largura = max(map(len, itens)) + 3
@@ -638,12 +638,12 @@ def escolher_filtro(rotulo, opcoes, *, inicio=1):
             escrever(item)
     ultimo = inicio + len(opcoes) - 1
     instrucoes = f"Digite um número de {inicio} a {ultimo}."
-    escrever(f"\n{instrucoes} Aperte Enter para todos.\n")
+    escrever(f"\n{instrucoes} Aperte Enter para {ao_apertar_enter}.\n")
     while True:
         escolha = ler_entrada(destacar(f"{rotulo} > ", "amarelo"))
         if not escolha:
             return None
-        if escolha.isascii() and escolha.isdecimal() and len(escolha) <= 2:
+        if escolha.isascii() and escolha.isdecimal() and len(escolha) <= max(2, len(str(ultimo))):
             numero = int(escolha)
             if inicio <= numero <= ultimo:
                 return opcoes[numero - inicio][0]
@@ -677,6 +677,25 @@ def treino_nivel_exame(nivel):
     return f"Treino · Exame · {rotulo}", list(grupo)
 
 
+def escolher_exercicio():
+    titulo_menu("Buscar exercício", nova_tela=True)
+    escrever("Digite um nome, parte do nome ou Enter para ver o catálogo completo.\n"
+             "Digite voltar para retornar ao menu de treino.\n")
+    while True:
+        consulta = ler_entrada(destacar("Busca > ", "amarelo"))
+        if consulta.casefold() == "voltar":
+            return None
+        nomes = buscar_exercicios_linux(consulta)
+        if not nomes:
+            escrever("Nenhum exercício encontrado.")
+            continue
+        rotulo = "Resultados da busca" if consulta else "Catálogo de exercícios"
+        opcoes = [(nome, f"{nome_exibido(nome)} · {MODULO_DO_EXERCICIO[nome]}") for nome in nomes]
+        escolhido = escolher_filtro(rotulo, opcoes, inicio=0, ao_apertar_enter="refazer a busca")
+        if escolhido is not None:
+            return escolhido
+
+
 def escolher_treino(valor, dificuldade=None):
     tema = _resolver_tema(valor)
     if tema:
@@ -687,7 +706,7 @@ def escolher_treino(valor, dificuldade=None):
     if valor:
         resolvido = resolver_exercicio_linux(valor)
         return TREINO_LIVRE[0], [resolvido or valor]
-    if not dificuldade:
+    while not dificuldade:
         titulo_menu("Treino", nova_tela=True)
         tipo = perguntar_opcao((
             ("Treino variado", "Dez exercícios sorteados."),
@@ -695,6 +714,7 @@ def escolher_treino(valor, dificuldade=None):
             ("Por dificuldade", "Escolha entre fácil, médio e difícil."),
             ("Listas da 42", "Pratique C00 a C08 na ordem de entrega."),
             ("Exame por nível", "Pratique questões de exame agrupadas por nível."),
+            ("Buscar exercício", "Encontre um exercício pelo nome e pratique só ele."),
         ))
         if tipo == "1":
             return TREINO_LIVRE[0], None
@@ -710,6 +730,11 @@ def escolher_treino(valor, dificuldade=None):
             opcoes = [(nivel, rotulo_nivel(nivel)) for nivel in NIVEIS_EXAME]
             nivel = escolher_filtro("Exame por nível", opcoes, inicio=0)
             return treino_nivel_exame(nivel or "todos")
+        if tipo == "6":
+            nome = escolher_exercicio()
+            if nome is not None:
+                return TREINO_LIVRE[0], [nome]
+            continue
         dificuldade = escolher_dificuldade()
     return f"Treino · {ROTULO_DIFICULDADE[dificuldade]}", sortear_por_dificuldade(dificuldade)
 
@@ -739,6 +764,7 @@ def main():
         print("Use --listar-exame para ver todos os nomes ou --listar-exame 2 para ver o nível 2.")
         print("Use --nivel-exame 0–5, relatos ou todos para treinar as questões de exame.")
         print("Use --lista C00 até C08 para praticar a lista da 42 na ordem dos exercícios.")
+        print("Em Treino, escolha Buscar exercício para procurar nomes e abrir um exercício.")
         print("Use --treino [0..13, fora-dos-temas ou EXERCÍCIO] e opcionalmente --dificuldade.")
         print('Para abrir pelo título, use --treino "Buscar marcador".')
         print("Para combinar filtros de treino, use --contexto C01 --assunto ponteiros --dificuldade facil.")
