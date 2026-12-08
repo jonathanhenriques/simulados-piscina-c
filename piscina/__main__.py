@@ -39,11 +39,17 @@ CREDITO = f"{NOME_PROJETO} · Criado com  ❤️  por Jonathan"
 CORES = {"ciano": 96, "amarelo": 93, "verde": 92, "vermelho": 91}
 CONFIRMACOES = {"s", "sim", "y", "yes"}
 PASTAS_TERMINAL = {"rendu": "rendu", "trace": "traces", "subject": "subjects"}
-COMANDOS = ("status", "grademe", "finish")
+SAIDAS_SESSAO = ("finish", "menu", "sair")
+COMANDOS = ("status", "grademe", *SAIDAS_SESSAO)
 COMANDOS_TREINO = ("pular", "dica", "solucao")
+VOLTAR = object()
 
 
 class TempoEsgotado(Exception):
+    pass
+
+
+class NavegacaoMenu(Exception):
     pass
 
 
@@ -107,6 +113,23 @@ def escrever(texto="", *, flush=False):
     print(indent(texto, "    "), flush=flush)
 
 
+def mostrar_navegacao(*, voltar=None, principal=False):
+    opcoes = [("sair", "Encerrar")]
+    if not principal:
+        opcoes.insert(0, ("menu", "Menu principal"))
+    if voltar:
+        opcoes.insert(0, ("voltar", voltar))
+    escrever("  |  ".join(f"{destacar(comando, 'amarelo')} · {rotulo}" for comando, rotulo in opcoes) + "\n")
+
+
+def ler_opcao_menu(mensagem):
+    resposta = ler_entrada(mensagem)
+    comando = resposta.casefold()
+    if comando in {"menu", "sair"}:
+        raise NavegacaoMenu(comando)
+    return VOLTAR if comando == "voltar" else resposta
+
+
 def titulo_menu(titulo, *, nova_tela=False):
     if nova_tela and terminal_interativo():
         limpar_terminal()
@@ -125,6 +148,8 @@ def mostrar_comandos(treino, largura):
         ("status", "Ver progresso e tempo"),
         ("grademe", "Pedir a correção"),
         ("finish", "Encerrar a sessão"),
+        ("menu", "Encerrar e voltar ao menu principal"),
+        ("sair", "Encerrar e fechar o simulador"),
     ]
     if treino:
         comandos += [
@@ -386,6 +411,7 @@ def jogar(pasta, sessao, remoto, *, com_solucoes=False):
     exercicio_preparado = None
     resultados = {}
     indice_dica = 0
+    destino_saida = None
     comandos = COMANDOS + COMANDOS_TREINO if sessao.treino else COMANDOS
     try:
         while not sessao.encerramento:
@@ -430,13 +456,16 @@ def jogar(pasta, sessao, remoto, *, com_solucoes=False):
             elif comando == "solucao":
                 mostrar_solucao(pasta, exercicio)
                 ler_entrada("Pressione Enter para voltar. ", sessao.prazo)
-            elif comando == "finish":
+            elif comando in SAIDAS_SESSAO:
                 limpar_terminal()
                 modo = "o treino" if sessao.treino else "a prova"
-                pergunta = f"{destacar('Encerrar', 'vermelho')} {modo}? [s/N] "
+                destino = {"menu": " e voltar ao menu principal", "sair": " e fechar o simulador"}
+                pergunta = f"{destacar('Encerrar', 'vermelho')} {modo}{destino.get(comando, '')}? [s/N] "
                 resposta = ler_entrada(pergunta, sessao.prazo)
                 if resposta.lower() in CONFIRMACOES:
                     sessao.encerramento = "manual"
+                    if comando != "finish":
+                        destino_saida = comando
     except TempoEsgotado:
         sessao.encerramento = "prazo"
     except (KeyboardInterrupt, EOFError):
@@ -449,15 +478,21 @@ def jogar(pasta, sessao, remoto, *, com_solucoes=False):
             for exercicio in atingidos:
                 copiar_solucao(pasta, exercicio)
             escrever(f"Soluções da revisão  {caminho_curto(pasta / 'solucoes')}/")
-        if terminal_interativo() and sys.stdin.isatty():
+        if destino_saida is None and terminal_interativo() and sys.stdin.isatty():
             revisar(pasta, atingidos, resultados, treino=sessao.treino)
+    if destino_saida:
+        raise NavegacaoMenu(destino_saida)
 
 
 def revisar(pasta, exercicios, resultados, *, treino=False):
     modo = "treino" if treino else "exame"
     niveis = {str(nivel): exercicio for nivel, exercicio in enumerate(exercicios, 1)}
     try:
-        if ler_entrada(f"Abrir a revisão do {modo}? [s/N] ").lower() not in CONFIRMACOES:
+        mostrar_navegacao()
+        escolha = ler_opcao_menu(f"Abrir a revisão do {modo}? [s/N] ")
+        if escolha is VOLTAR:
+            raise NavegacaoMenu("menu")
+        if escolha.lower() not in CONFIRMACOES:
             return
         while True:
             titulo_menu(f"Revisão do {modo}", nova_tela=True)
@@ -465,9 +500,14 @@ def revisar(pasta, exercicios, resultados, *, treino=False):
                 escrever(f"  {nivel:>2}. {nome_exibido(exercicio.nome)}")
             instrucoes = f"Digite um número de 1 a {len(niveis)}." if len(niveis) > 1 else "Digite 1."
             escrever(f"\n{instrucoes} Aperte Enter para sair.\n")
+            mostrar_navegacao()
             prompt = destacar("Exercício > ", "amarelo")
-            while (escolha := ler_entrada(prompt)) and escolha not in niveis:
+            escolha = ler_opcao_menu(prompt)
+            while escolha and escolha is not VOLTAR and escolha not in niveis:
                 escrever(instrucoes)
+                escolha = ler_opcao_menu(prompt)
+            if escolha is VOLTAR:
+                raise NavegacaoMenu("menu")
             if not escolha:
                 return
             exercicio = niveis[escolha]
@@ -490,9 +530,11 @@ def revisar_exercicio(pasta, exercicio, resultado):
         ):
             escrever(f"{destacar(comando.ljust(9), 'amarelo')}{descricao}")
         escrever()
-        comando = ler_entrada(destacar("Ação > ", "amarelo")).lower()
-        if not comando:
+        mostrar_navegacao(voltar="Voltar à lista")
+        escolha = ler_opcao_menu(destacar("Ação > ", "amarelo"))
+        if escolha is VOLTAR or not escolha:
             return
+        comando = escolha.lower()
         if comando == "dica":
             titulo_menu(f"Dicas de {nome_exibido(exercicio.nome)}", nova_tela=True)
             indice_dica = mostrar_dica(exercicio, indice_dica)
@@ -547,7 +589,7 @@ MAPA_DIFICULDADE_CLI = {
 }
 
 
-def perguntar_opcao(opcoes):
+def perguntar_opcao(opcoes, *, voltar=None, principal=False):
     validas = {str(i) for i in range(1, len(opcoes) + 1)}
     for numero, (titulo, descricao) in enumerate(opcoes, 1):
         escrever(f"{destacar(f'{numero}.', 'amarelo')} {destacar(titulo, 'ciano')}")
@@ -555,9 +597,10 @@ def perguntar_opcao(opcoes):
             escrever(f"   {descricao}")
         if descricao or numero == len(opcoes):
             escrever()
+    mostrar_navegacao(voltar=voltar, principal=principal)
     while True:
-        opcao = ler_entrada(destacar("Escolha > ", "amarelo"))
-        if opcao in validas:
+        opcao = ler_opcao_menu(destacar("Escolha > ", "amarelo"))
+        if opcao in validas or (opcao is VOLTAR and voltar):
             return opcao
         intervalo = " ou ".join(sorted(validas)) if len(validas) <= 2 else f"de 1 a {len(validas)}"
         escrever(f"Digite {intervalo}.")
@@ -603,8 +646,9 @@ def sortear_por_dificuldade(nivel, quantidade=10):
 
 def escolher_dificuldade():
     titulo_menu("Dificuldade", nova_tela=True)
-    opcao = perguntar_opcao(tuple((rotulo, "") for rotulo in ROTULO_DIFICULDADE.values()))
-    return tuple(ROTULO_DIFICULDADE)[int(opcao) - 1]
+    opcao = perguntar_opcao(tuple((rotulo, "") for rotulo in ROTULO_DIFICULDADE.values()),
+                            voltar="Voltar ao treino")
+    return VOLTAR if opcao is VOLTAR else tuple(ROTULO_DIFICULDADE)[int(opcao) - 1]
 
 
 def _resolver_tema(valor):
@@ -623,7 +667,7 @@ def _resolver_tema(valor):
     return None
 
 
-def escolher_filtro(rotulo, opcoes, *, inicio=1, ao_apertar_enter="todos"):
+def escolher_filtro(rotulo, opcoes, *, inicio=1, ao_apertar_enter="todos", voltar="Voltar ao treino"):
     titulo_menu(rotulo, nova_tela=True)
     itens = [f"{i:2}. {titulo}" for i, (_, titulo) in enumerate(opcoes, inicio)]
     largura = max(map(len, itens)) + 3
@@ -639,8 +683,11 @@ def escolher_filtro(rotulo, opcoes, *, inicio=1, ao_apertar_enter="todos"):
     ultimo = inicio + len(opcoes) - 1
     instrucoes = f"Digite um número de {inicio} a {ultimo}."
     escrever(f"\n{instrucoes} Aperte Enter para {ao_apertar_enter}.\n")
+    mostrar_navegacao(voltar=voltar)
     while True:
-        escolha = ler_entrada(destacar(f"{rotulo} > ", "amarelo"))
+        escolha = ler_opcao_menu(destacar(f"{rotulo} > ", "amarelo"))
+        if escolha is VOLTAR:
+            return VOLTAR
         if not escolha:
             return None
         if escolha.isascii() and escolha.isdecimal() and len(escolha) <= max(2, len(str(ultimo))):
@@ -652,16 +699,28 @@ def escolher_filtro(rotulo, opcoes, *, inicio=1, ao_apertar_enter="todos"):
 
 def escolher_filtros():
     modelos = [(codigo, codigo) for codigo in CONTEXTOS_TREINO]
-    contexto = escolher_filtro("Modelo de lista", modelos, inicio=0)
-    assuntos = [(codigo, titulo) for codigo, (titulo, _) in ASSUNTOS_TREINO.items()
-                if codigo != "ponteiros" and filtrar_treino(contexto, codigo)[1]]
-    assunto = escolher_filtro("Assunto", assuntos) if assuntos else None
-    dificuldades = [(codigo, rotulo) for codigo, rotulo in ROTULO_DIFICULDADE.items()
-                    if filtrar_treino(contexto, assunto, codigo)[1]]
-    dificuldade = escolher_filtro("Dificuldade", dificuldades) if len(dificuldades) > 1 else None
-    if any((contexto, assunto, dificuldade)):
-        return filtrar_treino(contexto, assunto, dificuldade)
-    return TREINO_LIVRE[0], None
+    while True:
+        contexto = escolher_filtro("Modelo de lista", modelos, inicio=0)
+        if contexto is VOLTAR:
+            return VOLTAR
+        assuntos = [(codigo, titulo) for codigo, (titulo, _) in ASSUNTOS_TREINO.items()
+                    if codigo != "ponteiros" and filtrar_treino(contexto, codigo)[1]]
+        while True:
+            assunto = escolher_filtro("Assunto", assuntos, voltar="Voltar ao modelo de lista") if assuntos else None
+            if assunto is VOLTAR:
+                break
+            dificuldades = [(codigo, rotulo) for codigo, rotulo in ROTULO_DIFICULDADE.items()
+                            if filtrar_treino(contexto, assunto, codigo)[1]]
+            anterior = "Voltar ao assunto" if assuntos else "Voltar ao modelo de lista"
+            dificuldade = (escolher_filtro("Dificuldade", dificuldades, voltar=anterior)
+                           if len(dificuldades) > 1 else None)
+            if dificuldade is VOLTAR:
+                if assuntos:
+                    continue
+                break
+            if any((contexto, assunto, dificuldade)):
+                return filtrar_treino(contexto, assunto, dificuldade)
+            return TREINO_LIVRE[0], None
 
 
 def treino_lista_42(codigo, dificuldade=None):
@@ -678,21 +737,22 @@ def treino_nivel_exame(nivel):
 
 
 def escolher_exercicio():
-    titulo_menu("Buscar exercício", nova_tela=True)
-    escrever("Digite um nome, parte do nome ou Enter para ver o catálogo completo.\n"
-             "Digite voltar para retornar ao menu de treino.\n")
     while True:
-        consulta = ler_entrada(destacar("Busca > ", "amarelo"))
-        if consulta.casefold() == "voltar":
-            return None
-        nomes = buscar_exercicios_linux(consulta)
-        if not nomes:
+        titulo_menu("Buscar exercício", nova_tela=True)
+        escrever("Digite um nome, parte do nome ou Enter para ver o catálogo completo.\n")
+        mostrar_navegacao(voltar="Voltar ao treino")
+        while True:
+            consulta = ler_opcao_menu(destacar("Busca > ", "amarelo"))
+            if consulta is VOLTAR:
+                return VOLTAR
+            nomes = buscar_exercicios_linux(consulta)
+            if nomes:
+                break
             escrever("Nenhum exercício encontrado.")
-            continue
         rotulo = "Resultados da busca" if consulta else "Catálogo de exercícios"
         opcoes = [(nome, f"{nome_exibido(nome)} · {MODULO_DO_EXERCICIO[nome]}") for nome in nomes]
-        escolhido = escolher_filtro(rotulo, opcoes, inicio=0, ao_apertar_enter="refazer a busca")
-        if escolhido is not None:
+        escolhido = escolher_filtro(rotulo, opcoes, inicio=0, ao_apertar_enter="refazer a busca", voltar="Voltar à busca")
+        if escolhido is not None and escolhido is not VOLTAR:
             return escolhido
 
 
@@ -715,13 +775,20 @@ def escolher_treino(valor, dificuldade=None):
             ("Listas da 42", "Pratique C00 a C08 na ordem de entrega."),
             ("Exame por nível", "Pratique questões de exame agrupadas por nível."),
             ("Buscar exercício", "Encontre um exercício pelo nome e pratique só ele."),
-        ))
+        ), voltar="Voltar ao menu principal")
+        if tipo is VOLTAR:
+            raise NavegacaoMenu("menu")
         if tipo == "1":
             return TREINO_LIVRE[0], None
         if tipo == "2":
-            return escolher_filtros()
+            selecao = escolher_filtros()
+            if selecao is VOLTAR:
+                continue
+            return selecao
         if tipo == "4":
             codigo = escolher_filtro("Listas da 42", [(c, c) for c in LISTAS_42_TREINO], inicio=0)
+            if codigo is VOLTAR:
+                continue
             if codigo:
                 return treino_lista_42(codigo)
             return "Treino · Listas da 42", list(dict.fromkeys(
@@ -729,13 +796,17 @@ def escolher_treino(valor, dificuldade=None):
         if tipo == "5":
             opcoes = [(nivel, rotulo_nivel(nivel)) for nivel in NIVEIS_EXAME]
             nivel = escolher_filtro("Exame por nível", opcoes, inicio=0)
+            if nivel is VOLTAR:
+                continue
             return treino_nivel_exame(nivel or "todos")
         if tipo == "6":
             nome = escolher_exercicio()
-            if nome is not None:
+            if nome is not VOLTAR:
                 return TREINO_LIVRE[0], [nome]
             continue
-        dificuldade = escolher_dificuldade()
+        nivel = escolher_dificuldade()
+        if nivel is not VOLTAR:
+            dificuldade = nivel
     return f"Treino · {ROTULO_DIFICULDADE[dificuldade]}", sortear_por_dificuldade(dificuldade)
 
 
@@ -765,6 +836,7 @@ def main():
         print("Use --nivel-exame 0–5, relatos ou todos para treinar as questões de exame.")
         print("Use --lista C00 até C08 para praticar a lista da 42 na ordem dos exercícios.")
         print("Em Treino, escolha Buscar exercício para procurar nomes e abrir um exercício.")
+        print("Nos submenus, use voltar para retornar, menu para ir ao início ou sair para fechar.")
         print("Use --treino [0..13, fora-dos-temas ou EXERCÍCIO] e opcionalmente --dificuldade.")
         print('Para abrir pelo título, use --treino "Buscar marcador".')
         print("Para combinar filtros de treino, use --contexto C01 --assunto ponteiros --dificuldade facil.")
@@ -826,31 +898,41 @@ def main():
         parser.exit(1, f"Ferramentas ausentes: {', '.join(faltam)}. Instale as ferramentas indicadas.\n")
 
     raiz = (args.workspace or pasta_documentos() / "Simulados").expanduser().resolve()
+    abrir_exame = args.exame is not None
+    abrir_treino = args.treino is not None or treino_filtrado is not None
     try:
         raiz.mkdir(parents=True, exist_ok=True)
-        titulo_menu(NOME_PROJETO)
-        exame = args.exame is not None
-        if not exame and args.treino is None and treino_filtrado is None:
-            _, minutos, pontos = PROVA_LOCAL
-            duracao = f"{minutos // 60} horas" if minutos % 60 == 0 else f"{minutos} minutos"
-            exame = perguntar_opcao((
-                ("Exame", f"{PROVA_QUANTIDADE} exercícios · {duracao} · {pontos} pontos por acerto"),
-                ("Treino", "Sem limite de tempo."),
-            )) == "1"
-        if exame:
-            recorte = recorte or "all"
-            perfil = PROVA_LOCAL
-        else:
-            nome_treino, selecionados = treino_filtrado or escolher_treino(valor_treino, dificuldade=dificuldade_cli)
-            if selecionados == []:
-                parser.error("Nenhum exercício coincide com os filtros escolhidos.")
-            perfil = TREINO_LIVRE if selecionados is None else None
-        if perfil:
-            pasta, sessao = criar_sorteada(raiz, perfil, recorte=recorte)
-        else:
-            pasta, sessao = criar(raiz, nome_treino, selecionados)
-        remoto = iniciar_git(pasta)
-        jogar(pasta, sessao, remoto, com_solucoes=args.solucoes)
+        while True:
+            try:
+                titulo_menu(NOME_PROJETO)
+                exame = abrir_exame
+                if not abrir_exame and not abrir_treino:
+                    _, minutos, pontos = PROVA_LOCAL
+                    duracao = f"{minutos // 60} horas" if minutos % 60 == 0 else f"{minutos} minutos"
+                    exame = perguntar_opcao((
+                        ("Exame", f"{PROVA_QUANTIDADE} exercícios · {duracao} · {pontos} pontos por acerto"),
+                        ("Treino", "Sem limite de tempo."),
+                    ), principal=True) == "1"
+                if exame:
+                    pasta, sessao = criar_sorteada(raiz, PROVA_LOCAL, recorte=recorte or "all")
+                else:
+                    nome_treino, selecionados = treino_filtrado or escolher_treino(valor_treino, dificuldade=dificuldade_cli)
+                    if selecionados == []:
+                        parser.error("Nenhum exercício coincide com os filtros escolhidos.")
+                    if selecionados is None:
+                        pasta, sessao = criar_sorteada(raiz, TREINO_LIVRE)
+                    else:
+                        pasta, sessao = criar(raiz, nome_treino, selecionados)
+                remoto = iniciar_git(pasta)
+                jogar(pasta, sessao, remoto, com_solucoes=args.solucoes)
+            except NavegacaoMenu as pedido:
+                if pedido.args[0] == "sair":
+                    print("\nSimulador fechado.")
+                    break
+                abrir_exame = abrir_treino = False
+                recorte = treino_filtrado = valor_treino = dificuldade_cli = None
+            else:
+                break
     except (KeyboardInterrupt, EOFError):
         print("\nSimulador fechado.")
     except subprocess.CalledProcessError as erro:

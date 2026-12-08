@@ -439,7 +439,7 @@ class SessaoTest(unittest.TestCase):
         self.assertIn("3. Por dificuldade\n       Escolha entre fácil, médio e difícil.\n", saida_dif)
         self.assertIn("4. Listas da 42\n       Pratique C00 a C08 na ordem de entrega.", saida_dif)
         self.assertIn("5. Exame por nível", saida_dif)
-        self.assertIn("1. Fácil\n    2. Médio\n    3. Difícil\n\n    Escolha > ", saida_dif)
+        self.assertIn("1. Fácil\n    2. Médio\n    3. Difícil\n\n", saida_dif)
         self.assertIn("Treino · Difícil", saida_dif)
         enunciado_dif, = self.pasta.glob("t02/subjects/*/subject.*.txt")
         self.assertEqual(DIFICULDADES_LINUX[enunciado_dif.parent.name], "Difícil")
@@ -526,12 +526,40 @@ class SessaoTest(unittest.TestCase):
 
     def test_treino_busca_permite_refazer_e_escolher_ultimo_do_catalogo(self):
         ultimo = len(BANCO_LINUX) - 1
-        saida = self.terminal(f"6\nxyz987654321\nvoltar\n6\n\n{ultimo}\n", "--treino")
+        saida = self.terminal(f"6\n\nvoltar\nxyz987654321\nvoltar\n6\n\n{ultimo}\n", "--treino")
         self.assertIn("Nenhum exercício encontrado.", saida)
         self.assertIn("0. add_decimal_strings", saida)
         self.assertIn(f"{ultimo}. write_with_alphabet", saida)
         enunciado, = self.pasta.glob("t01/subjects/*/subject.*.txt")
         self.assertEqual(enunciado.parent.name, "write_with_alphabet")
+
+    def test_catalogo_volta_ao_menu_principal_ou_fecha_sem_criar_sessao(self):
+        for comandos, aberturas in (("2\n6\n\nsair\n", 1), ("2\n6\n\nmenu\nsair\n", 2)):
+            with self.subTest(comandos=comandos):
+                saida = self.terminal(comandos)
+                self.assertIn("voltar · Voltar à busca  |  menu · Menu principal  |  sair · Encerrar", saida)
+                self.assertEqual(saida.count("1. Exame\n"), aberturas)
+                self.assertIn("Simulador fechado.", saida)
+                self.assertFalse(list(self.pasta.iterdir()))
+
+    def test_voltar_nos_filtros_e_nos_outros_submenus(self):
+        comandos = "2\n2\n\n\nvoltar\nvoltar\nvoltar\n3\nvoltar\n4\nvoltar\n5\nvoltar\nvoltar\nsair\n"
+        saida = self.terminal(comandos)
+        self.assertEqual(saida.count("Modelo de lista >"), 2)
+        self.assertEqual(saida.count("Assunto >"), 2)
+        self.assertEqual(saida.count("Listas da 42 >"), 1)
+        self.assertEqual(saida.count("Exame por nível >"), 1)
+        self.assertEqual(saida.count("1. Exame\n"), 2)
+        self.assertFalse(list(self.pasta.iterdir()))
+
+    def test_menu_e_sair_na_sessao_ativa_pedem_confirmacao(self):
+        saida = self.terminal("menu\nn\nstatus\nmenu\ns\n2\n6\ncount_words\n0\nsair\ns\n",
+                              "--treino", "spot_marker")
+        self.assertEqual(saida.count("Encerrar o treino e voltar ao menu principal? [s/N]"), 2)
+        self.assertIn("Encerrar o treino e fechar o simulador? [s/N]", saida)
+        self.assertIn("Exercício atual  count_words", saida)
+        self.assertIn("Simulador fechado.", saida)
+        self.assertEqual(sorted(p.name for p in self.pasta.glob("t[0-9]*")), ["t01", "t02"])
 
     def test_dicas_progressivas_e_solucoes_depois_do_exame(self):
         treino = self.terminal("\ndica\n\ndica\n\nfinish\ns\n", "--treino", "clamp_value")

@@ -7,6 +7,8 @@ TL;DR — MERGULHO C — COMO UTILIZAR
    Em Treino, escolha Listas da 42 ou rode ./exameshell --lista C07.
    Em Buscar exercício, digite um nome ou aperte Enter para ver o catálogo.
    Digite o número do exercício para praticá-lo.
+   Nos submenus, digite voltar para a tela anterior, menu para o
+   menu principal ou sair para fechar o simulador.
 3. No prompt mergulho>, digite o comando da pasta que quer abrir.
 
        rendu    entrega e compilação
@@ -16,6 +18,7 @@ TL;DR — MERGULHO C — COMO UTILIZAR
 4. O compilador e o Git já estão disponíveis nas novas janelas.
    Digite grademe para conferir como enviar e pedir a correção.
    No treino, use pular para avançar com uma falha registrada.
+   Durante a sessão, menu e sair pedem confirmação antes de encerrar.
 
 SE A JANELA NÃO ABRIR
 

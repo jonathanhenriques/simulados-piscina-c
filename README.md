@@ -24,6 +24,8 @@ No menu, escolha **1. Exame** para começar uma prova de cinco horas com dez exe
 
 Em **Treino → Buscar exercício**, digite um nome, como `count_words`, ou parte dele. A busca aceita espaços no lugar de sublinhados e sugere nomes próximos quando não encontra uma correspondência. Aperte Enter com a busca vazia para listar todo o catálogo. Digite o número do exercício para praticá-lo.
 
+Nos submenus, inclusive no catálogo, use `voltar` para retornar à tela anterior, `menu` para abrir o menu principal ou `sair` para fechar. Durante uma sessão, `menu` e `sair` pedem confirmação antes de encerrar o treino ou a prova.
+
 As pastas `subjects/`, `rendu/` e `traces/` ficam juntas em `Documentos/Simulados/p01/`. Digite `subject`, `rendu` ou `trace` no prompt `exam>` para abrir uma nova janela de terminal na pasta correspondente.
 
 Use `./exameshell --lista C07` para treinar uma lista da 42 em ordem. Veja os exercícios de exame com `./exameshell --listar-exame`, pratique um nível com `./exameshell --nivel-exame 2` ou abra um exercício com `./exameshell --treino count_words`. As variantes de prova têm a indicação **(Exam)** e um identificador próprio, como `ft_atoi_exam`.

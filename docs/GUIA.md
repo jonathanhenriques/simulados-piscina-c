@@ -15,6 +15,8 @@
 4. Digite `grademe` no simulador para conferir os passos de entrega. Depois do `git push`, confirme com `s` ou `y`. A espera simulada é de cinco segundos. O terminal mostra **Sucesso** ou **Falha** e indica o caminho do trace. Após a aprovação, pressione Enter para avançar.
 5. Use `finish` para encerrar. No treino, use `pular` para avançar com uma falha. O resumo informa o tempo usado, os acertos e as falhas. Ao terminar o treino ou o exame, digite `s` para abrir a revisão e escolha o número do exercício. Use `dica` ou `solucao` e aperte Enter para voltar à lista. Na lista, aperte Enter para sair.
 
+No catálogo e nos demais submenus, digite `voltar` para a tela anterior, `menu` para o menu principal ou `sair` para fechar o simulador. Durante um treino ou uma prova, confirme o encerramento ao usar `menu` ou `sair`.
+
 ### Abrir de qualquer pasta
 
 Na raiz do projeto, crie um link simbólico para o executável.

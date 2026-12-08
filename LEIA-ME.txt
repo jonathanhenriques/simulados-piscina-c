@@ -26,6 +26,8 @@ Se vier sem permissão de execução, abra com sh ./exameshell.
 
 Em Modelos e assuntos, digite um número de 0 a 13. Aperte Enter
 para todos. A dificuldade só é perguntada se houver mais de um nível.
+Nos submenus, digite voltar para a tela anterior, menu para o
+menu principal ou sair para fechar o simulador.
 
 3. Resolva e envie
 
