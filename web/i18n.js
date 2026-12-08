@@ -42,6 +42,7 @@ const messages = {
   quickSkip: ["Pular exercício", "Skip exercise"], quickNext: ["Próximo exercício", "Next exercise"],
   quickValidate: ["Validar", "Validate"],
   quickPaste: ["Escreva aqui ou use seu editor preferido. Cole o código aqui e clique em Validar.", "Write here or use your preferred editor. Paste the code here and click Validate."],
+  quickIndent: ["Use Tab para indentar e Shift+Tab para sair do editor.", "Press Tab to indent and Shift+Tab to leave the editor."],
   quickBody: ["Escreva o corpo da função aqui.", "Write the function body here."], quickClose: ["Fechar", "Close"],
   quickReset: ["Reiniciar tudo", "Reset all"],
   quickResetTitle: ["Reiniciar tudo do zero?", "Reset everything from scratch?"],

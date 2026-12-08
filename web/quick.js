@@ -11,6 +11,20 @@ const flags = ["-Wall", "-Wextra", "-Werror", "-c"];
 const defaultSplit = 28;
 const clampSplit = (value) => Math.max(0, Math.min(100, Math.round(value)));
 
+function indentCode(editor) {
+  const { value, selectionStart, selectionEnd, selectionDirection } = editor;
+  const selected = selectionStart !== selectionEnd;
+  const start = selected ? value.slice(0, selectionStart).lastIndexOf("\n") + 1 : selectionStart;
+  const indented = "\t" + value.slice(start, selectionEnd).replace(/\n(?=.)/gs, "\n\t");
+  editor.setSelectionRange(start, selectionEnd);
+  // Native insertion preserves the textarea's undo history.
+  if (!editor.ownerDocument.execCommand?.("insertText", false, indented)) {
+    editor.setRangeText(indented, start, selectionEnd, "end");
+    editor.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  if (selected) editor.setSelectionRange(selectionStart + 1, start + indented.length, selectionDirection);
+}
+
 export function starterCode(exercise, file, comment) {
   const attachment = exercise.attachment?.[0];
   if (attachment === file) return exercise.attachment[1];
@@ -377,7 +391,7 @@ export function createQuickPractice(catalog, { saved, save, savedReview, saveRev
               <button type="button" data-quick-action="grade"${disabled}>${t("quickValidate")}</button>
             </div>
           </div>
-          <p class="quick-instructions">${t("quickPaste")}</p>
+          <p class="quick-instructions" id="quick-code-help">${t("quickPaste")} ${t("quickIndent")}</p>
           <div class="quick-files" aria-label="${t("editor")}">
             ${files.length === 1 ? `<code>${escape(selectedFile)}</code>` : files.map((file) =>
               `<button type="button" aria-pressed="${file === selectedFile}" data-quick-action="file" data-value="${escape(file)}"${disabled}>${escape(file)}</button>`).join("")}
@@ -386,7 +400,7 @@ export function createQuickPractice(catalog, { saved, save, savedReview, saveRev
           </div>
           <div class="quick-code-frame">
             <pre id="quick-gutter" aria-hidden="true"></pre>
-            <textarea id="quick-code" aria-label="${escape(selectedFile)}" wrap="off" spellcheck="false"
+            <textarea id="quick-code" aria-label="${escape(selectedFile)}" aria-describedby="quick-code-help" wrap="off" spellcheck="false"
               ${readOnly || busy ? "readonly" : ""}>${"\n" + escape(codeFor(selectedFile))}</textarea>
           </div>
         </section>
@@ -838,9 +852,15 @@ export function createQuickPractice(catalog, { saved, save, savedReview, saveRev
         first.focus();
       }
     }
-    if (event.target.id === "quick-code" && (event.ctrlKey || event.metaKey) && event.key === "Enter") {
-      event.preventDefault();
-      run();
+    if (event.target.id === "quick-code") {
+      if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+        event.preventDefault();
+        run();
+      } else if (event.key === "Tab" && !event.target.readOnly && !event.isComposing &&
+          !event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        event.preventDefault();
+        indentCode(event.target);
+      }
     }
     if (event.target.getAttribute("role") === "tab" && ["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) {
       event.preventDefault();
