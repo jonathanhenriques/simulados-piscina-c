@@ -14,21 +14,10 @@ async function prepare() {
   if (!globalThis.WebAssembly || !globalThis.DecompressionStream || !globalThis.crypto?.subtle) {
     throw Object.assign(new Error("Unsupported compiler environment"), { code: "unsupported" });
   }
-  globalThis.fetch = compilerFetch(get, self.location.href, __COMPILER_FILES__, (event) => self.postMessage(event));
-  const bundle = new URL("./toolchain/bundle.js", self.location.href);
-  bundle.searchParams.set("v", __COMPILER_BUNDLE_VERSION__);
-  let toolchain;
-  try {
-    toolchain = await import(bundle.href);
-  } catch {
-    self.postMessage({ kind: "bundleRetry" });
-    bundle.searchParams.set("retry", Date.now());
-    try {
-      toolchain = await import(bundle.href);
-    } catch (error) {
-      throw Object.assign(error, { code: "network", file: "bundle.js" });
-    }
-  }
+  globalThis.fetch = compilerFetch(get, self.location.href, __COMPILER_FILES__,
+    (event) => self.postMessage(event), globalThis.caches, __COMPILER_MIRRORS__);
+  // Initialize the bundled module after installing fetch, which YoWASP captures.
+  const toolchain = await import("@yowasp/clang");
   await toolchain.runLLVM(null, {}, { fetchProgress() {} });
   return toolchain;
 }
@@ -38,7 +27,10 @@ self.onmessage = async ({ data: { exercise, sources, onlyFile, prepareOnly } }) 
   try {
     toolchain = await loadCompiler();
   } catch (error) {
-    self.postMessage({ kind: "prepareError", code: error.code, file: error.file, status: error.status, raw: error.message });
+    self.postMessage({
+      kind: "prepareError", code: error.code, file: error.file, status: error.status,
+      raw: error.message, allSources: error.allSources,
+    });
     return;
   }
   if (prepareOnly) {

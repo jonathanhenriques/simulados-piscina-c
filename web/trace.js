@@ -40,14 +40,19 @@ export function formatTrace(result, exercise, command, text, t) {
 
 export function describe(result, exercise, t, language, { guidance = true } = {}) {
   const lines = [];
+  const hints = [];
   let title;
   const raw = () => { if (result.raw) lines.push("", t("compileDiag"), result.raw.slice(0, 3500)); };
+  const advise = (key, values) => {
+    if (guidance) hints.push(t(key, values));
+  };
   switch (result.kind) {
     case "pass":
       return { pass: true, title: t("passed"), message: t("testsCount", { count: exercise.cases.length }) };
     case "missing":
       title = t("missing");
       lines.push(t("missingDetail", { files: result.missing.join(", ") || t("cFile"), name: exercise.name }));
+      if (guidance) hints.push(lines[0]);
       break;
     case "large":
       title = t("fileHuge");
@@ -61,12 +66,15 @@ export function describe(result, exercise, t, language, { guidance = true } = {}
         : /conflicting types/i.test(diagnostic) ? "fixPrototype"
         : /unused/i.test(diagnostic) ? "fixUnused" : "fixCompile";
       lines.push(location ? t("compilePoint", location) : result.file);
+      advise(tip);
+      if (guidance && location) hints.unshift(t("compilePoint", location));
       if (guidance) lines.push(t(tip));
       raw();
       break;
     }
     case "prepareError":
       title = t("prepareError");
+      if (result.allSources) lines.push(t("prepareSources"));
       if (result.code === "unsupported") lines.push(t("prepareUnsupported"));
       else if (result.code === "http") lines.push(t("prepareHttp", result));
       else if (result.code === "integrity") lines.push(t("prepareIntegrity", result));
@@ -81,12 +89,14 @@ export function describe(result, exercise, t, language, { guidance = true } = {}
     case "link":
       title = t("badLink");
       if (guidance) lines.push(t("linkTip", { prototype: exercise.prototype || "int main(...)" }));
+      advise("linkTip", { prototype: exercise.prototype || "int main(...)" });
       raw();
       break;
     case "forbidden":
       title = t("badFunction");
       lines.push(`${t("calls")}  ${result.forbidden.join(", ")}`,
         `${t("allowed")}  ${exercise.allowed.join(", ") || t("none")}`);
+      advise("fixForbidden", { calls: result.forbidden.join(", ") });
       break;
     case "run":
     case "timeout": {
@@ -97,12 +107,14 @@ export function describe(result, exercise, t, language, { guidance = true } = {}
       if (result.kind === "timeout") {
         title = t("timeout");
         if (guidance) lines.push(t("timeoutTip"));
+        advise("timeoutTip");
         break;
       }
       if (result.outputLimit || result.error || result.exit !== 0) {
         title = t("badRun");
         lines.push(result.outputLimit ? t("outputLimit") : (result.error || t("exitCode", { code: result.exit })));
         if (result.stderr.length) lines.push(`${t("stderr")}  ${quote(decode(result.stderr))}`);
+        advise(result.outputLimit ? "fixOutputLimit" : "fixRuntime");
         break;
       }
       title = t("badResult");
@@ -117,16 +129,25 @@ export function describe(result, exercise, t, language, { guidance = true } = {}
         i++;
       }
       lines.push(`${t("expected")}  ${quote(item.out)}`, `${t("received")}  ${quote(decode(got))}`);
-      if (i === expected.length && i === got.length) lines.push(`${t("stderr")}  ${quote(decode(result.stderr))}`);
+      if (i === expected.length && i === got.length) {
+        lines.push(`${t("stderr")}  ${quote(decode(result.stderr))}`);
+        advise("fixStderr");
+      }
       else {
         if (guidance && i === got.length && i === expected.length - 1 && expected[i] === 10) {
           lines.push(t("missingNewline"));
         }
-        lines.push(t("diff", {
+        const difference = t("diff", {
           line, col,
           want: i < expected.length ? quote(decode(expected.slice(i, i + 1))) : t("noOutput"),
           got: i < got.length ? quote(decode(got.slice(i, i + 1))) : t("noOutput"),
-        }));
+        });
+        lines.push(difference);
+        if (guidance) hints.push(difference);
+        if (i === got.length && i === expected.length - 1 && expected[i] === 10) advise("fixFinalNewline");
+        else if (i === expected.length && i === got.length - 1 && got[i] === 10) advise("fixExtraNewline");
+        else if (expected[i] === 32 || got[i] === 32 || expected[i] === 9 || got[i] === 9) advise("fixWhitespace");
+        else advise("fixDifferentOutput");
       }
       if (guidance && exercise.format) lines.push(exercise.format[language === "en" ? 1 : 0]);
       break;
@@ -135,5 +156,5 @@ export function describe(result, exercise, t, language, { guidance = true } = {}
       title = t("internal");
       raw();
   }
-  return { pass: false, title, message: lines.filter((line) => line !== undefined).join("\n") };
+  return { pass: false, title, message: lines.filter((line) => line !== undefined).join("\n"), hints };
 }

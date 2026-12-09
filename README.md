@@ -6,7 +6,7 @@ As **Listas da 42** reúnem os exercícios C00–C08 com nomes em inglês, diret
 
 ## Navegador
 
-Acesse o [Mergulho C no GitHub Pages](https://jonathanhenriques.github.io/simulados-piscina-c/). A página abre direto no editor. Em **Treino**, use **Percurso → Listas da 42** para escolher C00 a C08 e seguir pelos exercícios em ordem. Use **Buscar exercício** para abrir um nome como `count_words` ou **Percurso → Exame** para selecionar um nível. Também há modelos de lista e temas do Mergulho C. Combine com **Assunto** e **Dificuldade**. A troca de dificuldade sorteia um exercício do nível escolhido. Os assuntos incluem `argc`, `argv`, Ponteiros 1 e 2, `while`, saída padrão com `write` e `malloc`. O cronômetro do treino mostra o tempo decorrido, sem limite.
+Acesse o [Mergulho C no GitHub Pages](https://jonathanhenriques.github.io/simulados-piscina-c/). A página abre direto no editor. Em **Treino**, use **Percurso → Listas da 42** para escolher C00 a C08 e seguir pelos exercícios em ordem. Use **Buscar exercício** para abrir um nome como `count_words` ou **Percurso → Estilo de exame** para selecionar um nível. Também há modelos de lista e temas do Mergulho C. Combine com **Assunto** e **Dificuldade**. A troca de dificuldade sorteia um exercício do nível escolhido. Os assuntos incluem `argc`, `argv`, Ponteiros 1 e 2, `while`, saída padrão com `write` e `malloc`. O cronômetro do treino mostra o tempo decorrido, sem limite.
 
 Em **Simular exame**, escolha até qual modelo de lista vai a prova, de C00 a C13. Aguarde o compilador ficar pronto e clique em **Começar prova** para iniciar as cinco horas. Resolva três exercícios fáceis, cinco médios e dois difíceis, nessa ordem.
 
@@ -15,6 +15,8 @@ Nos dois modos, escreva ou cole código. Use **Compilar** para verificar o arqui
 A aba guarda os rascunhos e retoma a sessão se a página for recarregada. O prazo continua correndo ao trocar de modo. Use **Rever último exame** para consultar a nota, os traces e as soluções mesmo depois de fechar a página, no mesmo navegador.
 
 Para usar offline, abra o site com internet e faça uma primeira compilação ou aguarde o compilador ficar pronto na tela do exame. O navegador guarda os arquivos necessários. Se o navegador oferecer **Instalar** ou **Adicionar à tela inicial**, use essa opção para abrir pelo ícone do Mergulho C.
+
+Se o download de um arquivo do compilador falhar, o app tenta automaticamente o jsDelivr e o UNPKG, nessa ordem. Ele verifica cada arquivo antes de usá-lo e guarda os arquivos aprovados para as próximas sessões. Se todas as fontes falharem, use **Tentar preparar de novo** no terminal de compilação ou na tela de preparação do exame.
 
 ## Linux
 
@@ -28,7 +30,7 @@ Nos submenus, inclusive no catálogo, use `voltar` para retornar à tela anterio
 
 As pastas `subjects/`, `rendu/` e `traces/` ficam juntas em `Documentos/Simulados/p01/`. Digite `subject`, `rendu` ou `trace` no prompt `exam>` para abrir uma nova janela de terminal na pasta correspondente.
 
-Use `./exameshell --lista C07` para treinar uma lista da 42 em ordem. Veja os exercícios de exame com `./exameshell --listar-exame`, pratique um nível com `./exameshell --nivel-exame 2` ou abra um exercício com `./exameshell --treino count_words`. As variantes de prova têm a indicação **(Exam)** e um identificador próprio, como `ft_atoi_exam`.
+Use `./exameshell --lista C07` para treinar uma lista da 42 em ordem. Veja a seleção de exercícios no estilo de exames com `./exameshell --listar-exame`, pratique um nível com `./exameshell --nivel-exame 2` ou abra um exercício com `./exameshell --treino count_words`. As variantes dessas referências têm a indicação **(Exam)** e um identificador próprio, como `ft_atoi_exam`.
 
 Os níveis 0 a 5 seguem as pastas das coleções comunitárias [C-Piscine-exam](https://github.com/ayoub0x1/C-Piscine-exam) e [42exams](https://github.com/DKMR/42exams). **Relatos sem nível confirmado** reúne desafios adicionais que aparecem em [coleções de provas intermediárias](https://github.com/samuelkarani/42-intermediate-exams) e em [relatos de participantes](https://github.com/Evan-Lim/42Piscine).
 

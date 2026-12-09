@@ -28,19 +28,30 @@ const compressedFiles = allAssets.filter((file) => /\.(?:wasm|tar)$/.test(file))
 const bundlePath = join(dist, "toolchain/bundle.js");
 const digest = (data) => createHash("sha256").update(data).digest("hex");
 await copyFile(join(toolchain, "bundle.js"), bundlePath);
-const bundleVersion = digest(await readFile(bundlePath)).slice(0, 16);
+const lock = JSON.parse(await readFile("package-lock.json", "utf8"));
+const clang = lock.packages["node_modules/@yowasp/clang"];
+const pinnedPackage = `@yowasp/clang@${clang.version}/gen/`;
+const compilerMirrors = [
+  { source: "jsDelivr", base: `https://cdn.jsdelivr.net/npm/${pinnedPackage}` },
+  { source: "UNPKG", base: `https://unpkg.com/${pinnedPackage}` },
+];
 const compilerFiles = {};
 for (const file of compressedFiles) {
-  const data = await pack(await readFile(join(toolchain, file)), { level: 6 });
+  const original = await readFile(join(toolchain, file));
+  const data = await pack(original, { level: 6 });
   await writeFile(join(dist, "toolchain", file + ".gz"), data);
-  compilerFiles[file] = { bytes: data.length, sha256: digest(data) };
+  compilerFiles[file] = {
+    bytes: data.length, sha256: digest(data),
+    raw: { bytes: original.length, sha256: digest(original) },
+  };
 }
 await build({
   entryPoints: ["web/app.js", "web/run.worker.js", "web/compile.worker.js"],
   outdir: dist, bundle: true, format: "esm", platform: "browser", target: ["es2022"], legalComments: "eof",
+  external: ["node:*"],
   define: {
     __COMPILER_FILES__: JSON.stringify(compilerFiles),
-    __COMPILER_BUNDLE_VERSION__: JSON.stringify(bundleVersion),
+    __COMPILER_MIRRORS__: JSON.stringify(compilerMirrors),
   },
 });
 const licenses = [
@@ -59,7 +70,6 @@ hash.update(await readFile("package-lock.json"));
 const version = hash.digest("hex").slice(0, 16);
 const versioned = new Set(["app.js", "catalog.json", "style.css", "compile.worker.js", "run.worker.js"]);
 const cached = assets.map((file) => versioned.has(file) ? `${file}?v=${version}` : file);
-cached.push(`toolchain/bundle.js?v=${bundleVersion}`);
 const index = await readFile(join(dist, "index.html"), "utf8");
 await writeFile(join(dist, "index.html"), index.replaceAll("__VERSION__", version));
 const worker = (await readFile("web/sw.js", "utf8"))

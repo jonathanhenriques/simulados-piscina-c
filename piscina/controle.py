@@ -5,7 +5,7 @@ from pathlib import Path
 from .catalogo import PROVA_POR_DIFICULDADE, RECORTES_PROVA, TREINO_LIVRE, grupos_do_perfil
 from .exercicios_linux import BANCO_LINUX, DIFICULDADES_LINUX, MODULO_DO_EXERCICIO
 from .titulos import nome_exibido
-from .provas42 import NIVEIS_EXAME, rotulo_nivel
+from .provas42 import NIVEIS_EXAME, rotulo_estilo_exame
 from .modelos import fundamentos
 from .listas42 import LISTAS_42
 from .unificado import MODELOS, MODULOS_UNIFICADOS
@@ -14,7 +14,7 @@ GRUPOS_CATALOGO = (
     *MODULOS_UNIFICADOS,
     *((codigo, f"Modelo lista {codigo}", "", grupo) for codigo, grupo in MODELOS),
     *((lista.codigo, f"42 · {lista.codigo}", "", lista.ordem) for lista in LISTAS_42),
-    *((nivel, f"Exame · {rotulo_nivel(nivel)}", "", grupo) for nivel, grupo in NIVEIS_EXAME.items()),
+    *((nivel, rotulo_estilo_exame(nivel), "", grupo) for nivel, grupo in NIVEIS_EXAME.items()),
     ("FUNDAMENTOS", "Fundamentos", "", fundamentos.exercicios),
 )
 
@@ -69,7 +69,7 @@ def documento_linux():
             tipo = "Função" if exercicio.prototipo else ("Cabeçalho" if somente_h else "Programa")
             dificuldade = DIFICULDADES_LINUX[nome]
             linhas.append(
-                f"| {nome_exibido(nome)} | `{nome}` | {tipo} | {titulo if titulo.startswith("Exame ·") else MODULO_DO_EXERCICIO.get(nome, codigo)} | "
+                f"| {nome_exibido(nome)} | `{nome}` | {tipo} | {titulo if codigo in NIVEIS_EXAME else MODULO_DO_EXERCICIO.get(nome, codigo)} | "
                 f"{dificuldade} | {niveis_treino.get(nome, '—')} | {recorte_minimo.get(nome, 'Catálogo completo')} |"
             )
     return "\n".join(linhas) + "\n"

@@ -7,7 +7,7 @@ import shlex
 from .banco import BANCO as PROPRIOS, Caso, FORMATOS_DE_TESTE
 from .corretor import SEPARADOR_TEXTO, esperado_visivel
 from .modelos import COLECOES, LISTAS
-from .provas42 import integrar_exames, EXAME_POR_EXERCICIO, rotulo_nivel
+from .provas42 import integrar_exames, EXAME_POR_EXERCICIO, rotulo_estilo_exame
 from .listas42 import ENTREGAS_42, LISTAS_42
 from .modulos import BANCO as ESTUDO, EXTRAS_POR_TEMA, TEMAS_AUTORAIS
 from .novos_desafios import DESAFIOS_NOVOS, DIFICULDADES_NOVAS
@@ -173,10 +173,11 @@ def comando_compilacao_exercicio(exercicio):
     if not fontes:
         cabecalhos = " ".join(arquivos)
         return f"{comando} -fsyntax-only {cabecalhos}"
-    return f"{comando} {' '.join(fontes)} -o {exercicio.nome}"
+    executavel = Path(exercicio.argv0).name if exercicio.argv0 else exercicio.nome
+    return f"{comando} {' '.join(fontes)} -o {executavel}"
 
 
-def formatar_subject(exercicio, idioma="pt", *, no_terminal=False, treino=False):
+def formatar_subject(exercicio, idioma="pt", *, no_terminal=False, treino=False, titulo=None, formato=None):
     pt = idioma == "pt"
     regras = exercicio.pt if pt else exercicio.en
     arquivos = (exercicio.arquivo,) if exercicio.arquivo else exercicio.obrigatorios
@@ -185,7 +186,7 @@ def formatar_subject(exercicio, idioma="pt", *, no_terminal=False, treino=False)
         ("Exercício", "Arquivos da entrega", "Funções externas permitidas")
         if pt else ("Exercise", "Submission files", "Allowed external functions")
     )
-    titulo = nome_exibido(exercicio.nome)
+    titulo = titulo or nome_exibido(exercicio.nome)
     if exercicio.nome in NUMERO_MODELO:
         numero, variante = NUMERO_MODELO[exercicio.nome]
         prefixo_variante = ("Variação · " if pt else "Variation · ") if variante else ""
@@ -197,7 +198,7 @@ def formatar_subject(exercicio, idioma="pt", *, no_terminal=False, treino=False)
     ]
     nivel = EXAME_POR_EXERCICIO.get(exercicio.nome)
     if nivel is not None:
-        linhas.append(f"||| {'Exame' if pt else 'Exam'} · {rotulo_nivel(nivel, idioma)}")
+        linhas.append(f"||| {rotulo_estilo_exame(nivel, idioma)}")
     if exercicio.nome in ENTREGAS_42:
         rotulo_lista = "Entrega na 42" if pt else "42 turn-in directory"
         linhas.append(f"||| {rotulo_lista}: {', '.join(ENTREGAS_42[exercicio.nome])}")
@@ -214,7 +215,7 @@ def formatar_subject(exercicio, idioma="pt", *, no_terminal=False, treino=False)
                    titulo_proto, f"{exercicio.prototipo};"]
     if exercicio.casos:
         linhas += ["", SEPARADOR_TEXTO, "** Exemplos: **" if pt else "** Examples: **", ""]
-        formato = FORMATOS_UNIFICADOS.get(exercicio.nome) or FORMATOS_DE_TESTE.get(exercicio.nome.removeprefix("ft_"))
+        formato = formato or FORMATOS_UNIFICADOS.get(exercicio.nome) or FORMATOS_DE_TESTE.get(exercicio.nome.removeprefix("ft_"))
         if formato:
             linhas += [formato[0 if pt else 1], ""]
         exemplos = exercicio.casos[:3]

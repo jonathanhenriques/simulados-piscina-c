@@ -53,6 +53,12 @@ def rotulo_nivel(nivel, idioma="pt"):
     return f"Nível {nivel}" if idioma == "pt" else f"Level {nivel}"
 
 
+def rotulo_estilo_exame(nivel, idioma="pt"):
+    rotulo = "Estilo de exame" if idioma == "pt" else "Exam style"
+    return f"{rotulo} · {rotulo_nivel(nivel, idioma)}"
+
+
+
 def integrar_exames(exercicios, solucoes, dificuldades, modulos):
     novos = {}
     for prova in COLECOES_EXAME:
@@ -90,6 +96,6 @@ def integrar_exames(exercicios, solucoes, dificuldades, modulos):
         if nome in novos:
             exercicios[nome], solucoes[nome] = novos[nome]
             dificuldades[nome] = "easy" if nivel in ("0","1") else "medium" if nivel in ("2","3") else "hard"
-            modulos[nome] = f"Exame · {rotulo_nivel(nivel)}"
+            modulos[nome] = rotulo_estilo_exame(nivel)
         elif nome not in exercicios:
             raise ValueError(f"Exercício de exame ausente: {nome}")

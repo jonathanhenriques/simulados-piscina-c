@@ -123,6 +123,36 @@ test("exam levels and search preserve variants and list membership", () => {
   assert.deepEqual(searchExercises(catalog, "no-such-name"), []);
 });
 
+test("search lists each supplemental variation under its original exercise", () => {
+  assert.equal(Object.keys(catalog.variations).length, Object.keys(exercises).length);
+  assert.deepEqual(searchExercises(catalog, "ft_strlen").slice(0, 2), ["ft_strlen", "var_ft_strlen"]);
+  assert.equal(searchExercises(catalog, "strlen_until_tab")[0], "var_ft_strlen");
+  const variant = catalog.variations.var_ft_strlen;
+  assert.match(variant.title.pt, /^Variação de ft_strlen/);
+  assert.match(variant.summary.en, /horizontal tab/);
+  assert.deepEqual(variant.files, ["strlen_until_tab.c"]);
+  assert.equal(exercises[variant.name], undefined);
+  assert.ok(catalog.exam.scopes.every(({ lists }) => !lists.includes(variant.name)));
+});
+
+test("exercise tips diagnose the final newline only when guidance is enabled", () => {
+  for (const [language, expected] of [["pt", "O texto está certo"], ["en", "The text matches"]]) {
+    const t = (key, args) => translate(language, key, args);
+    const result = { kind: "run", index: 0, exit: 0, stdout: encoder.encode("~.~.~"), stderr: new Uint8Array() };
+    const practice = describe(result, exercise, t, language);
+    assert.ok(practice.hints.some((tip) => tip.includes(expected) && tip.includes("\\n")));
+    assert.deepEqual(describe(result, exercise, t, language, { guidance: false }).hints, []);
+  }
+});
+
+test("supplemental solutions grade with their own files and expected behavior", async () => {
+  for (const name of ["ft_strlen", "ft_print_params", "show_program_filename", "digit_to_char", "char_to_digit",
+    "moment", "check_mate", "md5_text", "ft_split"]) {
+    const variation = catalog.variations[`var_${name}`];
+    await checkCases(variation, variation.solution);
+  }
+});
+
 test("the C00–C04 practice solutions use loops before C05 introduces recursion", () => {
   const early = [...catalog.contexts.slice(0, 5), ...catalog.officialLists.slice(0, 5)];
   for (const exercise of new Set(early.flatMap(({ group }) => group))) {

@@ -221,15 +221,27 @@ def falha_teste(exercicio, caso, numero, executado):
     if executado.saida != caso.saida:
         detalhe += diferenca(caso.saida, executado.saida)
         formato = FORMATOS_DE_TESTE.get(exercicio.nome.removeprefix("ft_"))
-        dicas = (tr(*formato),) if formato else (
-            tr("Repita o teste com a mesma entrada e confira espaços e quebras de linha.",
-               "Repeat the test with the same input and check spaces and newlines."),
-        )
         if caso.saida.endswith(b"\n") and executado.saida == caso.saida[:-1]:
-            dicas = (tr(
+            dica = tr(
                 "A saída coincide até o último caractere. Falta apenas a quebra de linha final.",
                 "The output matches up to its last character. Only the final newline is missing.",
-            ), *dicas)
+            )
+        elif executado.saida == caso.saida + b"\n":
+            dica = tr(
+                "A saída tem uma quebra de linha extra no fim. Confira a última escrita.",
+                "There is an extra newline at the end. Check the last write.",
+            )
+        elif b" ".join(executado.saida.split()) == b" ".join(caso.saida.split()):
+            dica = tr(
+                "Os valores coincidem. Confira os separadores, os espaços nas pontas e as quebras de linha.",
+                "The values match. Check separators, leading and trailing spaces, and line breaks.",
+            )
+        else:
+            dica = tr(
+                "Repita o caso indicado e acompanhe o laço ou a condição que produz a primeira diferença.",
+                "Repeat the reported case and follow the loop or condition that produces the first difference.",
+            )
+        dicas = (dica, tr(*formato)) if formato else (dica,)
         return Resultado(False, tr("Resultado diferente do esperado.", "Unexpected result."), detalhe,
                          dicas=dicas, diff=(esperado_visivel(caso.saida), esperado_visivel(executado.saida)))
     return Resultado(

@@ -22,6 +22,26 @@ function showDialog(content) {
   return dialog;
 }
 
+document.addEventListener("keydown", (event) => {
+  if (event.defaultPrevented || event.altKey || event.shiftKey ||
+    !(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "a") return;
+  const { target } = event;
+  if (target.isContentEditable || target.matches("input, textarea")) return;
+
+  const focused = target.closest("[data-select-all]");
+  const content = dialog.open
+    ? (dialog.contains(focused) ? focused : dialog.querySelector("[data-select-all]"))
+    : focused;
+  if (!content) return;
+
+  event.preventDefault();
+  const range = document.createRange();
+  range.selectNodeContents(content);
+  const selection = window.getSelection();
+  selection.removeAllRanges();
+  selection.addRange(range);
+});
+
 function reportStorageError() {
   storageNotice.textContent = translate(language, "storageError");
   storageNotice.hidden = false;

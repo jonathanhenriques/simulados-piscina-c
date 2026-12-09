@@ -33,7 +33,7 @@ export async function compileC(toolchain, exercise, sources, onlyFile, onCommand
     return invoke(toolchain.runClang, args, files);
   };
   const tree = { entrega: { ...sources } };
-  const options = exercise.name === "ft_list_remove_if"
+  const options = exercise.files.includes("ft_list_remove_if.c")
     ? [...OPTIONS, "-Wno-deprecated-non-prototype"]
     : OPTIONS;
   const names = onlyFile ? [onlyFile] : Object.keys(sources).filter((name) => name.endsWith(".c")).sort();

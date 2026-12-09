@@ -396,85 +396,85 @@ O exame do menu segue esta ordem de dificuldade (3 fáceis, 5 médios, 2 difíce
 | ft_point.h | `ft_point.h` | Cabeçalho | C08/ex03 | Fácil | 4 | 8 |
 | ft_strs_to_tab | `ft_strs_to_tab` | Função | C08/ex04 | Difícil | 9 | 8 |
 | ft_show_tab | `ft_show_tab` | Função | C08/ex05 | Médio | 8 | 8 |
-| aff_a | `aff_a` | Programa | Exame · Nível 0 | Fácil | 4 | Catálogo completo |
-| aff_first_param | `aff_first_param` | Programa | Exame · Nível 0 | Fácil | 4 | Catálogo completo |
-| aff_last_param | `aff_last_param` | Programa | Exame · Nível 0 | Fácil | 4 | Catálogo completo |
-| aff_z | `aff_z` | Programa | Exame · Nível 0 | Fácil | 4 | Catálogo completo |
-| ft_countdown | `ft_countdown` | Programa | Exame · Nível 0 | Fácil | 4 | Catálogo completo |
-| ft_print_numbers | `ft_print_numbers` | Função | Exame · Nível 0 | Fácil | 3 | 0 |
-| hello | `hello` | Programa | Exame · Nível 0 | Fácil | 4 | Catálogo completo |
-| maff_alpha | `maff_alpha` | Programa | Exame · Nível 0 | Fácil | 4 | Catálogo completo |
-| maff_revalpha | `maff_revalpha` | Programa | Exame · Nível 0 | Fácil | 4 | Catálogo completo |
-| only_a | `only_a` | Programa | Exame · Nível 0 | Fácil | 4 | Catálogo completo |
-| only_z | `only_z` | Programa | Exame · Nível 0 | Fácil | 4 | Catálogo completo |
-| first_word | `first_word` | Programa | Exame · Nível 1 | Fácil | 4 | Catálogo completo |
-| fizzbuzz | `fizzbuzz` | Programa | Exame · Nível 1 | Fácil | 4 | Catálogo completo |
-| ft_putstr | `ft_putstr` | Função | Exame · Nível 1 | Fácil | 3 | 1 |
-| ft_strcpy | `ft_strcpy` | Função | Exame · Nível 1 | Fácil | 3 | 2 |
-| ft_strlen | `ft_strlen` | Função | Exame · Nível 1 | Fácil | 3 | 1 |
-| ft_swap | `ft_swap` | Função | Exame · Nível 1 | Fácil | 3 | 1 |
-| repeat_alpha | `repeat_alpha` | Programa | Exame · Nível 1 | Fácil | 4 | Catálogo completo |
-| rev_print | `rev_print` | Programa | Exame · Nível 1 | Fácil | 4 | Catálogo completo |
-| rot_13 | `rot_13` | Programa | Exame · Nível 1 | Fácil | 4 | Catálogo completo |
-| rotone | `rotone` | Programa | Exame · Nível 1 | Fácil | 4 | Catálogo completo |
-| search_and_replace | `search_and_replace` | Programa | Exame · Nível 1 | Fácil | 4 | Catálogo completo |
-| ulstr | `ulstr` | Programa | Exame · Nível 1 | Fácil | 4 | Catálogo completo |
-| alpha_mirror | `alpha_mirror` | Programa | Exame · Nível 2 | Médio | 8 | Catálogo completo |
-| do_op | `do_op` | Programa | Exame · Nível 2 | Médio | 8 | Catálogo completo |
-| ft_atoi (Exam) | `ft_atoi_exam` | Função | Exame · Nível 2 | Médio | 8 | Catálogo completo |
-| ft_strcmp | `ft_strcmp` | Função | Exame · Nível 2 | Médio | 8 | 3 |
-| ft_strdup | `ft_strdup` | Função | Exame · Nível 2 | Médio | 8 | 7 |
-| ft_strrev | `ft_strrev` | Função | Exame · Nível 2 | Médio | 8 | Catálogo completo |
-| inter | `inter` | Programa | Exame · Nível 2 | Médio | 8 | Catálogo completo |
-| is_power_of_2 | `is_power_of_2` | Função | Exame · Nível 2 | Médio | 8 | Catálogo completo |
-| last_word | `last_word` | Programa | Exame · Nível 2 | Médio | 8 | Catálogo completo |
-| max | `max` | Função | Exame · Nível 2 | Médio | 8 | Catálogo completo |
-| print_bits | `print_bits` | Função | Exame · Nível 2 | Médio | 8 | Catálogo completo |
-| reverse_bits | `reverse_bits` | Função | Exame · Nível 2 | Médio | 8 | Catálogo completo |
-| swap_bits | `swap_bits` | Função | Exame · Nível 2 | Médio | 8 | Catálogo completo |
-| union | `union` | Programa | Exame · Nível 2 | Médio | 8 | Catálogo completo |
-| wdmatch | `wdmatch` | Programa | Exame · Nível 2 | Médio | 8 | Catálogo completo |
-| add_prime_sum | `add_prime_sum` | Programa | Exame · Nível 3 | Médio | 8 | Catálogo completo |
-| epur_str | `epur_str` | Programa | Exame · Nível 3 | Médio | 8 | Catálogo completo |
-| expand_str | `expand_str` | Programa | Exame · Nível 3 | Médio | 8 | Catálogo completo |
-| ft_atoi_base (Exam) | `ft_atoi_base_exam` | Função | Exame · Nível 3 | Médio | 8 | Catálogo completo |
-| ft_list_size | `ft_list_size` | Função | Exame · Nível 3 | Médio | 8 | Catálogo completo |
-| ft_range (Exam) | `ft_range_exam` | Função | Exame · Nível 3 | Médio | 8 | Catálogo completo |
-| ft_rrange | `ft_rrange` | Função | Exame · Nível 3 | Médio | 8 | Catálogo completo |
-| hidenp | `hidenp` | Programa | Exame · Nível 3 | Médio | 8 | Catálogo completo |
-| lcm | `lcm` | Função | Exame · Nível 3 | Médio | 8 | Catálogo completo |
-| paramsum | `paramsum` | Programa | Exame · Nível 3 | Médio | 8 | Catálogo completo |
-| pgcd | `pgcd` | Programa | Exame · Nível 3 | Médio | 8 | Catálogo completo |
-| print_hex | `print_hex` | Programa | Exame · Nível 3 | Médio | 8 | Catálogo completo |
-| rstr_capitalizer | `rstr_capitalizer` | Programa | Exame · Nível 3 | Médio | 8 | Catálogo completo |
-| str_capitalizer | `str_capitalizer` | Programa | Exame · Nível 3 | Médio | 8 | Catálogo completo |
-| tab_mult | `tab_mult` | Programa | Exame · Nível 3 | Médio | 8 | Catálogo completo |
-| brainfuck | `brainfuck` | Programa | Exame · Nível 4 | Difícil | 9 | Catálogo completo |
-| check_mate | `check_mate` | Programa | Exame · Nível 4 | Difícil | 9 | Catálogo completo |
-| flood_fill | `flood_fill` | Função | Exame · Nível 4 | Difícil | 9 | Catálogo completo |
-| fprime | `fprime` | Programa | Exame · Nível 4 | Difícil | 9 | Catálogo completo |
-| ft_itoa | `ft_itoa` | Função | Exame · Nível 4 | Difícil | 9 | Catálogo completo |
-| ft_itoa_base | `ft_itoa_base` | Função | Exame · Nível 4 | Difícil | 9 | Catálogo completo |
-| ft_list_foreach | `ft_list_foreach` | Função | Exame · Nível 4 | Difícil | 9 | Catálogo completo |
-| ft_list_remove_if | `ft_list_remove_if` | Função | Exame · Nível 4 | Difícil | 9 | Catálogo completo |
-| ft_split (Exam) | `ft_split_exam` | Função | Exame · Nível 4 | Difícil | 9 | Catálogo completo |
-| moment | `moment` | Função | Exame · Nível 4 | Difícil | 9 | Catálogo completo |
-| rev_wstr | `rev_wstr` | Programa | Exame · Nível 4 | Difícil | 9 | Catálogo completo |
-| rostring | `rostring` | Programa | Exame · Nível 4 | Difícil | 9 | Catálogo completo |
-| sort_int_tab | `sort_int_tab` | Função | Exame · Nível 4 | Difícil | 9 | Catálogo completo |
-| sort_list | `sort_list` | Função | Exame · Nível 4 | Difícil | 9 | Catálogo completo |
-| biggest_pal | `biggest_pal` | Programa | Exame · Nível 5 | Difícil | 9 | Catálogo completo |
-| brackets | `brackets` | Programa | Exame · Nível 5 | Difícil | 9 | Catálogo completo |
-| cycle_detector | `cycle_detector` | Função | Exame · Nível 5 | Difícil | 9 | Catálogo completo |
-| options | `options` | Programa | Exame · Nível 5 | Difícil | 9 | Catálogo completo |
-| print_memory | `print_memory` | Função | Exame · Nível 5 | Difícil | 9 | Catálogo completo |
-| rpn_calc | `rpn_calc` | Programa | Exame · Nível 5 | Difícil | 9 | Catálogo completo |
-| count_alpha | `count_alpha` | Programa | Exame · Relatos sem nível confirmado | Difícil | 9 | Catálogo completo |
-| count_island | `count_island` | Programa | Exame · Relatos sem nível confirmado | Difícil | 9 | Catálogo completo |
-| count_words | `count_words` | Função | Exame · Relatos sem nível confirmado | Médio | 5 | 1 |
-| infin_add | `infin_add` | Programa | Exame · Relatos sem nível confirmado | Difícil | 9 | Catálogo completo |
-| infin_mult | `infin_mult` | Programa | Exame · Relatos sem nível confirmado | Difícil | 9 | Catálogo completo |
-| ord_alphlong | `ord_alphlong` | Programa | Exame · Relatos sem nível confirmado | Difícil | 9 | Catálogo completo |
+| aff_a | `aff_a` | Programa | Estilo de exame · Nível 0 | Fácil | 4 | Catálogo completo |
+| aff_first_param | `aff_first_param` | Programa | Estilo de exame · Nível 0 | Fácil | 4 | Catálogo completo |
+| aff_last_param | `aff_last_param` | Programa | Estilo de exame · Nível 0 | Fácil | 4 | Catálogo completo |
+| aff_z | `aff_z` | Programa | Estilo de exame · Nível 0 | Fácil | 4 | Catálogo completo |
+| ft_countdown | `ft_countdown` | Programa | Estilo de exame · Nível 0 | Fácil | 4 | Catálogo completo |
+| ft_print_numbers | `ft_print_numbers` | Função | Estilo de exame · Nível 0 | Fácil | 3 | 0 |
+| hello | `hello` | Programa | Estilo de exame · Nível 0 | Fácil | 4 | Catálogo completo |
+| maff_alpha | `maff_alpha` | Programa | Estilo de exame · Nível 0 | Fácil | 4 | Catálogo completo |
+| maff_revalpha | `maff_revalpha` | Programa | Estilo de exame · Nível 0 | Fácil | 4 | Catálogo completo |
+| only_a | `only_a` | Programa | Estilo de exame · Nível 0 | Fácil | 4 | Catálogo completo |
+| only_z | `only_z` | Programa | Estilo de exame · Nível 0 | Fácil | 4 | Catálogo completo |
+| first_word | `first_word` | Programa | Estilo de exame · Nível 1 | Fácil | 4 | Catálogo completo |
+| fizzbuzz | `fizzbuzz` | Programa | Estilo de exame · Nível 1 | Fácil | 4 | Catálogo completo |
+| ft_putstr | `ft_putstr` | Função | Estilo de exame · Nível 1 | Fácil | 3 | 1 |
+| ft_strcpy | `ft_strcpy` | Função | Estilo de exame · Nível 1 | Fácil | 3 | 2 |
+| ft_strlen | `ft_strlen` | Função | Estilo de exame · Nível 1 | Fácil | 3 | 1 |
+| ft_swap | `ft_swap` | Função | Estilo de exame · Nível 1 | Fácil | 3 | 1 |
+| repeat_alpha | `repeat_alpha` | Programa | Estilo de exame · Nível 1 | Fácil | 4 | Catálogo completo |
+| rev_print | `rev_print` | Programa | Estilo de exame · Nível 1 | Fácil | 4 | Catálogo completo |
+| rot_13 | `rot_13` | Programa | Estilo de exame · Nível 1 | Fácil | 4 | Catálogo completo |
+| rotone | `rotone` | Programa | Estilo de exame · Nível 1 | Fácil | 4 | Catálogo completo |
+| search_and_replace | `search_and_replace` | Programa | Estilo de exame · Nível 1 | Fácil | 4 | Catálogo completo |
+| ulstr | `ulstr` | Programa | Estilo de exame · Nível 1 | Fácil | 4 | Catálogo completo |
+| alpha_mirror | `alpha_mirror` | Programa | Estilo de exame · Nível 2 | Médio | 8 | Catálogo completo |
+| do_op | `do_op` | Programa | Estilo de exame · Nível 2 | Médio | 8 | Catálogo completo |
+| ft_atoi (Exam) | `ft_atoi_exam` | Função | Estilo de exame · Nível 2 | Médio | 8 | Catálogo completo |
+| ft_strcmp | `ft_strcmp` | Função | Estilo de exame · Nível 2 | Médio | 8 | 3 |
+| ft_strdup | `ft_strdup` | Função | Estilo de exame · Nível 2 | Médio | 8 | 7 |
+| ft_strrev | `ft_strrev` | Função | Estilo de exame · Nível 2 | Médio | 8 | Catálogo completo |
+| inter | `inter` | Programa | Estilo de exame · Nível 2 | Médio | 8 | Catálogo completo |
+| is_power_of_2 | `is_power_of_2` | Função | Estilo de exame · Nível 2 | Médio | 8 | Catálogo completo |
+| last_word | `last_word` | Programa | Estilo de exame · Nível 2 | Médio | 8 | Catálogo completo |
+| max | `max` | Função | Estilo de exame · Nível 2 | Médio | 8 | Catálogo completo |
+| print_bits | `print_bits` | Função | Estilo de exame · Nível 2 | Médio | 8 | Catálogo completo |
+| reverse_bits | `reverse_bits` | Função | Estilo de exame · Nível 2 | Médio | 8 | Catálogo completo |
+| swap_bits | `swap_bits` | Função | Estilo de exame · Nível 2 | Médio | 8 | Catálogo completo |
+| union | `union` | Programa | Estilo de exame · Nível 2 | Médio | 8 | Catálogo completo |
+| wdmatch | `wdmatch` | Programa | Estilo de exame · Nível 2 | Médio | 8 | Catálogo completo |
+| add_prime_sum | `add_prime_sum` | Programa | Estilo de exame · Nível 3 | Médio | 8 | Catálogo completo |
+| epur_str | `epur_str` | Programa | Estilo de exame · Nível 3 | Médio | 8 | Catálogo completo |
+| expand_str | `expand_str` | Programa | Estilo de exame · Nível 3 | Médio | 8 | Catálogo completo |
+| ft_atoi_base (Exam) | `ft_atoi_base_exam` | Função | Estilo de exame · Nível 3 | Médio | 8 | Catálogo completo |
+| ft_list_size | `ft_list_size` | Função | Estilo de exame · Nível 3 | Médio | 8 | Catálogo completo |
+| ft_range (Exam) | `ft_range_exam` | Função | Estilo de exame · Nível 3 | Médio | 8 | Catálogo completo |
+| ft_rrange | `ft_rrange` | Função | Estilo de exame · Nível 3 | Médio | 8 | Catálogo completo |
+| hidenp | `hidenp` | Programa | Estilo de exame · Nível 3 | Médio | 8 | Catálogo completo |
+| lcm | `lcm` | Função | Estilo de exame · Nível 3 | Médio | 8 | Catálogo completo |
+| paramsum | `paramsum` | Programa | Estilo de exame · Nível 3 | Médio | 8 | Catálogo completo |
+| pgcd | `pgcd` | Programa | Estilo de exame · Nível 3 | Médio | 8 | Catálogo completo |
+| print_hex | `print_hex` | Programa | Estilo de exame · Nível 3 | Médio | 8 | Catálogo completo |
+| rstr_capitalizer | `rstr_capitalizer` | Programa | Estilo de exame · Nível 3 | Médio | 8 | Catálogo completo |
+| str_capitalizer | `str_capitalizer` | Programa | Estilo de exame · Nível 3 | Médio | 8 | Catálogo completo |
+| tab_mult | `tab_mult` | Programa | Estilo de exame · Nível 3 | Médio | 8 | Catálogo completo |
+| brainfuck | `brainfuck` | Programa | Estilo de exame · Nível 4 | Difícil | 9 | Catálogo completo |
+| check_mate | `check_mate` | Programa | Estilo de exame · Nível 4 | Difícil | 9 | Catálogo completo |
+| flood_fill | `flood_fill` | Função | Estilo de exame · Nível 4 | Difícil | 9 | Catálogo completo |
+| fprime | `fprime` | Programa | Estilo de exame · Nível 4 | Difícil | 9 | Catálogo completo |
+| ft_itoa | `ft_itoa` | Função | Estilo de exame · Nível 4 | Difícil | 9 | Catálogo completo |
+| ft_itoa_base | `ft_itoa_base` | Função | Estilo de exame · Nível 4 | Difícil | 9 | Catálogo completo |
+| ft_list_foreach | `ft_list_foreach` | Função | Estilo de exame · Nível 4 | Difícil | 9 | Catálogo completo |
+| ft_list_remove_if | `ft_list_remove_if` | Função | Estilo de exame · Nível 4 | Difícil | 9 | Catálogo completo |
+| ft_split (Exam) | `ft_split_exam` | Função | Estilo de exame · Nível 4 | Difícil | 9 | Catálogo completo |
+| moment | `moment` | Função | Estilo de exame · Nível 4 | Difícil | 9 | Catálogo completo |
+| rev_wstr | `rev_wstr` | Programa | Estilo de exame · Nível 4 | Difícil | 9 | Catálogo completo |
+| rostring | `rostring` | Programa | Estilo de exame · Nível 4 | Difícil | 9 | Catálogo completo |
+| sort_int_tab | `sort_int_tab` | Função | Estilo de exame · Nível 4 | Difícil | 9 | Catálogo completo |
+| sort_list | `sort_list` | Função | Estilo de exame · Nível 4 | Difícil | 9 | Catálogo completo |
+| biggest_pal | `biggest_pal` | Programa | Estilo de exame · Nível 5 | Difícil | 9 | Catálogo completo |
+| brackets | `brackets` | Programa | Estilo de exame · Nível 5 | Difícil | 9 | Catálogo completo |
+| cycle_detector | `cycle_detector` | Função | Estilo de exame · Nível 5 | Difícil | 9 | Catálogo completo |
+| options | `options` | Programa | Estilo de exame · Nível 5 | Difícil | 9 | Catálogo completo |
+| print_memory | `print_memory` | Função | Estilo de exame · Nível 5 | Difícil | 9 | Catálogo completo |
+| rpn_calc | `rpn_calc` | Programa | Estilo de exame · Nível 5 | Difícil | 9 | Catálogo completo |
+| count_alpha | `count_alpha` | Programa | Estilo de exame · Relatos sem nível confirmado | Difícil | 9 | Catálogo completo |
+| count_island | `count_island` | Programa | Estilo de exame · Relatos sem nível confirmado | Difícil | 9 | Catálogo completo |
+| count_words | `count_words` | Função | Estilo de exame · Relatos sem nível confirmado | Médio | 5 | 1 |
+| infin_add | `infin_add` | Programa | Estilo de exame · Relatos sem nível confirmado | Difícil | 9 | Catálogo completo |
+| infin_mult | `infin_mult` | Programa | Estilo de exame · Relatos sem nível confirmado | Difícil | 9 | Catálogo completo |
+| ord_alphlong | `ord_alphlong` | Programa | Estilo de exame · Relatos sem nível confirmado | Difícil | 9 | Catálogo completo |
 | digit_to_char | `digit_to_char` | Função | Fundamentos | Fácil | 3 | Catálogo completo |
 | char_to_digit | `char_to_digit` | Função | Fundamentos | Fácil | 3 | Catálogo completo |
 | has_argument | `has_argument` | Programa | Fundamentos | Fácil | 3 | Catálogo completo |

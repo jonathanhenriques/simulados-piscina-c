@@ -1,5 +1,6 @@
 """Arquivos de referência para os exercícios do terminal."""
 from .unificado import SOLUCOES_UNIFICADAS
+from .variacoes import VARIACOES_POR_ID
 
 
 def arquivos_esperados(exercicio):
@@ -7,6 +8,8 @@ def arquivos_esperados(exercicio):
 
 
 def obter_solucao(exercicio):
+    if exercicio.nome in VARIACOES_POR_ID:
+        return VARIACOES_POR_ID[exercicio.nome].solucoes
     return SOLUCOES_UNIFICADAS.get(exercicio.nome)
 
 

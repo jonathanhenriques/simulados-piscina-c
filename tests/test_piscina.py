@@ -15,8 +15,9 @@ from piscina.__main__ import jogar, mostrar_status, normalizar_recorte, revisar,
 from piscina.catalogo import (
     BANCO, GRUPOS_TERMINAL, PROVA_LOCAL, PROVA_POR_DIFICULDADE, PROVA_VARIADOS, RECORTES_PROVA, TREINO_LIVRE, grupos_do_perfil,
 )
-from piscina.corretor import SEPARADOR_TEXTO, corrigir
+from piscina.corretor import SEPARADOR_TEXTO, Resultado, corrigir
 from piscina.entrega_git import corrigir_enviado, executar_git, iniciar_git
+from piscina.exportar_web import exportar
 from piscina.exercicios_linux import (
     BANCO_LINUX, DIFICULDADES_LINUX, EXERCICIOS_POR_TITULO, NIVEIS, ORDEM_PRATICA, TEMAS,
     filtrar_treino, resolver_exercicio_linux,
@@ -28,6 +29,7 @@ from piscina.sessao import caminho_enunciado, criar, preparar, sortear, sortear_
 from piscina.unificado import DIFICULDADES_UNIFICADAS, MODELOS
 from piscina.provas42 import NIVEIS_EXAME
 from piscina.solucoes import arquivos_esperados, copiar_solucao, obter_solucao, tem_solucao
+from piscina.variacoes import VARIACOES
 
 
 class CorrecaoTest(unittest.TestCase):
@@ -162,7 +164,7 @@ class SessaoTest(unittest.TestCase):
         self.assertEqual(BANCO_LINUX["ft_atoi_exam"].arquivo, "ft_atoi.c")
         self.assertEqual(resolver_exercicio_linux("ft_atoi (Exam)"), "ft_atoi_exam")
         saida = self.terminal("", "--nivel-exame", "2")
-        self.assertIn("Exame · Nível 2", saida)
+        self.assertIn("Estilo de exame · Nível 2", saida)
         self.assertIn("alpha_mirror", saida)
 
     def test_modelos_e_assuntos_de_entrada(self):
@@ -438,7 +440,7 @@ class SessaoTest(unittest.TestCase):
         saida_dif = self.terminal("3\n3\n\nfinish\ns\n", "--treino")
         self.assertIn("3. Por dificuldade\n       Escolha entre fácil, médio e difícil.\n", saida_dif)
         self.assertIn("4. Listas da 42\n       Pratique C00 a C08 na ordem de entrega.", saida_dif)
-        self.assertIn("5. Exame por nível", saida_dif)
+        self.assertIn("5. Exercícios no estilo de exames", saida_dif)
         self.assertIn("1. Fácil\n    2. Médio\n    3. Difícil\n\n", saida_dif)
         self.assertIn("Treino · Difícil", saida_dif)
         enunciado_dif, = self.pasta.glob("t02/subjects/*/subject.*.txt")
@@ -520,7 +522,7 @@ class SessaoTest(unittest.TestCase):
 
         variantes = self.terminal("6\nFT ATO\n1\n", "--treino")
         self.assertIn("0. ft_atoi · C04", variantes)
-        self.assertIn("1. ft_atoi (Exam) · Exame", variantes)
+        self.assertIn("1. ft_atoi (Exam) · Estilo de exame · Nível 2", variantes)
         assunto, = self.pasta.glob("t02/subjects/*/subject.*.txt")
         self.assertEqual(assunto.parent.name, "ft_atoi_exam")
 
@@ -548,7 +550,7 @@ class SessaoTest(unittest.TestCase):
         self.assertEqual(saida.count("Modelo de lista >"), 2)
         self.assertEqual(saida.count("Assunto >"), 2)
         self.assertEqual(saida.count("Listas da 42 >"), 1)
-        self.assertEqual(saida.count("Exame por nível >"), 1)
+        self.assertEqual(saida.count("Estilo de exame por nível >"), 1)
         self.assertEqual(saida.count("1. Exame\n"), 2)
         self.assertFalse(list(self.pasta.iterdir()))
 
@@ -564,15 +566,87 @@ class SessaoTest(unittest.TestCase):
     def test_dicas_progressivas_e_solucoes_depois_do_exame(self):
         treino = self.terminal("\ndica\n\ndica\n\nfinish\ns\n", "--treino", "clamp_value")
         self.assertLess(treino.index("Dica 1/2 |"), treino.index("Dica 2/2 |"))
+        self.assertIn("Características do exercício", treino)
         subject, = (self.pasta / "t01" / "subjects").glob("*/subject.*.txt")
         self.assertIn("Funções permitidas: nenhuma", subject.read_text())
 
         exame = self.terminal("\ndica\nsolucao\nfinish\ns\n", "--exame", "0", "--solucoes")
         self.assertEqual(exame.count("Dicas e soluções ficam disponíveis na revisão"), 2)
         self.assertNotIn("Dica 1/2 |", exame)
+        self.assertNotIn("Características do exercício", exame)
         self.assertNotIn("Solução de ", exame)
         self.assertLess(exame.index("Nota final"), exame.index("Soluções da revisão"))
         self.assertTrue(list((self.pasta / "p01" / "solucoes").glob("*/*.c")))
+
+    def test_detalhes_longos_sao_distribuidos_nas_dicas_do_terminal(self):
+        treino = self.terminal("\ndica\n\ndica\n\nfinish\ns\n", "--treino", "ft_atoi_base")
+        primeira, segunda = treino.split("Dica 2/2 |", 1)
+        self.assertIn("comprimento define a base", primeira)
+        self.assertIn("overflow", segunda)
+        self.assertNotIn("overflow", primeira)
+
+    def test_catalogo_web_exibe_detalhes_de_cada_variante_nos_dois_idiomas(self):
+        exercicios = exportar()["exercises"]
+        for ex in exercicios.values():
+            for idioma in ("pt", "en"):
+                self.assertEqual(len(ex["hints"][idioma]), len(ex["hintDetails"][idioma]), ex["name"])
+                self.assertTrue(ex["hintDetails"][idioma][0], ex["name"])
+        for idioma, decimal, alfabeto, exame in (
+            ("pt", "Base fixa 10", "comprimento define a base", "número de 2 a 16"),
+            ("en", "Fixed base 10", "length gives the base", "number from 2 to 16"),
+        ):
+            for nome, trecho in (("ft_atoi", decimal), ("ft_atoi_base", alfabeto), ("ft_atoi_base_exam", exame)):
+                self.assertIn(trecho, exercicios[nome]["hintDetails"][idioma][0][0])
+
+    def test_variacoes_cobrem_o_catalogo_sem_entrar_no_sorteio_ou_no_menu(self):
+        catalogo = exportar()
+        self.assertEqual(set(BANCO_LINUX), set(VARIACOES))
+        self.assertEqual(len(catalogo["variations"]), len(catalogo["exercises"]))
+        for base, extra in VARIACOES.items():
+            self.assertNotIn(extra.exercicio.nome, BANCO_LINUX)
+            self.assertNotEqual(extra.exercicio.pt, BANCO_LINUX[base].pt)
+            self.assertEqual(set(extra.solucoes), set(arquivos_esperados(extra.exercicio)))
+            web = catalogo["variations"][extra.exercicio.nome]
+            self.assertEqual(web["base"], base)
+            self.assertEqual(web["examLevel"], None)
+            self.assertTrue(web["cases"] and web["hints"]["pt"] and web["hints"]["en"])
+        fila = {nome for escopo in catalogo["exam"]["scopes"] for nome in escopo["lists"]}
+        self.assertTrue(fila.isdisjoint(catalogo["variations"]))
+
+    def test_variacao_pulada_retorna_ao_proximo_sem_registrar_falha_no_percurso(self):
+        pasta, sessao = criar(self.pasta, "Treino de C", ["ft_strlen", "ft_swap"])
+        entradas = StringIO("grademe\ns\nvariacao\npular\ns\nfinish\ns\n")
+        saida = StringIO()
+        with (
+            patch("sys.stdin", entradas), patch("piscina.__main__.ESPERA_CORRECAO", 0),
+            patch("piscina.__main__.corrigir_enviado", return_value=Resultado(True, "Aprovado", "")),
+            redirect_stdout(saida),
+        ):
+            jogar(pasta, sessao, remoto=None)
+        tela = saida.getvalue()
+        self.assertLess(tela.index("Praticar variação"), tela.index("Variação pulada"))
+        self.assertLess(tela.index("Variação pulada"), tela.index("Exercício atual  ft_swap"))
+        self.assertEqual(sessao.exercicios, ["ft_strlen", "ft_swap"])
+        self.assertEqual((sessao.resolvidos, sessao.pulados), (1, 0))
+        extra = VARIACOES["ft_strlen"].exercicio
+        self.assertIn("tabulação", caminho_enunciado(pasta, extra).read_text())
+        self.assertTrue(list((pasta / "traces").glob("*var_ft_strlen.trace")))
+
+    def test_primeira_dica_apos_uma_falha_usa_o_diagnostico_do_exercicio(self):
+        pasta, sessao = criar(self.pasta, "Treino de C", ["wave_line", "ft_swap"])
+        entradas = StringIO("grademe\ns\ndica\n\ndica\n\nfinish\ns\n")
+        saida = StringIO()
+        resultado = Resultado(False, "Resultado diferente", "", dicas=("Falta apenas a quebra de linha final.",),
+                              diff=('"~.~.~\\n"', '"~.~.~"'))
+        with (
+            patch("sys.stdin", entradas), patch("piscina.__main__.ESPERA_CORRECAO", 0),
+            patch("piscina.__main__.corrigir_enviado", return_value=resultado), redirect_stdout(saida),
+        ):
+            jogar(pasta, sessao, remoto=None)
+        tela = saida.getvalue()
+        self.assertLess(tela.index("Dica sobre o erro |"), tela.index("Dica 1/2 |"))
+        self.assertIn("Falta apenas a quebra de linha final.", tela)
+        self.assertNotIn("Praticar variação", tela)
 
     def test_revisao_do_exame_separa_as_telas(self):
         exercicio = BANCO_LINUX["show_char"]

@@ -16,7 +16,7 @@ from .catalogo import (
     PROVA_LOCAL, PROVA_QUANTIDADE, PROVA_VARIADOS, RECORTES_PROVA, TREINO_LIVRE,
 )
 from .corretor import Resultado
-from .dicas import dicas_para
+from .dicas import paginas_de_dicas
 from .exercicios_linux import (
     ALIASES_TEMAS, ASSUNTOS_TREINO, BANCO_LINUX, CONTEXTOS_TREINO,
     DIFICULDADES_LINUX, LISTAS_42_TREINO, MODULO_DO_EXERCICIO, NIVEIS, ORDEM_PRATICA, TEMAS,
@@ -24,13 +24,14 @@ from .exercicios_linux import (
 )
 from .entrega_git import corrigir_enviado, iniciar_git
 from .sessao import (
-    caminho_enunciado, comando_compilacao, criar, criar_sorteada,
+    Sessao, caminho_enunciado, comando_compilacao, criar, criar_sorteada,
     guardar_trace, preparar,
 )
 from .solucoes import arquivos_esperados, copiar_solucao, obter_solucao
 from .titulos import nome_exibido
-from .provas42 import NIVEIS_EXAME, rotulo_nivel
+from .provas42 import NIVEIS_EXAME, rotulo_estilo_exame, rotulo_nivel
 from .unificado import DIFICULDADES_UNIFICADAS, ROTULO_DIFICULDADE
+from .variacoes import VARIACOES, VARIACOES_POR_ID
 
 
 ESPERA_CORRECAO = 5
@@ -143,11 +144,11 @@ def formatar_tempo(segundos):
     return f"{horas} h {minutos:02} min {segundos:02} s"
 
 
-def mostrar_comandos(treino, largura):
+def mostrar_comandos(treino, largura, *, variacao=False):
     comandos = [
         ("status", "Ver progresso e tempo"),
         ("grademe", "Pedir a correção"),
-        ("finish", "Encerrar a sessão"),
+        ("finish", "Continuar treino" if variacao else "Encerrar a sessão"),
         ("menu", "Encerrar e voltar ao menu principal"),
         ("sair", "Encerrar e fechar o simulador"),
     ]
@@ -228,11 +229,13 @@ def mostrar_status(pasta, sessao, exercicio):
     escrever(progresso)
     mostrar_historico(sessao, exercicio)
 
-    titulo = nome_exibido(exercicio.nome)
+    variacao = VARIACOES_POR_ID.get(exercicio.nome)
+    titulo = variacao.titulo_completo() if variacao else nome_exibido(exercicio.nome)
     linha = f"Exercício atual  {titulo}"
     escrever("\n" + destacar(fill(linha, width=largura), "amarelo"))
-    modulo = destacar(MODULO_DO_EXERCICIO[exercicio.nome], "ciano")
-    escrever(f"{modulo}  ·  {DIFICULDADES_LINUX[exercicio.nome]}")
+    modulo = destacar(MODULO_DO_EXERCICIO[variacao.base if variacao else exercicio.nome], "ciano")
+    dificuldade = ROTULO_DIFICULDADE[variacao.dificuldade] if variacao else DIFICULDADES_LINUX[exercicio.nome]
+    escrever(f"{modulo}  ·  {dificuldade}")
     enunciado = caminho_curto(caminho_enunciado(pasta, exercicio))
     entrega = caminho_curto(pasta / "rendu" / exercicio.nome) + "/"
     correcoes = caminho_curto(pasta / "traces") + "/"
@@ -251,7 +254,7 @@ def mostrar_status(pasta, sessao, exercicio):
         escrever(f"\nA prova termina em {prazo}.")
         escrever(f"Restam {destacar(formatar_tempo(segundos), 'ciano')}.")
 
-    mostrar_comandos(sessao.treino, largura)
+    mostrar_comandos(sessao.treino, largura, variacao=bool(variacao))
     escrever()
 
 
@@ -302,6 +305,20 @@ def avaliar(pasta, sessao, exercicio, entrega, tentativa, remoto, resultados):
         escrever(destacar(">>> Falha <<<", "vermelho"))
         escrever("A entrega falhou. Abra o trace para ver o resultado.")
     escrever(f"Trace salvo em {caminho_curto(caminho)}")
+    if sessao.treino:
+        if resultado.passou:
+            variacao = VARIACOES.get(exercicio.nome)
+            if variacao:
+                escrever(f"\n{destacar('Praticar variação', 'ciano')} · {variacao.titulo}")
+                escrever(variacao.resumo())
+                resposta = ler_entrada("Digite variacao para praticar ou pressione Enter para continuar o treino. ")
+                return "variacao" if resposta.lower() in {"variacao", "variação"} else None
+            if exercicio.nome in VARIACOES_POR_ID:
+                ler_entrada("Pressione Enter para continuar o treino. ")
+                return
+        elif resultado.dicas:
+            resposta = ler_entrada("Aperte Enter para continuar ou digite dica para ver uma dica sobre o erro. ")
+            return "dica" if resposta.lower() == "dica" else None
     aviso = (
         "Aperte Enter para ir ao próximo exercício. "
         if resultado.passou and not sessao.encerramento else "Aperte Enter para continuar. "
@@ -310,19 +327,22 @@ def avaliar(pasta, sessao, exercicio, entrega, tentativa, remoto, resultados):
     ler_entrada(aviso, None if sessao.encerramento else sessao.prazo)
 
 
-def pular_exercicio(pasta, sessao, exercicio, tentativa, resultados):
+def pular_exercicio(pasta, sessao, exercicio, tentativa, resultados, *, variacao=False):
     escrever()
-    pergunta = f"{destacar('Pular', 'vermelho')} e registrar uma {destacar('falha', 'vermelho')}? [s/y/N] "
+    pergunta = ("Pular a variação e continuar o treino? [s/y/N] " if variacao else
+                f"{destacar('Pular', 'vermelho')} e registrar uma {destacar('falha', 'vermelho')}? [s/y/N] ")
     if ler_entrada(pergunta, sessao.prazo).lower() not in CONFIRMACOES:
         return
-    resultado = Resultado(False, "Exercício pulado.", "Pulou o exercício. A tentativa conta como falha e vale zero pontos.")
+    detalhe = "Pulou a variação." if variacao else "Pulou o exercício. A tentativa conta como falha e vale zero pontos."
+    resultado = Resultado(False, "Exercício pulado.", detalhe)
     caminho = registrar_resultado(pasta, sessao, exercicio, resultado, tentativa, resultados, pulou=True)
-    escrever(destacar("Exercício pulado · Falha registrada", "vermelho"))
+    escrever(destacar("Variação pulada" if variacao else "Exercício pulado · Falha registrada", "vermelho"))
     escrever(f"Trace salvo em {caminho_curto(caminho)}")
 
 
 def mostrar_solucao(pasta, exercicio, *, nova_tela=False):
-    nome_exercicio = nome_exibido(exercicio.nome)
+    variacao = VARIACOES_POR_ID.get(exercicio.nome)
+    nome_exercicio = variacao.titulo_completo() if variacao else nome_exibido(exercicio.nome)
     if nova_tela:
         titulo_menu(f"Solução de {nome_exercicio}", nova_tela=True)
     copia = copiar_solucao(pasta, exercicio)
@@ -338,13 +358,31 @@ def mostrar_solucao(pasta, exercicio, *, nova_tela=False):
     escrever(f"\nArquivos da solução em {caminho_curto(copia.parent)}/\n")
 
 
-def mostrar_dica(exercicio, indice):
-    pistas = dicas_para(exercicio)
-    if indice >= len(pistas):
+def mostrar_dica(exercicio, indice, resultado=None):
+    variacao = VARIACOES_POR_ID.get(exercicio.nome)
+    paginas = variacao.dicas() if variacao else paginas_de_dicas(exercicio)
+    tem_erro = bool(resultado and not resultado.passou and resultado.dicas)
+    if tem_erro and indice == 0:
+        escrever(f"\n{destacar('Dica sobre o erro', 'amarelo')} | {resultado.titulo}")
+        if resultado.diff:
+            esperado, recebido = resultado.diff
+            escrever(f"Esperado  {esperado}\nRecebido  {recebido}")
+        for dica in resultado.dicas:
+            escrever(f"- {dica}")
+        escrever()
+        return 1
+    pagina = indice - int(tem_erro)
+    if pagina >= len(paginas):
         escrever("Você já viu todas as dicas deste exercício.")
         return indice
-    rotulo = destacar(f"Dica {indice + 1}/{len(pistas)}", "amarelo")
-    escrever(f"\n{rotulo} | {pistas[indice]}\n")
+    pista, detalhes = paginas[pagina]
+    rotulo = destacar(f"Dica {pagina + 1}/{len(paginas)}", "amarelo")
+    escrever(f"\n{rotulo} | {pista}\n")
+    if detalhes:
+        escrever(destacar("Características do exercício"))
+        for detalhe in detalhes:
+            escrever(f"- {detalhe}")
+        escrever()
     return indice + 1
 
 
@@ -407,7 +445,7 @@ def orientar_abertura_manual(destino):
     escrever(f"  {comando}\n")
 
 
-def jogar(pasta, sessao, remoto, *, com_solucoes=False):
+def jogar(pasta, sessao, remoto, *, com_solucoes=False, variacao=None):
     exercicio_preparado = None
     resultados = {}
     indice_dica = 0
@@ -417,7 +455,7 @@ def jogar(pasta, sessao, remoto, *, com_solucoes=False):
         while not sessao.encerramento:
             if sessao.expirou:
                 raise TempoEsgotado
-            exercicio = BANCO_LINUX[sessao.exercicios[sessao.nivel]]
+            exercicio = variacao.exercicio if variacao else BANCO_LINUX[sessao.exercicios[sessao.nivel]]
             if exercicio is not exercicio_preparado:
                 _, entrega = preparar(
                     pasta, exercicio, treino=sessao.treino, com_solucoes=com_solucoes and sessao.treino
@@ -447,16 +485,29 @@ def jogar(pasta, sessao, remoto, *, com_solucoes=False):
                     escrever("Comando desconhecido. Use " + ", ".join((*comandos, *PASTAS_TERMINAL)) + ".")
 
             if comando == "grademe":
-                avaliar(pasta, sessao, exercicio, entrega, tentativas, remoto, resultados)
+                anterior = resultados.get(exercicio.nome)
+                acao = avaliar(pasta, sessao, exercicio, entrega, tentativas, remoto, resultados)
+                resultado = resultados.get(exercicio.nome)
+                if resultado is not anterior:
+                    indice_dica = 0
+                if acao == "dica":
+                    indice_dica = mostrar_dica(exercicio, 0, resultado)
+                    ler_entrada("Pressione Enter para voltar. ")
+                elif acao == "variacao":
+                    extra = VARIACOES[exercicio.nome]
+                    pratica = Sessao(extra.titulo_completo(), [extra.exercicio.nome], 0, None)
+                    jogar(pasta, pratica, remoto, com_solucoes=com_solucoes, variacao=extra)
             elif comando == "pular":
-                pular_exercicio(pasta, sessao, exercicio, tentativas, resultados)
+                pular_exercicio(pasta, sessao, exercicio, tentativas, resultados, variacao=bool(variacao))
             elif comando == "dica":
-                indice_dica = mostrar_dica(exercicio, indice_dica)
+                indice_dica = mostrar_dica(exercicio, indice_dica, resultados.get(exercicio.nome))
                 ler_entrada("Pressione Enter para voltar. ")
             elif comando == "solucao":
                 mostrar_solucao(pasta, exercicio)
                 ler_entrada("Pressione Enter para voltar. ", sessao.prazo)
             elif comando in SAIDAS_SESSAO:
+                if variacao and comando == "finish":
+                    return
                 limpar_terminal()
                 modo = "o treino" if sessao.treino else "a prova"
                 destino = {"menu": " e voltar ao menu principal", "sair": " e fechar o simulador"}
@@ -468,9 +519,17 @@ def jogar(pasta, sessao, remoto, *, com_solucoes=False):
                         destino_saida = comando
     except TempoEsgotado:
         sessao.encerramento = "prazo"
+    except NavegacaoMenu as saida:
+        destino_saida = saida.args[0]
+        if not sessao.encerramento:
+            sessao.encerramento = "manual"
     except (KeyboardInterrupt, EOFError):
         if not sessao.encerramento:
             sessao.encerramento = "manual"
+    if variacao:
+        if destino_saida:
+            raise NavegacaoMenu(destino_saida)
+        return
     mostrar_resumo(pasta, sessao)
     if exercicio_preparado:
         atingidos = [BANCO_LINUX[nome] for nome in sessao.exercicios[:sessao.nivel + 1]]
@@ -732,8 +791,8 @@ def treino_lista_42(codigo, dificuldade=None):
 def treino_nivel_exame(nivel):
     grupo = NIVEIS_EXAME[nivel] if nivel != "todos" else tuple(
         nome for nomes in NIVEIS_EXAME.values() for nome in nomes)
-    rotulo = rotulo_nivel(nivel) if nivel != "todos" else "Todos os níveis"
-    return f"Treino · Exame · {rotulo}", list(grupo)
+    rotulo = rotulo_estilo_exame(nivel) if nivel != "todos" else "Exercícios no estilo de exames"
+    return f"Treino · {rotulo}", list(grupo)
 
 
 def escolher_exercicio():
@@ -773,7 +832,7 @@ def escolher_treino(valor, dificuldade=None):
             ("Modelos e assuntos", "Escolha o que praticar."),
             ("Por dificuldade", "Escolha entre fácil, médio e difícil."),
             ("Listas da 42", "Pratique C00 a C08 na ordem de entrega."),
-            ("Exame por nível", "Pratique questões de exame agrupadas por nível."),
+            ("Exercícios no estilo de exames", "Pratique com referências públicas e relatos agrupados por nível."),
             ("Buscar exercício", "Encontre um exercício pelo nome e pratique só ele."),
         ), voltar="Voltar ao menu principal")
         if tipo is VOLTAR:
@@ -795,7 +854,7 @@ def escolher_treino(valor, dificuldade=None):
                 nome for _, grupo in LISTAS_42_TREINO.values() for nome in grupo))
         if tipo == "5":
             opcoes = [(nivel, rotulo_nivel(nivel)) for nivel in NIVEIS_EXAME]
-            nivel = escolher_filtro("Exame por nível", opcoes, inicio=0)
+            nivel = escolher_filtro("Estilo de exame por nível", opcoes, inicio=0, ao_apertar_enter="treinar a seleção completa")
             if nivel is VOLTAR:
                 continue
             return treino_nivel_exame(nivel or "todos")
@@ -818,8 +877,8 @@ def main():
     modo.add_argument("--treino", nargs="?", const="", metavar="EXERCÍCIO")
     modo.add_argument("--exame", nargs="?", const="", metavar="TEMA")
     modo.add_argument("--listar-exame", nargs="?", const="todos", metavar="0–5|relatos",
-                      help="mostra os nomes dos exercícios de exame")
-    modo.add_argument("--nivel-exame", metavar="0–5|relatos|todos", help="treina os exercícios de exame")
+                      help="lista os exercícios no estilo de exames")
+    modo.add_argument("--nivel-exame", metavar="0–5|relatos|todos", help="abre o treino no estilo de exames")
     modo.add_argument("--lista", metavar="C00–C08", help="abre os exercícios da lista da 42 em ordem")
     parser.add_argument("--dificuldade", metavar="NÍVEL", help="filtra o treino por facil, medio ou dificil")
     parser.add_argument("--contexto", metavar="C00–C13", help="seleciona um contexto de treino")
@@ -833,7 +892,7 @@ def main():
         print("Use --exame 3 para praticar até o tema Dígitos e frações.")
         print("Use --exame 14 para exercícios fora dos temas ou --exame todos para o catálogo completo.")
         print("Use --listar-exame para ver todos os nomes ou --listar-exame 2 para ver o nível 2.")
-        print("Use --nivel-exame 0–5, relatos ou todos para treinar as questões de exame.")
+        print("Use --nivel-exame 0–5, relatos ou todos para treinar no estilo de exames.")
         print("Use --lista C00 até C08 para praticar a lista da 42 na ordem dos exercícios.")
         print("Em Treino, escolha Buscar exercício para procurar nomes e abrir um exercício.")
         print("Nos submenus, use voltar para retornar, menu para ir ao início ou sair para fechar.")
@@ -848,7 +907,7 @@ def main():
             parser.error("Nível de exame inválido. Use 0 a 5 ou relatos.")
         niveis = NIVEIS_EXAME if nivel == "todos" else (nivel,)
         for chave in niveis:
-            print(f"Exame · {rotulo_nivel(chave)}")
+            print(rotulo_estilo_exame(chave))
             for nome in NIVEIS_EXAME[chave]:
                 titulo = nome_exibido(nome)
                 print(f"  {titulo}" if titulo == nome else f"  {titulo}  [--treino {nome}]")

@@ -1,6 +1,52 @@
 """Pistas de treino, da abordagem geral ao próximo passo."""
 
+from itertools import accumulate, zip_longest
+
+from .caracteristicas import caracteristicas_para
+
 PISTAS = {
+    "strlen_until_tab": (
+        ("Use um índice para medir o prefixo. A condição de avanço precisa permitir espaços comuns.",
+         "Measure the prefix with an index. The loop condition must allow ordinary spaces."),
+        ("Pare se o byte atual for '\\0' ou '\\t'. Retorne o índice em que parou.",
+         "Stop when the current byte is '\\0' or '\\t'. Return the index where you stopped."),
+    ),
+    "print_nonempty_params_back": (
+        ("Comece pelo índice argc - 1 e pare após argv[1]. Um argumento que começa pelo terminador deve ser pulado.",
+         "Start at argc - 1 and stop after argv[1]. Skip an argument that starts with its terminator."),
+        ("Mantenha a ordem dos bytes de cada argumento. Escreva a quebra só depois de imprimir um argumento não vazio.",
+         "Keep the bytes inside each argument in order. Write the newline only after printing a nonempty argument."),
+    ),
+    "hex_char_to_digit": (
+        ("Divida os símbolos válidos em três faixas: dígitos, letras maiúsculas e letras minúsculas.",
+         "Group the valid symbols into three ranges: digits, uppercase letters, and lowercase letters."),
+        ("Use a distância ao primeiro símbolo da faixa. A e a têm valor 10.",
+         "Use the distance from the first symbol in each range. Both A and a have value 10."),
+    ),
+    "digit_to_hex_char": (
+        ("Verifique se o valor cabe nas faixas 0–9 ou 10–15 antes da conversão.",
+         "Check whether the value lies in the range 0–9 or 10–15 before converting it."),
+        ("Use '0' para começar a primeira faixa e 'A' para começar a segunda.",
+         "Start the first range from '0' and the second from 'A'."),
+    ),
+    "md5_uppercase": (
+        ("Calcule o digest em bytes e faça a escolha da caixa ao escrever a saída em hexadecimal.",
+         "Compute the digest in bytes and choose letter case when writing the hexadecimal output."),
+        ("Use uma tabela de 16 caracteres. O índice 10 começa as letras com A.",
+         "Use a table of 16 characters. Index 10 starts the letters with A."),
+    ),
+    "check_mate_pawns_down": (
+        ("Separe as ameaças de uma casa, como as de peão, das buscas em linha dos bispos, torres e rainhas.",
+         "Separate one-square threats such as pawn attacks from the line searches for bishops, rooks, and queens."),
+        ("Se o índice da linha aumenta para baixo, procure o peão uma linha acima do rei.",
+         "If row indices increase downward, look for the pawn one row above the king."),
+    ),
+    "moment_minutes": (
+        ("Compare duration com 60 para escolher a unidade. O singular depende da quantidade que será exibida.",
+         "Compare duration with 60 to choose the unit. The displayed quantity determines whether to use the singular."),
+        ("Divisão inteira por 60 descarta os segundos restantes. Reserve espaço para o número, a unidade, o sufixo e o terminador.",
+         "Integer division by 60 drops the remaining seconds. Leave room for the number, unit, suffix, and terminator."),
+    ),
     "ft_print_comb": (
         ("Use três variáveis char e três laços while. O primeiro dígito só precisa ir até '7', pois ainda faltam dois maiores.",
          "Use three char variables and three while loops. The first digit only needs to reach '7', because two larger digits must follow."),
@@ -54,6 +100,12 @@ PISTAS = {
          "Validate the alphabet and reuse the whitespace and sign handling from ft_atoi."),
         ("Em base \"0123456789ABCDEF\", A vale 10 porque está no índice 10. Multiplique o total pelo tamanho da base antes de somar esse índice.",
          "In base \"0123456789ABCDEF\", A has value 10 because it is at index 10. Multiply the total by the base size before adding that index."),
+    ),
+    "ft_atoi_base_exam": (
+        ("Transforme cada caractere em um valor de 0 a 15. Subtrair 'a' ou 'A' e somar 10 dá o mesmo valor para as duas caixas.",
+         "Turn each character into a value from 0 to 15. Subtracting 'a' or 'A' and adding 10 gives the same value for both cases."),
+        ("Aceite o dígito apenas se seu valor for menor que str_base. Em cada passo válido, multiplique o acumulador por str_base e some o dígito.",
+         "Accept a digit only if its value is below str_base. At each valid step, multiply the accumulator by str_base and add the digit."),
     ),
     "ft_recursive_factorial": (
         ("Comece pelos mesmos casos do fatorial com while. Entrada negativa dá 0, e 0! e 1! dão 1.",
@@ -356,7 +408,8 @@ PRIMEIRAS = {nome: (pt, en) for nomes, pt, en in ABORDAGENS for nome in nomes.sp
 
 
 def dicas_para(exercicio, idioma="pt"):
-    pistas = PISTAS.get(exercicio.nome)
+    nome = {"ft_atoi_exam": "parse_ascii_decimal", "ft_split_exam": "ft_split"}.get(exercicio.nome, exercicio.nome)
+    pistas = PISTAS.get(nome)
     if pistas is None:
         primeira = PRIMEIRAS.get(exercicio.nome)
         if primeira is None:
@@ -400,3 +453,15 @@ def dicas_para(exercicio, idioma="pt"):
         )
         pistas = (primeira, segunda)
     return tuple(pista[0 if idioma == "pt" else 1] for pista in pistas)
+
+
+def paginas_de_dicas(exercicio, idioma="pt"):
+    pistas = dicas_para(exercicio, idioma)
+    detalhes = caracteristicas_para(exercicio, idioma)
+    tamanhos = tuple(accumulate(map(len, detalhes)))
+    blocos = (detalhes,)
+    if len(pistas) > 1 and len(detalhes) > 1 and tamanhos[-1] > 300:
+        metade = tamanhos[-1] / 2
+        corte = min(range(1, len(detalhes)), key=lambda i: abs(tamanhos[i - 1] - metade))
+        blocos = (detalhes[:corte], detalhes[corte:])
+    return tuple(zip_longest(pistas, blocos, fillvalue=()))

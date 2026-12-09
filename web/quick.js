@@ -56,7 +56,7 @@ export function searchExercises(catalog, query) {
   const raw = query.trim().toLowerCase().replace(/\.c$/, "");
   const key = searchKey(catalog.examAliases?.[raw] ?? raw);
   if (!key) return [];
-  return Object.values(catalog.exercises).flatMap((item) => {
+  const matches = Object.values(catalog.exercises).flatMap((item) => {
     const title = searchKey(item.title.en.replace(/ \(Exam\)$/, ""));
     const id = searchKey(item.name);
     const previous = searchKey(item.previousTitle ?? "");
@@ -64,7 +64,15 @@ export function searchExercises(catalog, query) {
       : id.startsWith(key) || title.startsWith(key) ? 1
         : id.includes(key) || title.includes(key) || previous.includes(key) ? 2 : -1;
     return rank < 0 ? [] : [{ name: item.name, rank }];
-  }).sort((a, b) => a.rank - b.rank || a.name.localeCompare(b.name))
+  });
+  const ranks = new Map(matches.map(({ name, rank }) => [name, rank]));
+  for (const variant of Object.values(catalog.variations ?? {})) {
+    const names = [variant.name, variant.title.pt, variant.title.en].map(searchKey);
+    const own = names.some((name) => name === key) ? 0 : names.some((name) => name.includes(key)) ? 2 : Infinity;
+    const rank = Math.min(own, ranks.get(variant.base) ?? Infinity);
+    if (rank < Infinity) matches.push({ name: variant.name, rank: rank + 0.5 });
+  }
+  return matches.sort((a, b) => a.rank - b.rank || a.name.localeCompare(b.name))
     .map(({ name }) => name);
 }
 
@@ -72,14 +80,19 @@ export function createQuickPractice(catalog, { saved, save, savedReview, saveRev
   const difficultyLabels = { easy: "diffEasy", medium: "diffMedium", hard: "diffHard" };
   const difficulties = Object.keys(difficultyLabels);
   const exerciseLevel = (name) => catalog.exercises[name].difficulty;
-  const solutionFor = (name) => catalog.exercises[name]?.solution;
+  const variations = catalog.variations ?? {};
+  const byBase = new Map(Object.values(variations).map((item) => [item.base, item]));
+  const catalogItem = (name) => catalog.exercises[name] ?? variations[name];
+  const solutionFor = (name) => catalogItem(name)?.solution;
   const all = [...new Set([...catalog.introductory, ...Object.keys(catalog.exercises)])]
     .filter((name) => solutionFor(name))
     .sort((a, b) => difficulties.indexOf(exerciseLevel(a)) - difficulties.indexOf(exerciseLevel(b)));
   const contexts = catalog.contexts;
   const lists = catalog.officialLists;
   const examLevels = [
-    { id: "exam-all", name: { pt: "Todos os exercícios de exame", en: "All exam exercises" },
+    { id: "exam-all", name: {
+      pt: translate("pt", "quickExamPractice"), en: translate("en", "quickExamPractice"),
+    },
       group: catalog.examLevels.flatMap(({ group }) => group) },
     ...catalog.examLevels,
   ];
@@ -108,6 +121,9 @@ export function createQuickPractice(catalog, { saved, save, savedReview, saveRev
   const state = {
     theme, topic, difficulty, exercise: initial,
     drafts: migrateDrafts(saved?.drafts, renamed),
+    practiceResults: { ...saved?.practiceResults },
+    variation: initial === lastExercise && Object.hasOwn(variations, saved?.variation) ? saved.variation : null,
+    variationReturn: saved?.variationReturn === "next" ? "next" : "search",
     mode: saved?.mode === "exam" && exam && !examFinished(exam) ? "exam" : "practice",
     exam,
     split: Number.isFinite(saved?.split) ? clampSplit(saved.split) : defaultSplit,
@@ -118,7 +134,6 @@ export function createQuickPractice(catalog, { saved, save, savedReview, saveRev
   let selectedFile;
   let tab = "subject";
   let report;
-  let practicePassed = false;
   let busy = false;
   let timedValidation;
   let commandText = "";
@@ -133,9 +148,15 @@ export function createQuickPractice(catalog, { saved, save, savedReview, saveRev
   const viewedExam = () => state.mode === "review" ? archivedExam : state.exam;
   const canReview = () => !inExam() || Boolean(examFinished(viewedExam()));
   const endLabel = (end) => t({ complete: "examComplete", expired: "examExpired", ended: "examEnded" }[end]);
-  const currentName = () => inExam() ? viewedExam().current : state.exercise;
-  const exercise = () => catalog.exercises[currentName()];
-  const exerciseTitle = (name) => catalog.exercises[name].title?.[language] ?? name;
+  const currentName = () => inExam() ? viewedExam().current : state.variation ?? state.exercise;
+  const exercise = () => catalogItem(currentName());
+  const exerciseTitle = (name) => catalogItem(name).title?.[language] ?? name;
+  const practiceResult = () => state.practiceResults[currentName()];
+  const availableVariation = () => {
+    if (inExam() || state.variation || !practiceResult()?.passed) return undefined;
+    const variant = byBase.get(currentName());
+    return variant && !state.practiceResults[variant.name]?.passed ? variant : undefined;
+  };
   const drafts = () => inExam() ? viewedExam().drafts : state.drafts;
   const exerciseNames = () => inExam() ? viewedExam().queue : filteredGroup(state.theme, state.topic, state.difficulty);
   const currentList = () => lists.find(({ id }) => id === state.theme);
@@ -169,7 +190,19 @@ export function createQuickPractice(catalog, { saved, save, savedReview, saveRev
 
   function paintAdvance() {
     const button = container.querySelector("[data-quick-advance]");
-    const approved = inExam() ? viewedExam().approved.includes(currentName()) : practicePassed;
+    const variantButton = container.querySelector('[data-quick-action="variation"]');
+    if (variantButton) {
+      const visible = Boolean(availableVariation());
+      variantButton.hidden = !visible;
+      container.querySelector("#quick-variation-summary").hidden = !visible;
+    }
+    const approved = inExam() ? viewedExam().approved.includes(currentName()) : practiceResult()?.passed;
+    if (!inExam() && state.variation) {
+      button.dataset.quickAction = "continue-practice";
+      button.textContent = t(approved ? "quickContinuePractice" : "quickSkipVariation");
+      button.hidden = false;
+      return;
+    }
     const action = approved ? "next" : "skip";
     button.dataset.quickAction = action;
     button.textContent = t(approved ? "quickNext" : "quickSkip");
@@ -287,7 +320,10 @@ export function createQuickPractice(catalog, { saved, save, savedReview, saveRev
       ${location && fileList().includes(location.file) ? `<button type="button" class="quick-location" data-quick-action="error">
         ${escape(`${location.file}:${location.line}:${location.column}`)}
       </button>` : ""}
-      ${message ? `<pre${detail ? ' class="quick-diagnostic"' : ""}>${escape(message)}</pre>` : ""}
+      ${message ? `<pre tabindex="0" data-select-all${detail ? ' class="quick-diagnostic"' : ""}>${escape(message)}</pre>` : ""}
+      ${entry.retryCompiler ? `<button type="button" class="btn-line" data-quick-action="retry-compiler">${t("compilerRetry")}</button>` : ""}
+      ${!inExam() && entry.hints?.length && practiceResult()?.hints?.length
+        ? `<button type="button" class="btn-line" data-quick-action="error-hint">${t("quickOpenErrorHint")}</button>` : ""}
     </div>`;
   }
 
@@ -306,6 +342,8 @@ export function createQuickPractice(catalog, { saved, save, savedReview, saveRev
     const exam = inExam() ? viewedExam() : null;
     const examEnd = exam && examFinished(exam);
     const activeExam = state.exam && !examFinished(state.exam);
+    const variant = availableVariation();
+    const selectedExercise = exam ? exam.current : state.exercise;
     const examAction = activeExam && state.mode !== "exam" ? "examResume" : "examStart";
     const availableLevels = new Set(filteredGroup(state.theme, state.topic).map(exerciseLevel));
     const options = (items, selected) => items.map(({ id, name }) =>
@@ -346,7 +384,7 @@ export function createQuickPractice(catalog, { saved, save, savedReview, saveRev
                 `<option value="${level}"${level === state.difficulty ? " selected" : ""}${availableLevels.has(level) ? "" : " disabled"}>${escape(diffLabel(level))}</option>`).join("")}
             `)}`}
           ${selectField("quickExercise", "quick-exercise-choice", `
-              ${exerciseNames().map((name, i) => `<option value="${escape(name)}"${name === currentName() ? " selected" : ""}${exam && !canOpenExamExercise(exam, name) ? " disabled" : ""}>
+              ${exerciseNames().map((name, i) => `<option value="${escape(name)}"${name === selectedExercise ? " selected" : ""}${exam && !canOpenExamExercise(exam, name) ? " disabled" : ""}>
                 ${exam ? `${i + 1}/${exam.queue.length} · ` : currentList() ? listNumber(name) : ""}${escape(exerciseTitle(name))} · ${escape(diffLabel(catalog.exercises[name]?.difficulty))}${exam?.approved.includes(name) ? " ✓" : ""}</option>`).join("")}
             `, ` title="${escape(exerciseTitle(currentName()))}"`)}
           <div class="quick-timer"><span>${t(exam ? "examTime" : "quickElapsed")}</span><strong id="quick-clock" role="timer"></strong></div>
@@ -363,7 +401,7 @@ export function createQuickPractice(catalog, { saved, save, savedReview, saveRev
               `<button type="button" id="quick-tab-${name}" role="tab" aria-selected="${tab === name}" tabindex="${tab === name ? 0 : -1}"
                 aria-controls="quick-${name}" data-quick-action="tab" data-value="${name}">${label}</button>`).join("")}
           </div>
-          <pre class="subject" id="quick-subject" role="tabpanel" aria-labelledby="quick-tab-subject"${tab === "subject" ? "" : " hidden"}>${escape(exercise()[canReview() ? "practiceSubject" : "subject"][language])}</pre>
+          <pre class="subject" id="quick-subject" role="tabpanel" aria-labelledby="quick-tab-subject" tabindex="0" data-select-all${tab === "subject" ? "" : " hidden"}>${escape(exercise()[canReview() ? "practiceSubject" : "subject"][language])}</pre>
           <div id="quick-trace" role="tabpanel" aria-labelledby="quick-tab-trace"${tab === "trace" ? "" : " hidden"}></div>
         </section>
         <section class="terminal quick-terminal" aria-labelledby="quick-terminal-title">
@@ -388,9 +426,12 @@ export function createQuickPractice(catalog, { saved, save, savedReview, saveRev
               <button type="button" class="btn-line" data-quick-action="hint"${canReview() ? "" : " hidden"}${disabled}>${t("quickHint")}</button>
               <button type="button" class="btn-line" data-quick-action="solution"${canReview() ? "" : " hidden"}${disabled}>${t("quickSolution")}</button>
               <button type="button" class="btn-line" data-quick-advance${disabled}></button>
+              ${variant ? `<button type="button" class="btn-line" data-quick-action="variation" aria-describedby="quick-variation-summary"${disabled}>${t("quickPracticeVariation")}</button>` : ""}
               <button type="button" data-quick-action="grade"${disabled}>${t("quickValidate")}</button>
             </div>
           </div>
+          ${variant ? `<p class="quick-instructions" id="quick-variation-summary">${escape(variant.summary[language])}</p>` : ""}
+          ${!exam && state.variation ? `<p class="quick-instructions">${escape(exerciseTitle(state.variation))}</p>` : ""}
           <p class="quick-instructions" id="quick-code-help">${t("quickPaste")} ${t("quickIndent")}</p>
           <div class="quick-files" aria-label="${t("editor")}">
             ${files.length === 1 ? `<code>${escape(selectedFile)}</code>` : files.map((file) =>
@@ -464,13 +505,13 @@ export function createQuickPractice(catalog, { saved, save, savedReview, saveRev
     report = undefined;
     hintCount = 1;
     showingReview = false;
-    practicePassed = false;
     commandText = "";
     persist();
     render();
   }
 
   function searchDetail(name) {
+    if (Object.hasOwn(variations, name)) return variations[name].summary[language];
     const level = catalog.exercises[name].examLevel;
     const exam = catalog.examLevels.find(({ id }) => id === `exam-${level}`);
     const memberships = lists.flatMap(({ name: label, group }) => {
@@ -497,6 +538,10 @@ export function createQuickPractice(catalog, { saved, save, savedReview, saveRev
 
   function chooseSearch(name) {
     if (!name || inExam() || busy) return;
+    if (Object.hasOwn(variations, name)) {
+      openVariation(name, "search");
+      return;
+    }
     if (!exerciseNames().includes(name)) {
       const level = catalog.exercises[name].examLevel;
       state.theme = level === null ? "" : `exam-${level}`;
@@ -517,9 +562,26 @@ export function createQuickPractice(catalog, { saved, save, savedReview, saveRev
       exam.current = name;
     } else {
       state.exercise = name;
+      state.variation = null;
       state.startedAt = Date.now();
     }
     resetView();
+  }
+
+  function openVariation(name, source) {
+    state.variation = name;
+    state.variationReturn = source;
+    state.startedAt = Date.now();
+    resetView();
+    container.querySelector("#quick-code").focus();
+  }
+
+  function continuePractice() {
+    const afterPass = state.variationReturn === "next";
+    const original = state.exercise;
+    const following = afterPass ? nextExercise(exerciseNames(), original) : undefined;
+    choose(following ?? original);
+    container.querySelector(afterPass ? "#quick-code" : "#quick-search-input").focus();
   }
 
   function setMode(mode) {
@@ -581,7 +643,7 @@ export function createQuickPractice(catalog, { saved, save, savedReview, saveRev
 
   function confirmDialog(content, label, action, fields = "") {
     const dialog = showDialog(`<div class="dialog-content">
-      ${content}
+      <div data-select-all>${content}</div>
       <form method="dialog">
         ${fields}
         <div class="dialog-buttons">
@@ -667,6 +729,7 @@ export function createQuickPractice(catalog, { saved, save, savedReview, saveRev
       message: `$ ${command}\n${text.message}`,
       trace: formatTrace(result, current, command, text, t),
       location: sourceLocation(result.raw),
+      hints: text.hints,
       terminalMessage: result.kind === "compile" && result.raw ? result.raw.trim().slice(0, 3500) : undefined,
     };
   }
@@ -699,8 +762,19 @@ export function createQuickPractice(catalog, { saved, save, savedReview, saveRev
         if (result.kind === "pass") approveExamExercise(exam, current.name);
         persist();
       }
-      if (!file && !exam) practicePassed = result.kind === "pass";
       report = resultReport(result, current, command, canReview());
+      if (["prepareError", "prepareTimeout"].includes(result.kind)) {
+        report.retryCompiler = { file };
+      }
+      if (!viewed && (!file || report.hints?.length || practiceResult()?.compileOnly)) {
+        state.practiceResults[current.name] = {
+          passed: file ? Boolean(practiceResult()?.passed) : result.kind === "pass",
+          hints: report.hints,
+          compileOnly: Boolean(file),
+        };
+        hintCount = 1;
+        persist();
+      }
       paintReport();
       updateGutter();
       showTab("trace");
@@ -744,32 +818,70 @@ export function createQuickPractice(catalog, { saved, save, savedReview, saveRev
     const files = Object.entries(solutionFor(currentName()));
     showDialog(`<div class="dialog-content quick-solution">
       <h2 id="modal-title">${t("quickSolution")}</h2>
-      ${files.map(([file, text]) => `<h3>${escape(file)}</h3><pre>${escape(text)}</pre>`).join("")}
+      ${files.map(([file, text], index) => `
+        <h3 id="quick-solution-file-${index}">${escape(file)}</h3>
+        <pre tabindex="0" aria-labelledby="quick-solution-file-${index}" data-select-all><code>${escape(text)}</code></pre>
+      `).join("")}
       <form class="dialog-buttons" method="dialog"><button type="submit">${t("quickClose")}</button></form>
     </div>`);
   }
 
-  function hint() {
+  function hint(fromError = false) {
     if (!canReview()) return;
-    const hints = exercise().hints[language];
+    const current = exercise();
+    const steps = current.hints[language].map((text, i) => ({
+      title: t("quickHintStep", { number: i + 1, total: current.hints[language].length }),
+      text, details: current.hintDetails[language][i], diagnostic: false,
+    }));
+    const error = !inExam() && practiceResult()?.hints;
+    if (error?.length) steps.unshift({ title: t("quickErrorHint"), text: error.join("\n"), details: [], diagnostic: true });
+    if (fromError) hintCount = 1;
     const dialog = showDialog(`<div class="dialog-content">
-      <h2 id="modal-title">${t("quickHintStep", { number: hintCount, total: hints.length })}</h2>
-      <ol id="quick-hints" aria-live="polite">${hints.slice(0, hintCount).map((item) => `<li>${escape(item)}</li>`).join("")}</ol>
+      <h2 id="modal-title" tabindex="-1"></h2>
+      <div data-select-all>
+        <p id="quick-hint-text"></p>
+        <section id="quick-characteristics" aria-labelledby="quick-characteristics-title">
+          <h3 id="quick-characteristics-title">${t("quickExerciseCharacteristics")}</h3>
+          <ul></ul>
+        </section>
+      </div>
       <form class="dialog-buttons" method="dialog">
-        <button type="button" class="btn-line" id="quick-next-hint"${hintCount < hints.length ? "" : " hidden"}>${t("quickNextHint")}</button>
-        <button type="submit" id="quick-close-hint">${t("quickClose")}</button>
+        <button type="button" class="btn-line" id="quick-previous-hint">${t("quickPreviousHint")}</button>
+        <button type="button" class="btn-line" id="quick-next-hint">${t("quickNextHint")}</button>
+        <button type="submit">${t("quickClose")}</button>
       </form>
     </div>`);
-    dialog.querySelector("#quick-next-hint").addEventListener("click", (event) => {
-      const item = document.createElement("li");
-      item.textContent = hints[hintCount++];
-      dialog.querySelector("#quick-hints").append(item);
-      dialog.querySelector("#modal-title").textContent = t("quickHintStep", { number: hintCount, total: hints.length });
-      if (hintCount >= hints.length) {
-        event.currentTarget.hidden = true;
-        dialog.querySelector("#quick-close-hint").focus();
-      }
+    const title = dialog.querySelector("#modal-title");
+    const section = dialog.querySelector("#quick-characteristics");
+    const previous = dialog.querySelector("#quick-previous-hint");
+    const next = dialog.querySelector("#quick-next-hint");
+
+    function showHintPage() {
+      const page = steps[hintCount - 1];
+      title.textContent = page.title;
+      const message = dialog.querySelector("#quick-hint-text");
+      message.textContent = page.text;
+      message.classList.toggle("quick-error-hint", page.diagnostic);
+      section.hidden = page.details.length === 0;
+      section.querySelector("ul").replaceChildren(...page.details.map((detail) => {
+        const item = document.createElement("li");
+        item.textContent = detail;
+        return item;
+      }));
+      previous.hidden = hintCount === 1;
+      next.hidden = hintCount === steps.length;
+      title.focus();
+    }
+
+    previous.addEventListener("click", () => {
+      hintCount -= 1;
+      showHintPage();
     });
+    next.addEventListener("click", () => {
+      hintCount += 1;
+      showHintPage();
+    });
+    showHintPage();
   }
 
   function resetAll() {
@@ -784,11 +896,12 @@ export function createQuickPractice(catalog, { saved, save, savedReview, saveRev
       archiveSaved = false;
       saveReview(null);
       state.drafts = {};
+      state.practiceResults = {};
+      state.variation = null;
       state.split = defaultSplit;
       state.exercise = firstExercise(all, currentName());
       state.startedAt = Date.now();
       report = undefined;
-      practicePassed = false;
       selectedFile = undefined;
       commandText = "";
       resetView();
@@ -807,7 +920,12 @@ export function createQuickPractice(catalog, { saved, save, savedReview, saveRev
     else if (action === "tab") showTab(value);
     else if (action === "error") jumpToError();
     else if (action === "reset") resetAll();
-    else if (action === "skip" || action === "next") {
+    else if (action === "variation") {
+      const variant = availableVariation();
+      if (!busy && variant) openVariation(variant.name, "next");
+    } else if (action === "continue-practice") {
+      if (!busy && !inExam() && state.variation) continuePractice();
+    } else if (action === "skip" || action === "next") {
       const next = advanceTarget(action);
       if (busy || !next) return;
       choose(next);
@@ -818,8 +936,10 @@ export function createQuickPractice(catalog, { saved, save, savedReview, saveRev
       container.querySelector("#quick-code").focus();
     } else if (action === "grade") run();
     else if (action === "compile") run(compileFile());
+    else if (action === "retry-compiler" && report?.retryCompiler) run(report.retryCompiler.file);
     else if (action === "solution") solution();
     else if (action === "hint") hint();
+    else if (action === "error-hint") hint(true);
   }
 
   function onInput(event) {
@@ -827,11 +947,11 @@ export function createQuickPractice(catalog, { saved, save, savedReview, saveRev
     if (event.target.id === "quick-command-input") commandText = event.target.value;
     if (event.target.id !== "quick-code" || event.target.readOnly) return;
     (drafts()[currentName()] ??= {})[selectedFile] = event.target.value;
-    persist();
-    if (!inExam() && practicePassed) {
-      practicePassed = false;
+    if (!inExam() && practiceResult()?.passed) {
+      practiceResult().passed = false;
       paintAdvance();
     }
+    persist();
     if (report) {
       report = undefined;
       paintReport();

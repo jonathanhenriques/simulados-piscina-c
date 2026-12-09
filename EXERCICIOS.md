@@ -392,85 +392,85 @@ O navegador e o Linux usam este catálogo.
 | 42 · C08/ex03 | ft_point.h | `ft_point.h` | Cabeçalho | 1 |
 | 42 · C08/ex04 | ft_strs_to_tab | `ft_strs_to_tab` | Função | 3 |
 | 42 · C08/ex05 | ft_show_tab | `ft_show_tab` | Função | 3 |
-| Exame · Nível 0 | aff_a | `aff_a` | Programa | 4 |
-| Exame · Nível 0 | aff_first_param | `aff_first_param` | Programa | 4 |
-| Exame · Nível 0 | aff_last_param | `aff_last_param` | Programa | 4 |
-| Exame · Nível 0 | aff_z | `aff_z` | Programa | 3 |
-| Exame · Nível 0 | ft_countdown | `ft_countdown` | Programa | 2 |
-| Exame · Nível 0 | ft_print_numbers | `ft_print_numbers` | Função | 1 |
-| Exame · Nível 0 | hello | `hello` | Programa | 2 |
-| Exame · Nível 0 | maff_alpha | `maff_alpha` | Programa | 2 |
-| Exame · Nível 0 | maff_revalpha | `maff_revalpha` | Programa | 2 |
-| Exame · Nível 0 | only_a | `only_a` | Programa | 2 |
-| Exame · Nível 0 | only_z | `only_z` | Programa | 2 |
-| Exame · Nível 1 | first_word | `first_word` | Programa | 6 |
-| Exame · Nível 1 | fizzbuzz | `fizzbuzz` | Programa | 1 |
-| Exame · Nível 1 | ft_putstr | `ft_putstr` | Função | 3 |
-| Exame · Nível 1 | ft_strcpy | `ft_strcpy` | Função | 3 |
-| Exame · Nível 1 | ft_strlen | `ft_strlen` | Função | 3 |
-| Exame · Nível 1 | ft_swap | `ft_swap` | Função | 2 |
-| Exame · Nível 1 | repeat_alpha | `repeat_alpha` | Programa | 5 |
-| Exame · Nível 1 | rev_print | `rev_print` | Programa | 4 |
-| Exame · Nível 1 | rot_13 | `rot_13` | Programa | 4 |
-| Exame · Nível 1 | rotone | `rotone` | Programa | 4 |
-| Exame · Nível 1 | search_and_replace | `search_and_replace` | Programa | 4 |
-| Exame · Nível 1 | ulstr | `ulstr` | Programa | 4 |
-| Exame · Nível 2 | alpha_mirror | `alpha_mirror` | Programa | 4 |
-| Exame · Nível 2 | do_op | `do_op` | Programa | 6 |
-| Exame · Nível 2 | ft_atoi (Exam) | `ft_atoi_exam` | Função | 8 |
-| Exame · Nível 2 | ft_strcmp | `ft_strcmp` | Função | 3 |
-| Exame · Nível 2 | ft_strdup | `ft_strdup` | Função | 3 |
-| Exame · Nível 2 | ft_strrev | `ft_strrev` | Função | 4 |
-| Exame · Nível 2 | inter | `inter` | Programa | 5 |
-| Exame · Nível 2 | is_power_of_2 | `is_power_of_2` | Função | 6 |
-| Exame · Nível 2 | last_word | `last_word` | Programa | 7 |
-| Exame · Nível 2 | max | `max` | Função | 3 |
-| Exame · Nível 2 | print_bits | `print_bits` | Função | 4 |
-| Exame · Nível 2 | reverse_bits | `reverse_bits` | Função | 6 |
-| Exame · Nível 2 | swap_bits | `swap_bits` | Função | 5 |
-| Exame · Nível 2 | union | `union` | Programa | 5 |
-| Exame · Nível 2 | wdmatch | `wdmatch` | Programa | 6 |
-| Exame · Nível 3 | add_prime_sum | `add_prime_sum` | Programa | 5 |
-| Exame · Nível 3 | epur_str | `epur_str` | Programa | 5 |
-| Exame · Nível 3 | expand_str | `expand_str` | Programa | 5 |
-| Exame · Nível 3 | ft_atoi_base (Exam) | `ft_atoi_base_exam` | Função | 4 |
-| Exame · Nível 3 | ft_list_size | `ft_list_size` | Função | 3 |
-| Exame · Nível 3 | ft_range (Exam) | `ft_range_exam` | Função | 4 |
-| Exame · Nível 3 | ft_rrange | `ft_rrange` | Função | 4 |
-| Exame · Nível 3 | hidenp | `hidenp` | Programa | 5 |
-| Exame · Nível 3 | lcm | `lcm` | Função | 4 |
-| Exame · Nível 3 | paramsum | `paramsum` | Programa | 4 |
-| Exame · Nível 3 | pgcd | `pgcd` | Programa | 4 |
-| Exame · Nível 3 | print_hex | `print_hex` | Programa | 4 |
-| Exame · Nível 3 | rstr_capitalizer | `rstr_capitalizer` | Programa | 3 |
-| Exame · Nível 3 | str_capitalizer | `str_capitalizer` | Programa | 3 |
-| Exame · Nível 3 | tab_mult | `tab_mult` | Programa | 4 |
-| Exame · Nível 4 | brainfuck | `brainfuck` | Programa | 4 |
-| Exame · Nível 4 | check_mate | `check_mate` | Programa | 5 |
-| Exame · Nível 4 | flood_fill | `flood_fill` | Função | 3 |
-| Exame · Nível 4 | fprime | `fprime` | Programa | 5 |
-| Exame · Nível 4 | ft_itoa | `ft_itoa` | Função | 5 |
-| Exame · Nível 4 | ft_itoa_base | `ft_itoa_base` | Função | 4 |
-| Exame · Nível 4 | ft_list_foreach | `ft_list_foreach` | Função | 2 |
-| Exame · Nível 4 | ft_list_remove_if | `ft_list_remove_if` | Função | 3 |
-| Exame · Nível 4 | ft_split (Exam) | `ft_split_exam` | Função | 4 |
-| Exame · Nível 4 | moment | `moment` | Função | 7 |
-| Exame · Nível 4 | rev_wstr | `rev_wstr` | Programa | 6 |
-| Exame · Nível 4 | rostring | `rostring` | Programa | 5 |
-| Exame · Nível 4 | sort_int_tab | `sort_int_tab` | Função | 2 |
-| Exame · Nível 4 | sort_list | `sort_list` | Função | 3 |
-| Exame · Nível 5 | biggest_pal | `biggest_pal` | Programa | 5 |
-| Exame · Nível 5 | brackets | `brackets` | Programa | 3 |
-| Exame · Nível 5 | cycle_detector | `cycle_detector` | Função | 4 |
-| Exame · Nível 5 | options | `options` | Programa | 5 |
-| Exame · Nível 5 | print_memory | `print_memory` | Função | 3 |
-| Exame · Nível 5 | rpn_calc | `rpn_calc` | Programa | 7 |
-| Exame · Relatos sem nível confirmado | count_alpha | `count_alpha` | Programa | 4 |
-| Exame · Relatos sem nível confirmado | count_island | `count_island` | Programa | 5 |
-| Exame · Relatos sem nível confirmado | count_words | `count_words` | Função | 4 |
-| Exame · Relatos sem nível confirmado | infin_add | `infin_add` | Programa | 6 |
-| Exame · Relatos sem nível confirmado | infin_mult | `infin_mult` | Programa | 6 |
-| Exame · Relatos sem nível confirmado | ord_alphlong | `ord_alphlong` | Programa | 4 |
+| Estilo de exame · Nível 0 | aff_a | `aff_a` | Programa | 4 |
+| Estilo de exame · Nível 0 | aff_first_param | `aff_first_param` | Programa | 4 |
+| Estilo de exame · Nível 0 | aff_last_param | `aff_last_param` | Programa | 4 |
+| Estilo de exame · Nível 0 | aff_z | `aff_z` | Programa | 3 |
+| Estilo de exame · Nível 0 | ft_countdown | `ft_countdown` | Programa | 2 |
+| Estilo de exame · Nível 0 | ft_print_numbers | `ft_print_numbers` | Função | 1 |
+| Estilo de exame · Nível 0 | hello | `hello` | Programa | 2 |
+| Estilo de exame · Nível 0 | maff_alpha | `maff_alpha` | Programa | 2 |
+| Estilo de exame · Nível 0 | maff_revalpha | `maff_revalpha` | Programa | 2 |
+| Estilo de exame · Nível 0 | only_a | `only_a` | Programa | 2 |
+| Estilo de exame · Nível 0 | only_z | `only_z` | Programa | 2 |
+| Estilo de exame · Nível 1 | first_word | `first_word` | Programa | 6 |
+| Estilo de exame · Nível 1 | fizzbuzz | `fizzbuzz` | Programa | 1 |
+| Estilo de exame · Nível 1 | ft_putstr | `ft_putstr` | Função | 3 |
+| Estilo de exame · Nível 1 | ft_strcpy | `ft_strcpy` | Função | 3 |
+| Estilo de exame · Nível 1 | ft_strlen | `ft_strlen` | Função | 3 |
+| Estilo de exame · Nível 1 | ft_swap | `ft_swap` | Função | 2 |
+| Estilo de exame · Nível 1 | repeat_alpha | `repeat_alpha` | Programa | 5 |
+| Estilo de exame · Nível 1 | rev_print | `rev_print` | Programa | 4 |
+| Estilo de exame · Nível 1 | rot_13 | `rot_13` | Programa | 4 |
+| Estilo de exame · Nível 1 | rotone | `rotone` | Programa | 4 |
+| Estilo de exame · Nível 1 | search_and_replace | `search_and_replace` | Programa | 4 |
+| Estilo de exame · Nível 1 | ulstr | `ulstr` | Programa | 4 |
+| Estilo de exame · Nível 2 | alpha_mirror | `alpha_mirror` | Programa | 4 |
+| Estilo de exame · Nível 2 | do_op | `do_op` | Programa | 6 |
+| Estilo de exame · Nível 2 | ft_atoi (Exam) | `ft_atoi_exam` | Função | 8 |
+| Estilo de exame · Nível 2 | ft_strcmp | `ft_strcmp` | Função | 3 |
+| Estilo de exame · Nível 2 | ft_strdup | `ft_strdup` | Função | 3 |
+| Estilo de exame · Nível 2 | ft_strrev | `ft_strrev` | Função | 4 |
+| Estilo de exame · Nível 2 | inter | `inter` | Programa | 5 |
+| Estilo de exame · Nível 2 | is_power_of_2 | `is_power_of_2` | Função | 6 |
+| Estilo de exame · Nível 2 | last_word | `last_word` | Programa | 7 |
+| Estilo de exame · Nível 2 | max | `max` | Função | 3 |
+| Estilo de exame · Nível 2 | print_bits | `print_bits` | Função | 4 |
+| Estilo de exame · Nível 2 | reverse_bits | `reverse_bits` | Função | 6 |
+| Estilo de exame · Nível 2 | swap_bits | `swap_bits` | Função | 5 |
+| Estilo de exame · Nível 2 | union | `union` | Programa | 5 |
+| Estilo de exame · Nível 2 | wdmatch | `wdmatch` | Programa | 6 |
+| Estilo de exame · Nível 3 | add_prime_sum | `add_prime_sum` | Programa | 5 |
+| Estilo de exame · Nível 3 | epur_str | `epur_str` | Programa | 5 |
+| Estilo de exame · Nível 3 | expand_str | `expand_str` | Programa | 5 |
+| Estilo de exame · Nível 3 | ft_atoi_base (Exam) | `ft_atoi_base_exam` | Função | 4 |
+| Estilo de exame · Nível 3 | ft_list_size | `ft_list_size` | Função | 3 |
+| Estilo de exame · Nível 3 | ft_range (Exam) | `ft_range_exam` | Função | 4 |
+| Estilo de exame · Nível 3 | ft_rrange | `ft_rrange` | Função | 4 |
+| Estilo de exame · Nível 3 | hidenp | `hidenp` | Programa | 5 |
+| Estilo de exame · Nível 3 | lcm | `lcm` | Função | 4 |
+| Estilo de exame · Nível 3 | paramsum | `paramsum` | Programa | 4 |
+| Estilo de exame · Nível 3 | pgcd | `pgcd` | Programa | 4 |
+| Estilo de exame · Nível 3 | print_hex | `print_hex` | Programa | 4 |
+| Estilo de exame · Nível 3 | rstr_capitalizer | `rstr_capitalizer` | Programa | 3 |
+| Estilo de exame · Nível 3 | str_capitalizer | `str_capitalizer` | Programa | 3 |
+| Estilo de exame · Nível 3 | tab_mult | `tab_mult` | Programa | 4 |
+| Estilo de exame · Nível 4 | brainfuck | `brainfuck` | Programa | 4 |
+| Estilo de exame · Nível 4 | check_mate | `check_mate` | Programa | 5 |
+| Estilo de exame · Nível 4 | flood_fill | `flood_fill` | Função | 3 |
+| Estilo de exame · Nível 4 | fprime | `fprime` | Programa | 5 |
+| Estilo de exame · Nível 4 | ft_itoa | `ft_itoa` | Função | 5 |
+| Estilo de exame · Nível 4 | ft_itoa_base | `ft_itoa_base` | Função | 4 |
+| Estilo de exame · Nível 4 | ft_list_foreach | `ft_list_foreach` | Função | 2 |
+| Estilo de exame · Nível 4 | ft_list_remove_if | `ft_list_remove_if` | Função | 3 |
+| Estilo de exame · Nível 4 | ft_split (Exam) | `ft_split_exam` | Função | 4 |
+| Estilo de exame · Nível 4 | moment | `moment` | Função | 7 |
+| Estilo de exame · Nível 4 | rev_wstr | `rev_wstr` | Programa | 6 |
+| Estilo de exame · Nível 4 | rostring | `rostring` | Programa | 5 |
+| Estilo de exame · Nível 4 | sort_int_tab | `sort_int_tab` | Função | 2 |
+| Estilo de exame · Nível 4 | sort_list | `sort_list` | Função | 3 |
+| Estilo de exame · Nível 5 | biggest_pal | `biggest_pal` | Programa | 5 |
+| Estilo de exame · Nível 5 | brackets | `brackets` | Programa | 3 |
+| Estilo de exame · Nível 5 | cycle_detector | `cycle_detector` | Função | 4 |
+| Estilo de exame · Nível 5 | options | `options` | Programa | 5 |
+| Estilo de exame · Nível 5 | print_memory | `print_memory` | Função | 3 |
+| Estilo de exame · Nível 5 | rpn_calc | `rpn_calc` | Programa | 7 |
+| Estilo de exame · Relatos sem nível confirmado | count_alpha | `count_alpha` | Programa | 4 |
+| Estilo de exame · Relatos sem nível confirmado | count_island | `count_island` | Programa | 5 |
+| Estilo de exame · Relatos sem nível confirmado | count_words | `count_words` | Função | 4 |
+| Estilo de exame · Relatos sem nível confirmado | infin_add | `infin_add` | Programa | 6 |
+| Estilo de exame · Relatos sem nível confirmado | infin_mult | `infin_mult` | Programa | 6 |
+| Estilo de exame · Relatos sem nível confirmado | ord_alphlong | `ord_alphlong` | Programa | 4 |
 | Fundamentos | digit_to_char | `digit_to_char` | Função | 3 |
 | Fundamentos | char_to_digit | `char_to_digit` | Função | 3 |
 | Fundamentos | has_argument | `has_argument` | Programa | 4 |

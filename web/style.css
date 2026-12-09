@@ -189,8 +189,9 @@ dialog::backdrop { background: #101c36a0; }
 dialog:has(.quick-solution) { width: min(720px, calc(100% - 26px)); }
 .quick-solution h3 { margin: 9px 0 4px; font: .87rem var(--mono); overflow-wrap: anywhere; }
 .quick-solution pre { margin: 0; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--paper); font: .85rem/1.55 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
-#quick-hints { padding-inline-start: 1.4rem; }
-#quick-hints li + li { margin-top: .65rem; }
+#quick-characteristics ul { padding-inline-start: 1.4rem; }
+#quick-characteristics li + li { margin-top: .65rem; }
+.quick-error-hint { white-space: pre-wrap; }
 @media (max-width: 740px) {
   .quick-grid {
     min-height: auto;

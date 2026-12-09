@@ -61,8 +61,10 @@ function compile(request, progress, signal) {
         watch(45, "compileTimeout");
       } else if (data.kind === "download") {
         progress(data.retry ? "compilerDownloadRetry" : "compilerDownload", data);
-      } else if (data.kind === "bundleRetry") {
-        progress("compilerBundleRetry");
+      } else if (data.kind === "mirror") {
+        progress("compilerMirror", data);
+      } else if (data.kind === "initialize") {
+        progress("compilerInitialize");
       } else {
         done(data, data.kind === "internal" || data.kind === "prepareError");
       }

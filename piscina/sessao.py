@@ -14,11 +14,12 @@ from .catalogo import (
 from .corretor import SEPARADOR_TEXTO, esperado_visivel
 from .solucoes import arquivos_esperados, copiar_solucao
 from .titulos import nome_exibido
-from .provas42 import EXAME_POR_EXERCICIO, rotulo_nivel
+from .provas42 import EXAME_POR_EXERCICIO, rotulo_estilo_exame
 from .unificado import (
     DIFICULDADES_UNIFICADAS, FORMATOS_UNIFICADOS, MODULO_DO_EXERCICIO, NOMES_INGLES, ROTULO_DIFICULDADE,
     comando_compilacao_exercicio,
 )
+from .variacoes import VARIACOES_POR_ID
 
 
 ENCERRAMENTOS = {
@@ -175,12 +176,13 @@ def comando_compilacao(exercicio):
 
 def formatar_enunciado_linux(exercicio, *, treino=False):
     arquivos = arquivos_esperados(exercicio)
+    variacao = VARIACOES_POR_ID.get(exercicio.nome)
     nome_catalogo = NOMES_INGLES.get(exercicio.nome, exercicio.nome)
     permitidas = ", ".join(exercicio.permitidas) or "nenhuma"
     cabecalho = all(arquivo.endswith(".h") for arquivo in arquivos)
     programa = not exercicio.prototipo and not cabecalho
     linhas = [
-        f"Nome do exercício: {exercicio.nome}",
+        f"Nome do exercício: {variacao.titulo_completo() if variacao else exercicio.nome}",
         f"Arquivos esperados: {', '.join(arquivos)}",
         f"Funções permitidas: {permitidas}",
         "",
@@ -191,7 +193,7 @@ def formatar_enunciado_linux(exercicio, *, treino=False):
     if exercicio.casos:
         exemplos = exercicio.casos[:3]
         linhas += ["", "Exemplo" if len(exemplos) == 1 else "Exemplos", ""]
-        formato = FORMATOS_UNIFICADOS.get(nome_catalogo)
+        formato = variacao.formato if variacao else FORMATOS_UNIFICADOS.get(nome_catalogo)
         if formato:
             linhas += [formato[0], ""]
         for caso in exemplos:
@@ -216,12 +218,15 @@ def formatar_enunciado_linux(exercicio, *, treino=False):
 
     if linhas[-1]:
         linhas.append("")
-    linhas += [SEPARADOR_TEXTO, f"Título: {nome_exibido(nome_catalogo)}"]
-    modulo = MODULO_DO_EXERCICIO.get(nome_catalogo, "—")
-    dificuldade = ROTULO_DIFICULDADE[DIFICULDADES_UNIFICADAS.get(nome_catalogo, "medium")]
+    titulo = variacao.titulo_completo() if variacao else nome_exibido(nome_catalogo)
+    linhas += [SEPARADOR_TEXTO, f"Título: {titulo}"]
+    modulo = MODULO_DO_EXERCICIO.get(variacao.base if variacao else nome_catalogo, "—")
+    dificuldade = ROTULO_DIFICULDADE[variacao.dificuldade if variacao else DIFICULDADES_UNIFICADAS.get(nome_catalogo, "medium")]
     linhas.append(f"Módulo: {modulo} · Dificuldade: {dificuldade}")
-    if nome_catalogo in EXAME_POR_EXERCICIO and not modulo.startswith("Exame ·"):
-        linhas.append(f"Exame · {rotulo_nivel(EXAME_POR_EXERCICIO[nome_catalogo])}")
+    if nome_catalogo in EXAME_POR_EXERCICIO:
+        estilo = rotulo_estilo_exame(EXAME_POR_EXERCICIO[nome_catalogo])
+        if modulo != estilo:
+            linhas.append(estilo)
     if exercicio.anexo:
         linhas.append(f"Cabeçalho fornecido: {exercicio.anexo[0]}")
     if programa:
