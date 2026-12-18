@@ -1,29 +1,10 @@
-# Simulado da Piscina em C
+# Mergulho C
 
-Simulado independente para praticar as provas em C da Piscina em um terminal Linux. Inclui quatro perfis de prova, 45 exercícios, enunciados em português e inglês, treino sem tempo e traces em português.
+Rode `make` na raiz do projeto e escolha **1. Exame** ou **2. Treino**. O exame começa direto e dura cinco horas. São dez exercícios e dez pontos por acerto. No treino, escolha **Modelos e assuntos** para combinar uma lista com os filtros de assunto e dificuldade.
 
-## Rodar no Linux
+Cada prova ou treino cria uma pasta numerada em `Documentos/Simulados/`. Digite `subject`, `rendu` ou `trace` para abrir um terminal em `subjects/`, `rendu/` ou `traces/`.
 
-Você precisa de Python 3.10 ou mais recente, GCC, binutils e Make. No Ubuntu ou Debian, instale as dependências com `sudo apt install python3 gcc binutils make`.
-
-Abra um terminal na pasta do projeto e rode o comando abaixo.
-
-```sh
-make
-```
-
-Use `exame` como usuário e senha. Para começar com orientação, escolha **Minha primeira entrega** e depois abra o exercício **hello** no menu **Treinar um exercício**.
-
-No simulado, leia o enunciado em `subjects/`, salve o código em `rendu/` e digite `grademe` no terminal do simulado. A correção usa o arquivo que está salvo no momento. Todos os resultados ficam em `traces/` dentro da sessão.
-
-O programa funciona offline. A conta é fictícia e vale apenas para este simulado. Os nomes, tempos e pontuações são configurações de prática baseadas no simulador original.
-
-[Guia do aluno e exemplos de correção](examshell/README.md)
-
-## Próximas etapas
-
-- [ ] Testar um piloto no GitHub Pages depois da versão Linux, com um pequeno conjunto de exercícios de C e correção no navegador por WebAssembly.
-- [ ] Avaliar a demanda por um pacote Windows portátil após o piloto.
+Para os comandos de treino e Git local, consulte o [guia do simulador](examshell/README.md).
 
 ## Créditos e licença
 

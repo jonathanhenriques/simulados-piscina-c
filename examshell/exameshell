@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+pasta=$(dirname -- "$(readlink -f -- "$0")")
+exec "$pasta/../../simulado-piscina-c/exameshell" "$@"

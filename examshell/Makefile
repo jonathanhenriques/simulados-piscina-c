@@ -1,16 +1,16 @@
-# Adaptado para iniciar o simulado em português no Linux.
-PYTHON ?= python3
+# Atalho para a versão Linux do simulador.
+LINUX_DIR ?= ../../simulado-piscina-c
 
 .PHONY: all help test re gradejustinstall grade clean fclean
 
 all:
-	@$(PYTHON) -B -m piscina
+	@"$(LINUX_DIR)/exameshell"
 
 help:
-	@$(PYTHON) -B -m piscina --help
+	@"$(LINUX_DIR)/exameshell" --help
 
 test:
-	@$(PYTHON) -B -m unittest discover -s tests -v
+	@$(MAKE) -C "$(LINUX_DIR)" test
 
 re: fclean all
 

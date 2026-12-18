@@ -1,15 +1,13 @@
 """Regressões de correção, persistência e uso pelo terminal."""
-import json
 import subprocess
 import sys
 import tempfile
-import time
 import unittest
 from pathlib import Path
 
 from piscina.banco import BANCO, PERFIS
 from piscina.corretor import corrigir
-from piscina.sessao import criar, ler, preparar, salvar, sortear
+from piscina.sessao import sortear
 
 
 class CorrecaoTest(unittest.TestCase):
@@ -111,35 +109,14 @@ class SessaoTest(unittest.TestCase):
                                     for i, n in enumerate(ordem)))
             self.assertGreaterEqual(niveis * pontos, 100)
 
-    def test_login_enunciado_bilingue_e_entrega_direta_no_terminal(self):
-        output = self.terminal("exame\nerrada\nexame\nexame\n2\nhello\nsubject en\nexit\n0\n")
-        self.assertIn("Usuário ou senha incorretos", output)
-        self.assertIn("Print exactly Hello World!", output)
-        sessao = next((self.pasta / "sessoes").iterdir())
-        self.assertTrue((sessao / "subjects/hello/subject.pt.txt").is_file())
-        arquivo = sessao / "rendu/hello/hello.c"
-        arquivo.write_text('#include <unistd.h>\nint main(void) { write(1, "Hello World!\\n", 13); }')
-        output = self.terminal("exame\nexame\n4\n1\ngrademe\n0\n")
-        self.assertIn("Entrega aprovada", output)
-        self.assertEqual(ler(sessao / "sessao.json").encerramento, "completa")
-        self.assertTrue(arquivo.exists())
-        self.assertEqual(len(list((sessao / "traces").glob("*.txt"))), 1)
+    def test_encaminha_para_prova_sem_menu(self):
+        output = self.terminal("\nfinish\ns\n")
+        self.assertIn("Comandos da prova", output)
+        self.assertIn("Nível 0", output)
+        self.assertIn("Prova de C · Encerrada", output)
+        self.assertNotIn("Escolha uma opção", output)
+        self.assertNotIn("Usuário", output)
 
-    def test_sessao_expirada_preserva_trabalho_e_impede_nova_correcao(self):
-        pasta, sessao = criar(self.pasta, "Exam 00", ["hello"], pontos=10, minutos=240)
-        _, entrega = preparar(pasta, BANCO["hello"])
-        codigo = entrega / "hello.c"
-        codigo.write_text("int main(void) { return 0; }")
-        trace = pasta / "traces" / "tentativa.txt"
-        trace.write_text("Tentativa anterior")
-        sessao.prazo = time.time() - 1
-        salvar(pasta, sessao)
-        output = self.terminal("exame\nexame\n4\n1\n0\n")
-        self.assertIn("Tempo esgotado", output)
-        self.assertEqual(json.loads((pasta / "sessao.json").read_text())["encerramento"], "prazo")
-        self.assertTrue(codigo.is_file())
-        self.assertEqual(trace.read_text(), "Tentativa anterior")
-        self.assertEqual(len(list((pasta / "traces").glob("*.txt"))), 1)
 
 
 if __name__ == "__main__":
